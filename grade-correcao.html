@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade de correção de redação</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2d2a4a;background:#f1eff8}
+  .palco{min-height:100vh;padding:10px 12px 40px;background:#f1eff8;background-image:radial-gradient(circle at 8% 10%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 20%),radial-gradient(circle at 92% 12%,rgba(220,212,250,.8) 0,rgba(220,212,250,0) 26%),linear-gradient(160deg,#f6f3ff,#eef6f4)}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:30px;color:#5b3aa6}
+  h1 small{display:block;font-size:14px;font-weight:normal;color:#6b6585}
+  h2{font-size:21px;margin:0 0 8px;color:#5b3aa6}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:14px;color:#2d2a4a;background:#fff;padding:9px 13px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(45,42,74,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(45,42,74,.15)}
+  button:focus,select:focus,input:focus,textarea:focus{outline:3px solid #f0a020;outline-offset:2px}
+  select,input[type=text],input[type=date],textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #d9d3ea;border-radius:10px;background:#fff;color:#2d2a4a;max-width:100%}
+  textarea{width:100%;min-height:70px}
+  .abas{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px 0}
+  .abas button{-webkit-flex:1 1 auto;flex:1 1 auto;font-size:17px}
+  .abas button.ativo{background:#5b3aa6;color:#fff}
+  .painel{display:none}
+  .painel.ativo{display:block}
+  .cartao{background:#fff;border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 6px 18px rgba(45,42,74,.08)}
+  .linha{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+  .campo{-webkit-flex:1 1 200px;flex:1 1 200px;margin:0 6px 10px;min-width:0}
+  .campo label,.rot{display:block;font-weight:bold;margin:0 0 4px;font-size:15px}
+  .campo input,.campo select{width:100%}
+  .escolhas{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px 8px}
+  .escolhas button{-webkit-flex:1 1 130px;flex:1 1 130px;font-size:17px;padding:12px 10px;border:3px solid #e3def2;box-shadow:none}
+  .escolhas button[aria-checked=true]{background:#5b3aa6;border-color:#5b3aa6;color:#fff}
+  .selo{display:inline-block;background:#fff3d6;color:#7a4d00;border-radius:10px;padding:4px 10px;font-weight:bold;font-size:15px;margin:2px 0}
+  .dica{font-size:14px;color:#6b6585;margin:6px 0}
+  .crit{border:2px solid #ece8f6;border-radius:18px;padding:10px 12px;margin:0 0 12px;background:#fff}
+  .crit.feito{border-color:#9ad2b0}
+  .crit h3{margin:0 0 2px;font-size:19px}
+  .crit h3 .pts{float:right;color:#5b3aa6}
+  .crit .enun{font-size:14px;color:#6b6585;margin:0 0 8px}
+  .niveis{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px}
+  .niveis button{-webkit-flex:1 1 150px;flex:1 1 150px;text-align:left;border:3px solid #e3def2;box-shadow:none;padding:10px;min-height:64px;font-weight:normal;font-size:14px;line-height:1.3;background:#faf9fe}
+  .niveis button b{display:block;font-size:19px;margin:0 0 3px}
+  .niveis button[aria-checked=true]{border-color:#5b3aa6;background:#ece5ff;box-shadow:inset 0 0 0 2px #5b3aa6}
+  .niveis.enem button{-webkit-flex:1 1 140px;flex:1 1 140px}
+  .zeros summary{cursor:pointer;font-weight:bold}
+  .desligado{opacity:.4;pointer-events:none}
+  .banco{margin:8px 0 0}
+  .banco summary{cursor:pointer;font-weight:bold;color:#5b3aa6;padding:4px 0;font-size:15px}
+  .chips button{font-size:14px;font-weight:normal;padding:6px 10px;border:2px solid #e3def2;box-shadow:none;text-align:left}
+  .chips button.bom{border-color:#bfe3cb}
+  .chips button.mel{border-color:#f2d3a8}
+  .chips button[aria-pressed=true]{background:#5b3aa6;color:#fff;border-color:#5b3aa6}
+  .chips .tit{font-size:13px;font-weight:bold;color:#6b6585;margin:4px 3px 0}
+  .zeros{border:2px dashed #e6a0a0;border-radius:16px;padding:10px 12px;margin:0 0 12px;background:#fff8f8}
+  .zeros label{display:block;padding:5px 0;font-size:15px;cursor:pointer}
+  .zeros input{width:20px;height:20px;vertical-align:middle;margin-right:6px}
+  .zeros.ativo{border-style:solid;border-color:#c62828;background:#ffecec}
+  .resumo{position:-webkit-sticky;position:sticky;bottom:0;z-index:5;background:#2d2550;color:#fff;border-radius:20px 20px 0 0;padding:10px 14px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin:0 -2px}
+  .resumo .nota{font-size:34px;font-weight:bold;margin-right:auto;line-height:1.1}
+  .resumo .nota small{font-size:15px;font-weight:normal;display:block;color:#d9d3f5}
+  .resumo button{font-size:15px}
+  .principal{background:#ffbe0b !important;color:#2d2550 !important}
+  .comSel{margin:6px 0;padding:0;list-style:none}
+  .comSel li{padding:6px 8px;border-bottom:1px dashed #e3def2;font-size:15px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+  .comSel li span{-webkit-flex:1;flex:1}
+  .comSel li button{padding:4px 9px;font-size:13px}
+  .previa{border:2px dashed #999;border-radius:6px;padding:10px;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:13px;overflow:auto}
+  table.lista{width:100%;border-collapse:collapse;background:#fff}
+  table.lista th,table.lista td{padding:7px 8px;border-bottom:1px solid #ece8f6;text-align:left;font-size:15px;vertical-align:middle}
+  table.lista th{background:#f3f0fb}
+  table.lista td.n{font-weight:bold;white-space:nowrap}
+  table.lista button{padding:5px 9px;font-size:14px;margin:1px}
+  .vazio{color:#6b6585;font-style:italic;padding:10px}
+  .tira{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10.5pt;line-height:1.3}
+  .tira table{border-collapse:collapse;width:100%}
+  .tira td{border-bottom:1px solid #bbb;padding:2px 4px;vertical-align:top}
+  @media (max-width:600px){ .resumo{position:static;border-radius:20px} h1{font-size:23px} .abas button{font-size:15px} .resumo .nota{font-size:28px} table.lista th:nth-child(3),table.lista td:nth-child(3){display:none} }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+</head>
+<body>
+<div class="palco">
+  <div class="topo">
+    <h1>📝 Grade de correção de redação <small>Escolha os níveis, junte comentários e imprima a tira de devolutiva.</small></h1>
+    <button type="button" id="btCopia" title="Baixar cópia de segurança do histórico e da fila">💾 Cópia</button>
+    <button type="button" id="btRestaurar" title="Restaurar uma cópia">⬆️ Restaurar</button>
+  </div>
+  <div class="abas" role="tablist">
+    <button type="button" role="tab" data-aba="pCorrigir" class="ativo">✍️ Corrigir</button>
+    <button type="button" role="tab" data-aba="pFila" id="abaFila">🖨️ Fila de impressão</button>
+    <button type="button" role="tab" data-aba="pHist">📚 Histórico</button>
+  </div>
+
+  <!-- ===== Corrigir ===== -->
+  <div class="painel ativo" id="pCorrigir">
+    <div class="cartao">
+      <span class="rot" id="rotNivel">Etapa</span>
+      <div class="escolhas" id="escNivel" role="radiogroup" aria-labelledby="rotNivel"></div>
+      <span class="rot" id="rotTipo">Tipo de texto</span>
+      <div class="escolhas" id="escTipo" role="radiogroup" aria-labelledby="rotTipo"></div>
+      <div id="infoModo"></div>
+    </div>
+
+    <div class="cartao">
+      <div class="linha">
+        <div class="campo"><label for="fTurma">Turma</label><input type="text" id="fTurma" list="listaTurmas" placeholder="Ex.: 7º A" autocomplete="off"><datalist id="listaTurmas"></datalist></div>
+        <div class="campo"><label for="fAluno" id="rotAluno">Aluno(a)</label>
+          <select id="fAlunoSel" aria-labelledby="rotAluno"></select>
+          <input type="text" id="fAluno" placeholder="Nome do aluno ou da aluna" autocomplete="off" style="margin-top:4px">
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo"><label for="fData">Data</label><input type="date" id="fData"></div>
+        <div class="campo"><label for="fTema">Tema ou proposta (opcional)</label><input type="text" id="fTema" placeholder="Ex.: O lixo na escola" autocomplete="off"></div>
+        <div class="campo" id="campoMax"><label for="fMax">Nota máxima</label><select id="fMax"><option value="10">10 pontos</option><option value="100">100 pontos</option></select></div>
+      </div>
+    </div>
+
+    <div id="zeros"></div>
+    <div id="criterios"></div>
+
+    <div class="cartao">
+      <h2>💬 Comentários para o aluno</h2>
+      <div class="banco" id="bancoGeral"></div>
+      <ul class="comSel" id="comSel"></ul>
+      <label class="rot" for="fLivre">Recado livre (vai na tira)</label>
+      <textarea id="fLivre" placeholder="Escreva aqui um recado para o aluno, se quiser."></textarea>
+    </div>
+
+    <div class="cartao">
+      <h2>✂️ Prévia da tira de devolutiva</h2>
+      <div class="previa" id="previa"></div>
+    </div>
+
+    <div class="resumo">
+      <div class="nota" id="notaTotal">—<small>escolha os níveis</small></div>
+      <button type="button" id="btSalvar">💾 Salvar no histórico</button>
+      <button type="button" id="btImprimirUma">🖨️ Imprimir esta tira</button>
+      <button type="button" id="btFila" class="principal">➕ Adicionar à fila de impressão</button>
+      <button type="button" id="btNova">🔄 Próxima redação</button>
+    </div>
+  </div>
+
+  <!-- ===== Fila ===== -->
+  <div class="painel" id="pFila">
+    <div class="cartao">
+      <h2>🖨️ Fila de impressão</h2>
+      <p class="dica">Junte as tiras de vários alunos e imprima tudo de uma vez: cabem várias tiras numa folha A4. Depois é só recortar na linha tracejada e grampear na redação.</p>
+      <button type="button" id="btImprimirFila" class="principal">🖨️ Imprimir todas</button>
+      <button type="button" id="btLimparFila">🗑️ Esvaziar a fila</button>
+      <div id="listaFila" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- ===== Histórico ===== -->
+  <div class="painel" id="pHist">
+    <div class="cartao">
+      <h2>📚 Redações corrigidas</h2>
+      <div class="linha">
+        <div class="campo"><label for="hTurma">Turma</label><select id="hTurma"></select></div>
+      </div>
+      <div id="resumoHist" class="dica"></div>
+      <div id="listaHist"></div>
+      <p class="dica">O histórico fica guardado só neste aparelho. Use 💾 Cópia (no alto) para guardar um arquivo de segurança e ⬆️ Restaurar para trazer os dados de volta.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var esc = Sala.esc;
+  var K_HIST = 'grade_historico', K_FILA = 'grade_fila', K_CONF = 'grade_config';
+  function $(id){ return document.getElementById(id); }
+
+  // ================= dados das grades =================
+  var NIVEIS = [
+    {id: '67', nome: '6º–7º ano'},
+    {id: '89', nome: '8º–9º ano'},
+    {id: 'ejaf', nome: 'EJA Fundamental'},
+    {id: 'ejam', nome: 'EJA Médio / ENEM'}
+  ];
+  var TIPOS = [
+    {id: 'nar', nome: 'Narrativo'},
+    {id: 'arg', nome: 'Argumentativo'},
+    {id: 'dis', nome: 'Dissertativo'}
+  ];
+  var ROTULOS = ['Não atende', 'Em desenvolvimento', 'Bom', 'Excelente'];
+  var FRACOES = [0, 0.4, 0.8, 1];
+
+  // ENEM: competências e níveis, conforme a Cartilha do Participante (INEP), com redação resumida
+  var ENEM = [
+    {id: 'c1', nome: 'C1 · Norma-padrão', enun: 'Demonstrar domínio da modalidade escrita formal da língua portuguesa.', niveis: [
+      'Demonstra desconhecimento da modalidade escrita formal da língua portuguesa.',
+      'Domínio precário da modalidade escrita formal, de forma sistemática, com diversificados e frequentes desvios gramaticais, de escolha de registro e de convenções da escrita.',
+      'Domínio insuficiente da modalidade escrita formal, com muitos desvios gramaticais, de escolha de registro e de convenções da escrita.',
+      'Domínio mediano da modalidade escrita formal e de escolha de registro, com alguns desvios gramaticais e de convenções da escrita.',
+      'Bom domínio da modalidade escrita formal e de escolha de registro, com poucos desvios gramaticais e de convenções da escrita.',
+      'Excelente domínio da modalidade escrita formal e de escolha de registro. Desvios só são aceitos como excepcionalidade e quando não há reincidência.']},
+    {id: 'c2', nome: 'C2 · Tema, tipo textual e repertório', enun: 'Compreender a proposta de redação e aplicar conceitos das várias áreas de conhecimento para desenvolver o tema, dentro dos limites estruturais do texto dissertativo-argumentativo em prosa.', niveis: [
+      'Fuga ao tema ou não atendimento à estrutura dissertativo-argumentativa. Nesses casos a redação inteira recebe nota zero (marque a situação no quadro acima).',
+      'Apresenta o assunto, tangenciando o tema, ou demonstra domínio precário do texto dissertativo-argumentativo, com traços constantes de outros tipos textuais.',
+      'Desenvolve o tema recorrendo à cópia de trechos dos textos motivadores ou apresenta domínio insuficiente do texto dissertativo-argumentativo, sem atender à estrutura com proposição, argumentação e conclusão.',
+      'Desenvolve o tema por meio de argumentação previsível e apresenta domínio mediano do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.',
+      'Desenvolve o tema por meio de argumentação consistente e apresenta bom domínio do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.',
+      'Desenvolve o tema por meio de argumentação consistente, a partir de um repertório sociocultural produtivo, e apresenta excelente domínio do texto dissertativo-argumentativo.']},
+    {id: 'c3', nome: 'C3 · Seleção e organização dos argumentos', enun: 'Selecionar, relacionar, organizar e interpretar informações, fatos, opiniões e argumentos em defesa de um ponto de vista.', niveis: [
+      'Apresenta informações, fatos e opiniões não relacionados ao tema e sem defesa de um ponto de vista.',
+      'Apresenta informações, fatos e opiniões pouco relacionados ao tema ou incoerentes, e sem defesa de um ponto de vista.',
+      'Apresenta informações, fatos e opiniões relacionados ao tema, mas desorganizados ou contraditórios e limitados aos argumentos dos textos motivadores, em defesa de um ponto de vista.',
+      'Apresenta informações, fatos e opiniões relacionados ao tema, limitados aos argumentos dos textos motivadores e pouco organizados, em defesa de um ponto de vista.',
+      'Apresenta informações, fatos e opiniões relacionados ao tema, de forma organizada, com indícios de autoria, em defesa de um ponto de vista.',
+      'Apresenta informações, fatos e opiniões relacionados ao tema, de forma consistente e organizada, configurando autoria, em defesa de um ponto de vista.']},
+    {id: 'c4', nome: 'C4 · Coesão (mecanismos linguísticos)', enun: 'Demonstrar conhecimento dos mecanismos linguísticos necessários para a construção da argumentação.', niveis: [
+      'Não articula as informações.',
+      'Articula as partes do texto de forma precária.',
+      'Articula as partes do texto de forma insuficiente, com muitas inadequações, e apresenta repertório limitado de recursos coesivos.',
+      'Articula as partes do texto de forma mediana, com inadequações, e apresenta repertório pouco diversificado de recursos coesivos.',
+      'Articula as partes do texto com poucas inadequações e apresenta repertório diversificado de recursos coesivos.',
+      'Articula bem as partes do texto e apresenta repertório diversificado de recursos coesivos.']},
+    {id: 'c5', nome: 'C5 · Proposta de intervenção', enun: 'Elaborar proposta de intervenção para o problema abordado, respeitando os direitos humanos. Elementos observados: ação, agente, modo/meio, efeito/finalidade e detalhamento.', niveis: [
+      'Não apresenta proposta de intervenção ou apresenta proposta não relacionada ao tema ou ao assunto.',
+      'Apresenta proposta de intervenção vaga, precária ou relacionada apenas ao assunto.',
+      'Elabora, de forma insuficiente, proposta de intervenção relacionada ao tema, ou não articulada com a discussão desenvolvida no texto.',
+      'Elabora, de forma mediana, proposta de intervenção relacionada ao tema e articulada à discussão desenvolvida no texto.',
+      'Elabora bem proposta de intervenção relacionada ao tema e articulada à discussão desenvolvida no texto.',
+      'Elabora muito bem proposta de intervenção, detalhada, relacionada ao tema e articulada à discussão desenvolvida no texto.']}
+  ];
+  var ZEROS = [
+    {id: 'fuga', t: 'Fuga total ao tema'},
+    {id: 'tipo', t: 'Não atendimento ao tipo dissertativo-argumentativo'},
+    {id: 'linhas', t: 'Texto com até 7 linhas (insuficiente)'},
+    {id: 'copia', t: 'Cópia integral dos textos motivadores (descontadas as linhas copiadas, sobram até 7 linhas)'},
+    {id: 'desc', t: 'Parte do texto deliberadamente desconectada do tema'},
+    {id: 'anul', t: 'Impropérios, desenhos ou outras formas propositais de anulação'},
+    {id: 'ident', t: 'Nome, assinatura, rubrica ou outra identificação no espaço do texto'},
+    {id: 'estr', t: 'Texto predominante ou integralmente em língua estrangeira'},
+    {id: 'branco', t: 'Folha em branco (mesmo com texto no rascunho)'},
+    {id: 'ilegivel', t: 'Texto ilegível'}
+  ];
+
+  // grades simples: [id, nome, [descrição de cada nível: não atende, em desenvolvimento, bom, excelente]]
+  var GRADES = {
+    nar1: [
+      ['elementos', 'Elementos da narrativa', ['Não apresenta os elementos da narrativa, ou o texto não conta uma história.', 'Apresenta só alguns elementos (por exemplo, personagens), sem situar tempo e espaço.', 'Apresenta personagens, tempo, espaço e narrador, mas alguns ficam pouco claros.', 'Personagens, tempo, espaço e narrador bem definidos ao longo da história.']],
+      ['enredo', 'Sequência: situação inicial, conflito e desfecho', ['Não há sequência de fatos nem conflito.', 'Fatos soltos ou confusos; falta o conflito ou o desfecho.', 'Tem começo, conflito e desfecho, mas alguma parte fica apressada ou pouco clara.', 'Situação inicial, conflito, clímax e desfecho bem encadeados.']],
+      ['paragrafos', 'Paragrafação e pontuação (com diálogo)', ['Texto em um só bloco e quase sem pontuação.', 'Poucos parágrafos e muitas falhas de pontuação; as falas se misturam com a narração.', 'Usa parágrafos e pontuação com algumas falhas; marca as falas, mas nem sempre do jeito certo.', 'Parágrafos bem divididos, boa pontuação e diálogo marcado (travessão ou aspas, dois-pontos e nova linha).']],
+      ['ortografia', 'Ortografia e acentuação', ['Erros tão frequentes que atrapalham a leitura.', 'Muitos erros de ortografia e de acentuação.', 'Alguns erros, que não atrapalham a compreensão.', 'Raros erros de ortografia e de acentuação.']],
+      ['titulo', 'Título e criatividade', ['Sem título e com história muito previsível ou copiada.', 'Título pouco ligado à história, ou poucas ideias próprias.', 'Título adequado e algumas ideias criativas.', 'Título que desperta interesse e história original, com detalhes e descrições.']]
+    ],
+    nar2: [
+      ['elementos', 'Elementos da narrativa e foco narrativo', ['Não apresenta os elementos da narrativa, ou o texto não conta uma história.', 'Elementos incompletos; foco narrativo (1ª ou 3ª pessoa) muda sem motivo.', 'Personagens, tempo e espaço presentes; foco narrativo mantido, com pequenas falhas.', 'Personagens bem caracterizados, tempo e espaço claros e foco narrativo coerente do início ao fim.']],
+      ['enredo', 'Enredo: conflito, clímax e desfecho', ['Não há enredo nem conflito.', 'Conflito pouco claro; o desfecho não resolve a história ou é apressado.', 'Conflito, clímax e desfecho presentes, com algumas passagens pouco desenvolvidas.', 'Enredo bem construído, com conflito que prende o leitor, clímax e desfecho coerente.']],
+      ['paragrafos', 'Paragrafação, pontuação e discurso direto/indireto', ['Texto em um só bloco e quase sem pontuação.', 'Paragrafação irregular; falas das personagens mal marcadas.', 'Paragrafação e pontuação adequadas, com algumas falhas no discurso direto ou indireto.', 'Paragrafação, pontuação e uso do discurso direto e indireto corretos e expressivos.']],
+      ['norma', 'Norma-padrão (ortografia, acentuação, concordância)', ['Desvios tão frequentes que atrapalham a leitura.', 'Muitos desvios de ortografia, acentuação e concordância.', 'Alguns desvios, que não atrapalham a compreensão.', 'Raros desvios da norma-padrão.']],
+      ['titulo', 'Título, criatividade e linguagem expressiva', ['Sem título e com história previsível ou copiada.', 'Título pouco ligado à história; linguagem repetitiva.', 'Título adequado e boas ideias; algumas descrições e escolhas de palavras expressivas.', 'Título instigante, história original e linguagem rica (descrições, comparações, suspense).']]
+    ],
+    arg1: [
+      ['opiniao', 'Opinião clara sobre o tema', ['Não apresenta opinião, ou foge do tema.', 'A opinião aparece, mas fica confusa ou muda ao longo do texto.', 'Apresenta opinião clara, mas só no fim ou de forma pouco destacada.', 'Apresenta opinião clara logo no início e a mantém até o fim.']],
+      ['argumentos', 'Argumentos (razões e exemplos)', ['Não apresenta razões para a opinião.', 'Apresenta uma razão, sem explicar nem dar exemplo.', 'Apresenta razões com alguma explicação ou exemplo.', 'Apresenta duas ou mais razões bem explicadas, com exemplos.']],
+      ['conclusao', 'Conclusão', ['Não há conclusão; o texto termina de repente.', 'Conclusão muito curta ou que não retoma a opinião.', 'Conclusão que retoma a opinião.', 'Conclusão que retoma a opinião e fecha bem o texto (sugestão, convite ou reflexão).']],
+      ['conectivos', 'Conectivos (porque, mas, além disso, portanto...)', ['Frases soltas, sem ligação entre as ideias.', 'Usa poucos conectivos e repete sempre os mesmos (e, aí, daí).', 'Usa conectivos variados, com algumas falhas.', 'Liga bem as ideias com conectivos variados e adequados.']],
+      ['norma', 'Norma-padrão (ortografia, acentuação e pontuação)', ['Erros tão frequentes que atrapalham a leitura.', 'Muitos erros de ortografia, acentuação e pontuação.', 'Alguns erros, que não atrapalham a compreensão.', 'Raros erros.']]
+    ],
+    arg2: [
+      ['opiniao', 'Tese (ponto de vista) clara', ['Não apresenta ponto de vista, ou foge do tema.', 'Ponto de vista confuso ou contraditório.', 'Ponto de vista claro, mas pouco destacado na introdução.', 'Tese clara já na introdução e mantida em todo o texto.']],
+      ['argumentos', 'Argumentos fundamentados (dados, exemplos, contra-argumento)', ['Sem argumentos, ou argumentos sem relação com a tese.', 'Argumentos de senso comum, pouco desenvolvidos.', 'Argumentos pertinentes, com algum exemplo, dado ou explicação.', 'Argumentos consistentes, com dados, exemplos ou fontes, e resposta a uma opinião contrária.']],
+      ['conclusao', 'Conclusão coerente com a tese', ['Não há conclusão.', 'Conclusão que só repete frases ou contradiz a tese.', 'Conclusão coerente com a tese.', 'Conclusão que reforça a tese e propõe solução ou reflexão final.']],
+      ['conectivos', 'Coesão e conectivos', ['Ideias soltas, sem articulação.', 'Poucos conectivos, repetidos ou usados de forma inadequada.', 'Boa articulação, com algumas repetições ou falhas.', 'Parágrafos e frases bem articulados, com conectivos variados e retomadas (pronomes, sinônimos).']],
+      ['norma', 'Norma-padrão', ['Desvios tão frequentes que atrapalham a leitura.', 'Muitos desvios (ortografia, acentuação, concordância, pontuação).', 'Alguns desvios, que não atrapalham a compreensão.', 'Raros desvios; registro formal adequado.']]
+    ],
+    dis1: [
+      ['estrutura', 'Introdução, desenvolvimento e conclusão', ['O texto não tem partes reconhecíveis.', 'Falta uma das partes (introdução ou conclusão).', 'Tem as três partes, mas alguma fica muito curta.', 'Introdução apresenta o assunto, desenvolvimento explica e conclusão fecha o texto.']],
+      ['informacao', 'Informações corretas e relacionadas ao tema', ['As informações não têm relação com o tema.', 'Poucas informações, algumas incorretas ou confusas.', 'Informações corretas, mas pouco explicadas.', 'Informações corretas, bem explicadas e com exemplos.']],
+      ['organizacao', 'Organização em parágrafos e clareza', ['Texto em um só bloco, difícil de entender.', 'Parágrafos irregulares e ideias repetidas.', 'Parágrafos organizados, com algumas frases pouco claras.', 'Cada parágrafo trata de uma ideia, em ordem lógica e com frases claras.']],
+      ['norma', 'Norma-padrão (ortografia, acentuação e pontuação)', ['Erros tão frequentes que atrapalham a leitura.', 'Muitos erros de ortografia, acentuação e pontuação.', 'Alguns erros, que não atrapalham a compreensão.', 'Raros erros.']]
+    ],
+    dis2: [
+      ['tema', 'Tema e tese', ['Foge do tema ou não é um texto dissertativo.', 'Tangencia o tema; o ponto de vista não fica claro.', 'Compreende o tema e apresenta ponto de vista na introdução.', 'Compreende bem o tema e apresenta tese clara e bem delimitada.']],
+      ['argumentos', 'Desenvolvimento: argumentos e repertório', ['Não desenvolve argumentos.', 'Argumentos previsíveis ou copiados da coletânea.', 'Argumentos pertinentes, com algum repertório (dado, fato, exemplo).', 'Argumentos consistentes, com repertório bem usado e explicado.']],
+      ['proposta', 'Conclusão e proposta de solução', ['Não há conclusão nem proposta.', 'Conclusão ou proposta vaga, pouco ligada à discussão.', 'Proposta relacionada ao tema, com alguns detalhes (quem faz, o quê, como).', 'Proposta detalhada (agente, ação, meio, finalidade) e ligada aos argumentos.']],
+      ['conectivos', 'Coesão', ['Ideias soltas, sem articulação.', 'Poucos conectivos, repetidos ou inadequados.', 'Boa articulação, com algumas repetições ou falhas.', 'Parágrafos e frases bem articulados, com recursos coesivos variados.']],
+      ['norma', 'Norma-padrão', ['Desvios tão frequentes que atrapalham a leitura.', 'Muitos desvios (ortografia, acentuação, concordância, pontuação).', 'Alguns desvios, que não atrapalham a compreensão.', 'Raros desvios; registro formal adequado.']]
+    ]
+  };
+
+  // banco de comentários por critério: b = elogios, m = a melhorar
+  var COM = {
+    elementos: {b: ['Suas personagens estão bem apresentadas.', 'Gostei de como você situou o tempo e o lugar da história.'], m: ['Conte quando e onde a história acontece.', 'Descreva melhor as personagens (como são, o que sentem).', 'Mantenha o mesmo narrador do começo ao fim.']},
+    enredo: {b: ['O conflito da sua história prende a atenção!', 'O final ficou muito bem resolvido.'], m: ['Sua história precisa de um problema (conflito) para resolver.', 'O final ficou apressado: conte como o problema foi resolvido.', 'Organize os fatos na ordem em que aconteceram.']},
+    paragrafos: {b: ['Os diálogos estão bem pontuados.', 'Seus parágrafos estão bem divididos.'], m: ['Use travessão e mude de linha a cada fala de personagem.', 'Divida o texto em parágrafos: comece um novo quando mudar a cena ou a ideia.', 'Revise a pontuação: use ponto final para separar as frases.']},
+    ortografia: {b: ['Você escreveu as palavras com muito cuidado. Parabéns!'], m: ['Revise a ortografia das palavras sublinhadas.', 'Atenção aos acentos (é, está, também, você).', 'Use letra maiúscula no início das frases e nos nomes próprios.']},
+    titulo: {b: ['Que título criativo!', 'Sua história é original e cheia de detalhes.'], m: ['Não esqueça o título: ele convida o leitor.', 'Use descrições e detalhes para deixar a história mais viva.']},
+    opiniao: {b: ['Sua opinião está clara desde o início.', 'Você manteve o mesmo ponto de vista em todo o texto.'], m: ['Deixe claro, logo no começo, o que você pensa sobre o tema.', 'Cuidado para não mudar de opinião no meio do texto.']},
+    argumentos: {b: ['Seus argumentos convencem!', 'Ótimo uso de exemplos para defender sua ideia.'], m: ['Explique melhor por que você pensa assim.', 'Use um exemplo, um dado ou um fato para apoiar o argumento.', 'Apresente mais de um argumento.']},
+    conclusao: {b: ['Sua conclusão fecha muito bem o texto.'], m: ['Escreva um parágrafo final retomando sua opinião.', 'Na conclusão, proponha uma solução ou deixe uma reflexão.']},
+    conectivos: {b: ['Você ligou bem as ideias com conectivos variados.'], m: ['Evite repetir "e", "aí", "daí": use além disso, porém, por isso, portanto.', 'Ligue melhor um parágrafo ao outro.', 'Evite repetir palavras: use pronomes e sinônimos.']},
+    norma: {b: ['Muito bom cuidado com a norma-padrão!'], m: ['Revise a ortografia e a acentuação.', 'Atenção à concordância (os alunos estudam / a gente estuda).', 'Revise a pontuação, especialmente o uso da vírgula.', 'Evite gírias e marcas de oralidade neste tipo de texto.']},
+    estrutura: {b: ['Seu texto tem introdução, desenvolvimento e conclusão bem claros.'], m: ['Comece apresentando o assunto (introdução).', 'Termine com um parágrafo de conclusão.']},
+    informacao: {b: ['As informações estão corretas e bem explicadas.'], m: ['Confira as informações: algumas não estão corretas.', 'Explique melhor e dê exemplos.', 'Fique no tema proposto.']},
+    organizacao: {b: ['Texto bem organizado e fácil de entender.'], m: ['Trate de uma ideia em cada parágrafo.', 'Releia e evite repetir a mesma ideia.']},
+    tema: {b: ['Você compreendeu bem o tema e apresentou uma tese clara.'], m: ['Leia a proposta com atenção: o texto se afastou do tema.', 'Apresente sua tese (ponto de vista) já na introdução.']},
+    proposta: {b: ['Boa proposta de solução, bem detalhada.'], m: ['Detalhe a proposta: quem vai agir, o que fazer, como e para quê.', 'Ligue a proposta aos problemas discutidos no texto.']},
+    c1: {b: ['Excelente domínio da norma-padrão.', 'Registro formal adequado em todo o texto.'], m: ['Revise a acentuação e a ortografia.', 'Atenção à concordância verbal e nominal.', 'Revise a pontuação, principalmente a vírgula.', 'Evite marcas de oralidade e gírias.']},
+    c2: {b: ['Ótimo repertório sociocultural, bem usado e pertinente ao tema.', 'Você compreendeu bem a proposta e o tipo dissertativo-argumentativo.'], m: ['Use repertório (dado, lei, autor, fato histórico) e explique como ele se liga ao tema.', 'Cuidado para não tangenciar: aborde o recorte exato do tema.', 'Não copie trechos dos textos motivadores.']},
+    c3: {b: ['Argumentos bem selecionados e organizados, com autoria.'], m: ['Vá além dos textos motivadores: traga argumentos próprios.', 'Desenvolva melhor cada argumento (explique e comprove).', 'Organize o texto: um argumento por parágrafo, todos defendendo a tese.']},
+    c4: {b: ['Excelente articulação entre parágrafos e frases.'], m: ['Use conectivos entre os parágrafos (além disso, nesse sentido, portanto).', 'Varie os recursos coesivos e evite repetir palavras.', 'Evite períodos muito longos ou frases soltas.']},
+    c5: {b: ['Proposta de intervenção completa e detalhada.'], m: ['Inclua os elementos da proposta: agente, ação, meio/modo, finalidade e detalhamento.', 'Detalhe um dos elementos da proposta.', 'Articule a proposta aos problemas discutidos no desenvolvimento.', 'Lembre-se de respeitar os direitos humanos na proposta.']},
+    geral: {b: ['Parabéns pelo esforço!', 'Seu texto evoluiu muito. Continue assim!', 'Letra caprichada e texto limpo.'], m: ['Releia o texto antes de entregar.', 'Passe a limpo com letra legível.', 'Que tal reescrever o texto com base nestes comentários?']}
+  };
+
+  // ================= estado =================
+  var conf = Sala.ler(K_CONF) || {};
+  var hist = Sala.ler(K_HIST);
+  var fila = Sala.ler(K_FILA);
+  function arrumar(){
+    if (!hist || typeof hist !== 'object' || hist instanceof Array) hist = {};
+    if (!(fila instanceof Array)) fila = [];
+    if (!conf || typeof conf !== 'object') conf = {};
+  }
+  arrumar();
+  var cor = null;   // correção atual
+  function novoId(){ return 'r' + new Date().getTime().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+  function novaCorrecao(manter){
+    var c = {id: novoId(), nivel: conf.nivel || '67', tipo: conf.tipo || 'nar', max: conf.max || 10, turma: conf.turma || '', aluno: '', data: Sala.hoje(), tema: conf.tema || '', esc: {}, zero: [], com: [], livre: ''};
+    if (manter){ c.nivel = manter.nivel; c.tipo = manter.tipo; c.max = manter.max; c.turma = manter.turma; c.tema = manter.tema; c.data = manter.data; }
+    return c;
+  }
+  function salvarConf(){ conf.nivel = cor.nivel; conf.tipo = cor.tipo; conf.max = cor.max; conf.turma = cor.turma; conf.tema = cor.tema; Sala.gravar(K_CONF, conf); }
+  function gravarHist(){ if (!Sala.gravar(K_HIST, hist)) Sala.avisar('Não foi possível salvar neste aparelho.'); }
+  function gravarFila(){ Sala.gravar(K_FILA, fila); }
+
+  function ehEnem(c){ return c.nivel === 'ejam' && c.tipo === 'dis'; }
+  function nomeDe(lista, id){ for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i].nome; return id; }
+  function chaveGrade(c){ return c.tipo + (c.nivel === '67' || c.nivel === 'ejaf' ? '1' : '2'); }
+  function fmt(n){ return String(Math.round(n * 100) / 100).replace('.', ','); }
+
+  // devolve {enem, max, crits:[{id,nome,enun,niveis:[{rot,pts,desc}]}]}
+  function rubrica(c){
+    if (ehEnem(c)) return {enem: true, max: 1000, crits: ENEM.map(function(e){
+      return {id: e.id, nome: e.nome, enun: e.enun, niveis: e.niveis.map(function(d, i){ return {rot: String(i * 40), pts: i * 40, desc: d}; })};
+    })};
+    var g = GRADES[chaveGrade(c)], max = +c.max || 10, por = max / g.length;
+    return {enem: false, max: max, crits: g.map(function(x){
+      return {id: x[0], nome: x[1], enun: '', niveis: x[2].map(function(d, i){ return {rot: ROTULOS[i], pts: Math.round(por * FRACOES[i] * 100) / 100, desc: d}; })};
+    })};
+  }
+  function calcular(c){
+    var r = rubrica(c), total = 0, faltam = [], linhas = [];
+    r.crits.forEach(function(k){
+      var i = c.esc[k.id];
+      if (i === undefined || !k.niveis[i]){ faltam.push(k); linhas.push({n: k.nome, l: '—', p: ''}); return; }
+      total += k.niveis[i].pts;
+      linhas.push({n: k.nome, l: k.niveis[i].rot, p: r.enem ? '' : fmt(k.niveis[i].pts) + '/' + fmt(k.niveis[k.niveis.length - 1].pts)});
+    });
+    var zero = r.enem && c.zero.length > 0;
+    if (zero) total = 0;
+    return {r: r, total: Math.round(total * 100) / 100, faltam: zero ? [] : faltam, linhas: linhas, zero: zero};
+  }
+
+  // ================= tela: etapa e tipo =================
+  function grupoRadio(el, lista, atual, ao){
+    el.innerHTML = lista.map(function(x){ var on = x.id === atual; return '<button type="button" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-v="' + x.id + '">' + esc(x.nome) + '</button>'; }).join('');
+    el.onclick = function(e){ var v = e.target.getAttribute('data-v'); if (v !== null) ao(v); };
+  }
+  // setas movem a escolha dentro de qualquer grupo (etapa, tipo e níveis)
+  document.addEventListener('keydown', function(e){
+    var b = e.target; if (!b || b.getAttribute('role') !== 'radio') return;
+    var k = e.keyCode, passo = (k === 37 || k === 38) ? -1 : (k === 39 || k === 40) ? 1 : 0;
+    if (!passo) return;
+    var grupo = b.parentNode, bs = grupo.querySelectorAll('[role=radio]'), i;
+    for (i = 0; i < bs.length; i++) if (bs[i] === b) break;
+    var alvo = bs[(i + passo + bs.length) % bs.length];
+    e.preventDefault(); alvo.click();
+    var id = grupo.id, novo = id ? $(id).querySelectorAll('[role=radio]')[(i + passo + bs.length) % bs.length] : alvo;
+    if (novo) novo.focus();
+  });
+
+  function desenharModo(){
+    grupoRadio($('escNivel'), NIVEIS, cor.nivel, function(v){ trocarGrade('nivel', v); });
+    grupoRadio($('escTipo'), TIPOS, cor.tipo, function(v){ trocarGrade('tipo', v); });
+    var enem = ehEnem(cor);
+    $('campoMax').style.display = enem ? 'none' : '';
+    $('fMax').value = String(cor.max);
+    $('infoModo').innerHTML = enem
+      ? '<span class="selo">🎯 Modo ENEM: 5 competências de 0 a 200 · nota de 0 a 1000</span><p class="dica">Níveis resumidos da Cartilha do Participante (INEP). Desrespeito aos direitos humanos não zera a redação inteira, mas a proposta que os desrespeita não é considerada na C5.</p>'
+      : '<span class="selo">' + (cor.tipo === 'dis' ? (chaveGrade(cor) === 'dis1' ? '📘 Texto dissertativo-expositivo (explicativo)' : '📘 Dissertativo-argumentativo escolar') : cor.tipo === 'arg' ? '🗣️ Texto argumentativo' : '📖 Texto narrativo') + ' · ' + rubrica(cor).crits.length + ' critérios</span>';
+  }
+  function trocarGrade(campo, v){
+    if (cor[campo] === v) return;
+    var temEscolha = false, k; for (k in cor.esc) if (cor.esc.hasOwnProperty(k)) temEscolha = true;
+    var antes = chaveGrade(cor) + ehEnem(cor), velho = cor[campo];
+    cor[campo] = v;
+    if (chaveGrade(cor) + ehEnem(cor) !== antes){
+      if (temEscolha && !confirm('Trocar a grade apaga os níveis já marcados nesta redação. Continuar?')){ cor[campo] = velho; desenharModo(); return; }
+      cor.esc = {}; cor.zero = [];
+      cor.com = cor.com.filter(function(x){ return x.c === 'geral'; });
+    }
+    salvarConf(); desenharTudo();
+  }
+
+  // ================= tela: aluno e turma =================
+  function nomesDaTurma(){
+    var nome = Sala.aparar(cor.turma), fs = Sala.fontes(), i, auto = Sala.turma('auto');
+    if (!nome || nome === auto.nome) return auto.nomes;
+    for (i = 0; i < fs.length; i++) if (fs[i].nome === nome) return Sala.turma(fs[i].valor).nomes;
+    return [];
+  }
+  function corrigidos(){   // nomes já corrigidos nesta turma com o mesmo tema (ou na mesma data, sem tema)
+    var l = hist[Sala.aparar(cor.turma) || 'Sem turma'] || [], m = {};
+    l.forEach(function(x){ if (x.id !== cor.id && (cor.tema ? Sala.aparar(x.tema).toLowerCase() === Sala.aparar(cor.tema).toLowerCase() : x.data === cor.data)) m[x.aluno] = 1; });
+    return m;
+  }
+  function desenharAluno(){
+    var nomes = nomesDaTurma(), sel = $('fAlunoSel'), feitos = corrigidos();
+    var dl = '', vistos = {};
+    Sala.fontes().forEach(function(f){ if (!vistos[f.nome]){ vistos[f.nome] = 1; dl += '<option value="' + esc(f.nome) + '">'; } });
+    for (var t in hist) if (hist.hasOwnProperty(t) && !vistos[t]){ vistos[t] = 1; dl += '<option value="' + esc(t) + '">'; }
+    $('listaTurmas').innerHTML = dl;
+    $('fTurma').value = cor.turma;
+    if (nomes.length){
+      var dentro = nomes.indexOf(cor.aluno) >= 0;
+      sel.innerHTML = '<option value="">— escolha o aluno —</option>' + nomes.map(function(n){ return '<option value="' + esc(n) + '">' + (feitos[n] ? '✔ ' : '') + esc(n) + '</option>'; }).join('') + '<option value="__outro">✏️ Outro nome…</option>';
+      sel.style.display = '';
+      sel.value = dentro ? cor.aluno : (cor.aluno ? '__outro' : '');
+      $('fAluno').style.display = (!dentro && cor.aluno) || sel.value === '__outro' ? '' : 'none';
+      $('fAluno').value = dentro ? '' : cor.aluno;
+    } else {
+      sel.style.display = 'none'; $('fAluno').style.display = ''; $('fAluno').value = cor.aluno;
+    }
+    $('fData').value = cor.data; $('fTema').value = cor.tema;
+  }
+  $('fAlunoSel').onchange = function(){
+    if (this.value === '__outro'){ $('fAluno').style.display = ''; cor.aluno = Sala.aparar($('fAluno').value); $('fAluno').focus(); }
+    else { $('fAluno').style.display = 'none'; cor.aluno = this.value; }
+    atualizar();
+  };
+  $('fAluno').oninput = function(){ cor.aluno = Sala.aparar(this.value); atualizar(); };
+  $('fTurma').onchange = function(){ cor.turma = Sala.aparar(this.value); salvarConf(); desenharAluno(); atualizar(); };
+  $('fTurma').oninput = function(){ cor.turma = Sala.aparar(this.value); atualizar(); };
+  $('fData').onchange = function(){ cor.data = this.value || Sala.hoje(); desenharAluno(); atualizar(); };
+  $('fTema').oninput = function(){ cor.tema = Sala.aparar(this.value); atualizar(); };
+  $('fTema').onchange = function(){ salvarConf(); desenharAluno(); };
+  $('fMax').onchange = function(){ cor.max = +this.value; salvarConf(); desenharTudo(); };
+  $('fLivre').oninput = function(){ cor.livre = this.value; atualizar(); };
+
+  // ================= tela: critérios e comentários =================
+  function temCom(c, t){ for (var i = 0; i < cor.com.length; i++) if (cor.com[i].c === c && cor.com[i].t === t) return i; return -1; }
+  function chips(id){
+    var b = COM[id]; if (!b) return '';
+    var h = '<div class="chips"><div class="tit">👍 Elogios</div>';
+    b.b.forEach(function(t){ h += '<button type="button" class="bom" data-cc="' + id + '" data-ck="b" data-ct="' + esc(t) + '" aria-pressed="' + (temCom(id, t) >= 0) + '">' + esc(t) + '</button>'; });
+    h += '<div class="tit">🔧 A melhorar</div>';
+    b.m.forEach(function(t){ h += '<button type="button" class="mel" data-cc="' + id + '" data-ck="m" data-ct="' + esc(t) + '" aria-pressed="' + (temCom(id, t) >= 0) + '">' + esc(t) + '</button>'; });
+    return h + '</div>';
+  }
+  var abertos = {};
+  function desenharCriterios(){
+    var r = rubrica(cor), h = '';
+    if (r.enem){
+      var z = '<details class="zeros' + (cor.zero.length ? ' ativo' : '') + '"' + (cor.zero.length || abertos.zeros ? ' open' : '') + ' data-banco="zeros"><summary>⛔ Situações que zeram a redação (ENEM)' + (cor.zero.length ? ': nota 0' : '') + '</summary><p class="dica" style="margin:2px 0 4px">Marque se houver: a nota final fica 0.</p>';
+      ZEROS.forEach(function(x){ z += '<label><input type="checkbox" data-zero="' + x.id + '"' + (cor.zero.indexOf(x.id) >= 0 ? ' checked' : '') + '>' + esc(x.t) + '</label>'; });
+      $('zeros').innerHTML = z + '</details>';
+    } else $('zeros').innerHTML = '';
+    r.crits.forEach(function(k){
+      var i = cor.esc[k.id], feito = i !== undefined, n = 0;
+      cor.com.forEach(function(x){ if (x.c === k.id) n++; });
+      h += '<div class="crit' + (feito ? ' feito' : '') + (r.enem && cor.zero.length ? ' desligado' : '') + '" id="crit_' + k.id + '"><h3>' + esc(k.nome) + '<span class="pts">' + (feito ? (r.enem ? k.niveis[i].pts : fmt(k.niveis[i].pts) + ' / ' + fmt(k.niveis[k.niveis.length - 1].pts)) : '') + '</span></h3>' +
+        (k.enun ? '<p class="enun">' + esc(k.enun) + '</p>' : '') +
+        '<div class="niveis' + (r.enem ? ' enem' : '') + '" role="radiogroup" aria-label="' + esc(k.nome) + '" id="niv_' + k.id + '">' +
+        k.niveis.map(function(nv, j){
+          var on = i === j, foco = feito ? on : j === 0;
+          return '<button type="button" role="radio" aria-checked="' + on + '" tabindex="' + (foco ? 0 : -1) + '" data-crit="' + k.id + '" data-niv="' + j + '"><b>' + (r.enem ? nv.pts : esc(nv.rot) + ' · ' + fmt(nv.pts)) + '</b>' + esc(nv.desc) + '</button>';
+        }).join('') + '</div>' +
+        '<details class="banco" data-banco="' + k.id + '"' + (abertos[k.id] ? ' open' : '') + '><summary>💬 Comentários prontos' + (n ? ' (' + n + ' escolhido' + (n > 1 ? 's' : '') + ')' : '') + '</summary>' + chips(k.id) + '</details></div>';
+    });
+    $('criterios').innerHTML = h;
+    $('bancoGeral').innerHTML = '<details class="banco" data-banco="geral" open><summary>💬 Comentários gerais</summary>' + chips('geral') + '</details>';
+  }
+  function guardarAbertos(){
+    var ds = document.querySelectorAll('details[data-banco]');
+    for (var i = 0; i < ds.length; i++) abertos[ds[i].getAttribute('data-banco')] = ds[i].open;
+  }
+  function clicarNivel(el){
+    var c = el.getAttribute('data-crit'), j = +el.getAttribute('data-niv');
+    if (cor.esc[c] === j){ atualizar(); return; }
+    cor.esc[c] = j;
+    guardarAbertos(); desenharCriterios();
+    var b = document.querySelector('[data-crit="' + c + '"][data-niv="' + j + '"]'); if (b) b.focus();
+    if (c === 'c2' && j === 0 && !cor.zero.length) Sala.avisar('Na C2, nível 0 significa fuga ao tema ou ao tipo textual: marque a situação no quadro ⛔ para zerar a nota.');
+    atualizar();
+  }
+  function clicarChip(el){
+    var c = el.getAttribute('data-cc'), t = el.getAttribute('data-ct'), k = el.getAttribute('data-ck'), i = temCom(c, t);
+    if (i >= 0) cor.com.splice(i, 1); else cor.com.push({c: c, t: t, k: k});
+    el.setAttribute('aria-pressed', String(i < 0));
+    var d = el.parentNode.parentNode, s = d.querySelector('summary'), n = 0;
+    cor.com.forEach(function(x){ if (x.c === c) n++; });
+    if (s && c !== 'geral') s.innerHTML = '💬 Comentários prontos' + (n ? ' (' + n + ' escolhido' + (n > 1 ? 's' : '') + ')' : '');
+    atualizar();
+  }
+  $('pCorrigir').onclick = function(e){
+    var el = e.target;
+    while (el && el !== this && el.getAttribute('data-niv') === null && el.getAttribute('data-ct') === null && el.getAttribute('data-tirar') === null) el = el.parentNode;
+    if (!el || el === this) return;
+    if (el.getAttribute('data-niv') !== null) clicarNivel(el);
+    else if (el.getAttribute('data-ct') !== null) clicarChip(el);
+    else {
+      var x = cor.com.splice(+el.getAttribute('data-tirar'), 1)[0];
+      var chip = x && document.querySelector('[data-cc="' + x.c + '"][data-ct="' + x.t.replace(/"/g, '\\"') + '"]');
+      if (chip) chip.setAttribute('aria-pressed', 'false');
+      atualizar();
+    }
+  };
+  $('zeros').onchange = function(e){
+    var id = e.target.getAttribute('data-zero'); if (id === null) return;
+    var i = cor.zero.indexOf(id);
+    if (e.target.checked && i < 0) cor.zero.push(id); else if (!e.target.checked && i >= 0) cor.zero.splice(i, 1);
+    guardarAbertos(); desenharCriterios();
+    var cb = document.querySelector('[data-zero="' + id + '"]'); if (cb) cb.focus();
+    atualizar();
+  };
+
+  function desenharComSel(){
+    var r = rubrica(cor), nomes = {geral: 'Geral'};
+    r.crits.forEach(function(k){ nomes[k.id] = r.enem ? k.nome.split(' · ')[0] : k.nome; });
+    $('comSel').innerHTML = cor.com.length ? cor.com.map(function(x, i){
+      return '<li><span>' + (x.k === 'b' ? '👍 ' : '🔧 ') + '<small style="color:#6b6585">' + esc(nomes[x.c] || '') + ':</small> ' + esc(x.t) + '</span><button type="button" data-tirar="' + i + '" aria-label="Tirar este comentário">✖</button></li>';
+    }).join('') : '<li class="dica">Toque nos comentários prontos (em cada critério ou acima) para juntá-los aqui.</li>';
+  }
+
+  // ================= tira de devolutiva =================
+  function dataBR(d){ return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  function fotografia(){   // registro completo da correção atual
+    var calc = calcular(cor);
+    return {id: cor.id, turma: Sala.aparar(cor.turma), aluno: Sala.aparar(cor.aluno), data: cor.data, tema: cor.tema, nivel: cor.nivel, tipo: cor.tipo, max: cor.max,
+      esc: JSON.parse(JSON.stringify(cor.esc)), zero: cor.zero.slice(), com: JSON.parse(JSON.stringify(cor.com)), livre: cor.livre,
+      enem: calc.r.enem, nota: calc.total, notaMax: calc.r.max, linhas: calc.linhas,
+      zeroTxt: calc.zero ? cor.zero.map(function(z){ for (var i = 0; i < ZEROS.length; i++) if (ZEROS[i].id === z) return ZEROS[i].t; return z; }).join('; ') : '',
+      salvo: new Date().getTime()};
+  }
+  function tiraHTML(f){
+    var h = '<div class="tira" style="border:1px dashed #000;padding:7px 10px 8px;margin:0 0 6mm;page-break-inside:avoid;break-inside:avoid;position:relative;font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.3;color:#000">' +
+      '<div style="position:absolute;top:-9px;left:8px;background:#fff;font-size:10pt;padding:0 3px">✂</div>' +
+      '<div style="display:table;width:100%"><div style="display:table-cell;vertical-align:top">' +
+      '<b style="font-size:12pt">' + esc(f.aluno || '________________________') + '</b>' + (f.turma ? ' · ' + esc(f.turma) : '') + ' · ' + dataBR(f.data) +
+      '<br><span style="font-size:9.5pt">' + esc(nomeDe(NIVEIS, f.nivel)) + ' · ' + (f.enem ? 'Redação modelo ENEM' : 'Texto ' + esc(nomeDe(TIPOS, f.tipo).toLowerCase())) + (f.tema ? ' · Tema: ' + esc(f.tema) : '') + '</span></div>' +
+      '<div style="display:table-cell;vertical-align:top;text-align:right;white-space:nowrap;padding-left:10px"><span style="font-size:9pt">Nota</span><br><b style="font-size:17pt">' + fmt(f.nota) + '</b><span style="font-size:10pt"> / ' + fmt(f.notaMax) + '</span></div></div>';
+    if (f.zeroTxt) h += '<div style="margin:4px 0;font-weight:bold">Nota zero: ' + esc(f.zeroTxt) + '</div>';
+    else {
+      h += '<table style="border-collapse:collapse;width:100%;margin:4px 0;font-size:9.5pt">';
+      f.linhas.forEach(function(l){ h += '<tr><td style="border-bottom:1px solid #bbb;padding:1px 4px">' + esc(l.n) + '</td><td style="border-bottom:1px solid #bbb;padding:1px 4px;text-align:right;white-space:nowrap"><b>' + esc(l.l) + '</b>' + (l.p ? ' (' + esc(l.p) + ')' : '') + '</td></tr>'; });
+      h += '</table>';
+    }
+    var bons = f.com.filter(function(x){ return x.k === 'b'; }), mels = f.com.filter(function(x){ return x.k !== 'b'; });
+    if (bons.length) h += '<div style="font-size:9.5pt;margin-top:2px"><b>Pontos fortes:</b> ' + bons.map(function(x){ return esc(x.t); }).join(' ') + '</div>';
+    if (mels.length) h += '<div style="font-size:9.5pt;margin-top:2px"><b>Para melhorar:</b> ' + mels.map(function(x){ return esc(x.t); }).join(' ') + '</div>';
+    if (Sala.aparar(f.livre)) h += '<div style="font-size:9.5pt;margin-top:2px"><b>Recado:</b> ' + esc(f.livre).replace(/\n/g, '<br>') + '</div>';
+    return h + '</div>';
+  }
+  function imprimirTiras(lista){
+    Sala.imprimir('<style>@page{size:A4 portrait;margin:10mm}</style>' + lista.map(tiraHTML).join(''));
+  }
+
+  // ================= atualizar resumo =================
+  function atualizar(){
+    var calc = calcular(cor), r = calc.r, txt;
+    if (calc.zero) txt = '0<small>/ ' + r.max + ' · situação que zera a redação</small>';
+    else if (calc.faltam.length === r.crits.length) txt = '—<small>escolha os níveis (máx. ' + fmt(r.max) + ')</small>';
+    else txt = fmt(calc.total) + '<small>/ ' + fmt(r.max) + (calc.faltam.length ? ' · falta' + (calc.faltam.length > 1 ? 'm ' : ' ') + calc.faltam.length + (calc.faltam.length > 1 ? ' critérios' : ' critério') : ' · completa ✔') + '</small>';
+    $('notaTotal').innerHTML = txt;
+    desenharComSel();
+    $('previa').innerHTML = tiraHTML(fotografia());
+  }
+  function desenharTudo(){ desenharModo(); desenharAluno(); guardarAbertos(); desenharCriterios(); $('fLivre').value = cor.livre; atualizar(); }
+
+  // ================= salvar, fila, próxima =================
+  function conferir(){
+    var calc = calcular(cor);
+    if (calc.faltam.length){
+      Sala.avisar('Falta escolher o nível de: ' + calc.faltam.map(function(k){ return esc(k.nome); }).join(', '));
+      var b = document.querySelector('#niv_' + calc.faltam[0].id + ' button'); if (b){ b.focus(); if (b.scrollIntoView) b.scrollIntoView(false); }
+      return false;
+    }
+    if (!Sala.aparar(cor.aluno) && !confirm('A redação está sem o nome do aluno. Continuar assim mesmo?')) return false;
+    return true;
+  }
+  function salvarHist(){
+    var f = fotografia(), t = f.turma || 'Sem turma', k;
+    for (k in hist) if (hist.hasOwnProperty(k)) hist[k] = hist[k].filter(function(x){ return x.id !== f.id; });   // atualiza se já existe
+    (hist[t] = hist[t] || []).push(f);
+    for (k in hist) if (hist.hasOwnProperty(k) && !hist[k].length) delete hist[k];
+    gravarHist(); return f;
+  }
+  $('btSalvar').onclick = function(){ if (!conferir()) return; salvarHist(); desenharAluno(); Sala.avisar('Correção salva no histórico ✔'); };
+  $('btImprimirUma').onclick = function(){ if (!conferir()) return; imprimirTiras([salvarHist()]); };
+  $('btFila').onclick = function(){
+    if (!conferir()) return;
+    var f = salvarHist();
+    fila = fila.filter(function(x){ return x.id !== f.id; }); fila.push(f); gravarFila();
+    desenharFila(); desenharAluno();
+    Sala.avisar('Na fila de impressão: ' + fila.length + (fila.length > 1 ? ' tiras' : ' tira') + '. Toque em 🔄 Próxima redação para continuar.');
+    Sala.tom(880, 0.12);
+  };
+  $('btNova').onclick = function(){
+    var calc = calcular(cor), salvo = false, t = hist[Sala.aparar(cor.turma) || 'Sem turma'] || [];
+    t.forEach(function(x){ if (x.id === cor.id) salvo = true; });
+    if (!salvo && calc.faltam.length < calc.r.crits.length && !confirm('Esta correção ainda não foi salva. Começar outra mesmo assim?')) return;
+    var nomes = nomesDaTurma(), anterior = cor.aluno;
+    cor = novaCorrecao(cor);
+    var feitos = corrigidos(), i = nomes.indexOf(anterior), j, n;
+    for (j = 1; j <= nomes.length; j++){ n = nomes[(i + j + nomes.length) % nomes.length]; if (!feitos[n] && n !== anterior){ cor.aluno = n; break; } }
+    abertos = {};
+    desenharTudo();
+    window.scrollTo(0, 0);
+    if (cor.aluno) Sala.avisar('Próxima: ' + esc(cor.aluno)); else Sala.avisar('Nova correção');
+  };
+
+  // ================= fila =================
+  function desenharFila(){
+    $('abaFila').innerHTML = '🖨️ Fila de impressão' + (fila.length ? ' (' + fila.length + ')' : '');
+    $('listaFila').innerHTML = fila.length ? '<table class="lista"><tr><th>Aluno</th><th>Nota</th><th>Turma · data</th><th></th></tr>' + fila.map(function(f, i){
+      return '<tr><td>' + esc(f.aluno || '(sem nome)') + '</td><td class="n">' + fmt(f.nota) + ' / ' + fmt(f.notaMax) + '</td><td>' + esc(f.turma || '') + ' · ' + dataBR(f.data) + '</td><td style="text-align:right"><button type="button" data-tfila="' + i + '" aria-label="Tirar da fila">✖ Tirar</button></td></tr>';
+    }).join('') + '</table>' : '<p class="vazio">A fila está vazia. Na aba ✍️ Corrigir, use ➕ Adicionar à fila de impressão.</p>';
+    $('btImprimirFila').disabled = !fila.length; $('btLimparFila').disabled = !fila.length;
+  }
+  $('listaFila').onclick = function(e){ var i = e.target.getAttribute('data-tfila'); if (i === null) return; fila.splice(+i, 1); gravarFila(); desenharFila(); };
+  $('btImprimirFila').onclick = function(){
+    if (!fila.length) return;
+    imprimirTiras(fila);
+    setTimeout(function(){ if (confirm('As tiras foram impressas? Toque em OK para esvaziar a fila.')){ fila = []; gravarFila(); desenharFila(); } }, 800);
+  };
+  $('btLimparFila').onclick = function(){ if (fila.length && confirm('Tirar todas as tiras da fila? (O histórico continua guardado.)')){ fila = []; gravarFila(); desenharFila(); } };
+
+  // ================= histórico =================
+  var turmaHist = null;
+  function desenharHist(){
+    var ts = [], k; for (k in hist) if (hist.hasOwnProperty(k) && hist[k].length) ts.push(k);
+    ts.sort(function(a, b){ return a.localeCompare(b); });
+    if (turmaHist === null || ts.indexOf(turmaHist) < 0) turmaHist = ts.indexOf(Sala.aparar(cor.turma) || 'Sem turma') >= 0 ? (Sala.aparar(cor.turma) || 'Sem turma') : ts[0] || '';
+    $('hTurma').innerHTML = ts.length ? ts.map(function(t){ return '<option value="' + esc(t) + '">' + esc(t) + ' (' + hist[t].length + ')</option>'; }).join('') : '<option value="">(nenhuma ainda)</option>';
+    $('hTurma').value = turmaHist;
+    var l = (hist[turmaHist] || []).map(function(x, i){ return {x: x, i: i}; }).sort(function(a, b){ return a.x.data < b.x.data ? 1 : a.x.data > b.x.data ? -1 : b.x.salvo - a.x.salvo; });
+    if (!l.length){ $('resumoHist').innerHTML = ''; $('listaHist').innerHTML = '<p class="vazio">Nenhuma redação corrigida ainda. As correções salvas aparecem aqui.</p>'; return; }
+    var soma = 0, n = 0;
+    l.forEach(function(o){ if (o.x.notaMax){ soma += o.x.nota / o.x.notaMax; n++; } });
+    $('resumoHist').innerHTML = l.length + (l.length > 1 ? ' redações' : ' redação') + (n ? ' · média ' + fmt(Math.round(soma / n * 1000) / 10) + '% da nota máxima' : '');
+    $('listaHist').innerHTML = '<table class="lista"><tr><th>Data</th><th>Aluno</th><th>Tipo · tema</th><th>Nota</th><th></th></tr>' + l.map(function(o){
+      var x = o.x;
+      return '<tr><td>' + dataBR(x.data) + '</td><td>' + esc(x.aluno || '(sem nome)') + '</td><td>' + (x.enem ? 'ENEM' : esc(nomeDe(TIPOS, x.tipo))) + ' · ' + esc(nomeDe(NIVEIS, x.nivel)) + (x.tema ? '<br><small>' + esc(x.tema) + '</small>' : '') + '</td><td class="n">' + fmt(x.nota) + ' / ' + fmt(x.notaMax) + '</td>' +
+        '<td style="text-align:right;white-space:nowrap"><button type="button" data-habrir="' + esc(x.id) + '" title="Abrir para revisar">✏️</button><button type="button" data-hfila="' + esc(x.id) + '" title="Pôr na fila de impressão">🖨️</button><button type="button" data-hapagar="' + esc(x.id) + '" title="Apagar">🗑️</button></td></tr>';
+    }).join('') + '</table>';
+  }
+  $('hTurma').onchange = function(){ turmaHist = this.value; desenharHist(); };
+  function achar(id){ var l = hist[turmaHist] || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  $('listaHist').onclick = function(e){
+    var el = e.target, id;
+    if ((id = el.getAttribute('data-hapagar')) !== null){
+      var x = achar(id); if (!x || !confirm('Apagar a correção de ' + (x.aluno || 'aluno sem nome') + ' (' + dataBR(x.data) + ')?')) return;
+      hist[turmaHist] = hist[turmaHist].filter(function(y){ return y.id !== id; });
+      if (!hist[turmaHist].length) delete hist[turmaHist];
+      fila = fila.filter(function(y){ return y.id !== id; }); gravarFila(); desenharFila();
+      gravarHist(); desenharHist();
+    } else if ((id = el.getAttribute('data-hfila')) !== null){
+      var f = achar(id); if (!f) return;
+      fila = fila.filter(function(y){ return y.id !== id; }); fila.push(f); gravarFila(); desenharFila();
+      Sala.avisar('Na fila de impressão: ' + fila.length + (fila.length > 1 ? ' tiras' : ' tira'));
+    } else if ((id = el.getAttribute('data-habrir')) !== null){
+      var a = achar(id); if (!a) return;
+      cor = {id: a.id, nivel: a.nivel, tipo: a.tipo, max: a.max || 10, turma: a.turma, aluno: a.aluno, data: a.data, tema: a.tema || '', esc: JSON.parse(JSON.stringify(a.esc || {})), zero: (a.zero || []).slice(), com: JSON.parse(JSON.stringify(a.com || [])), livre: a.livre || ''};
+      abertos = {}; abrirAba('pCorrigir'); desenharTudo(); window.scrollTo(0, 0);
+      Sala.avisar('Correção aberta. Salve de novo para guardar as mudanças.');
+    }
+  };
+
+  // ================= abas, cópia =================
+  function abrirAba(id){
+    var bs = document.querySelectorAll('.abas button'), ps = document.querySelectorAll('.painel'), i;
+    for (i = 0; i < bs.length; i++){ var on = bs[i].getAttribute('data-aba') === id; bs[i].className = on ? 'ativo' : ''; bs[i].setAttribute('aria-selected', String(on)); }
+    for (i = 0; i < ps.length; i++) ps[i].className = 'painel' + (ps[i].id === id ? ' ativo' : '');
+    if (id === 'pHist') desenharHist();
+    if (id === 'pFila') desenharFila();
+  }
+  document.querySelector('.abas').onclick = function(e){ var a = e.target.getAttribute('data-aba'); if (a) abrirAba(a); };
+  var CHAVES = [K_HIST, K_FILA, K_CONF];
+  $('btCopia').onclick = function(){ Sala.copia.baixar('grade-correcao-copia-' + Sala.hoje() + '.json', CHAVES); };
+  $('btRestaurar').onclick = function(){
+    Sala.copia.restaurar(CHAVES, function(){ conf = Sala.ler(K_CONF) || {}; hist = Sala.ler(K_HIST); fila = Sala.ler(K_FILA); arrumar(); turmaHist = null; desenharFila(); desenharHist(); desenharAluno(); });
+  };
+  window.addEventListener('storage', function(e){ if (e.key === 'chamada_dados' || e.key === 'painel_turma') desenharAluno(); });
+
+  // ================= início =================
+  cor = novaCorrecao();
+  if (!cor.turma){ cor.turma = Sala.turma('auto').nome || ''; }
+  desenharTudo(); desenharFila();
+})();
+</script>
+</body>
+</html>

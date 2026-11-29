@@ -283,6 +283,16 @@ $('btSortearTema').onclick = () => {   // roleta rápida pelos temas
   const giro = () => { sel.selectedIndex = (sel.selectedIndex + 1) % n; passo++; if (passo < total) setTimeout(giro, 40 + passo * 9); else mostrarInfoTema(); };
   giro();
 };
+function usarTemaExterno(){
+  if (!/[?&]externo=1/.test(location.search)) return;
+  let e = null; try { e = JSON.parse(localStorage.getItem('redacao_maos_externo') || 'null'); } catch (x) {}
+  if (!e) return;
+  if (e.nivel && e.nivel !== nivel){ nivel = e.nivel; escolherOp($('opNivel'), nivel); }
+  if (e.genero && e.genero !== genero){ genero = e.genero; escolherOp($('opGenero'), genero); }
+  preencherTemas(); desenharOrdem();
+  $('inTemaLivre').value = e.genero === 'narrativa' ? (e.titulo || e.tema) : e.tema; mostrarInfoTema();
+  $('infoTema').textContent = '🎡 Tema da Roleta de redação: ' + $('inTemaLivre').value;
+}
 function desenharOrdem(){
   const g = grupos(), P = papeis(genero, nivel);
   $('ordem').innerHTML = P.map((p, k) => { const e = g[ordem[k]]; return `<div class="item"><small>${k + 1}º parágrafo: ${p.emoji} ${esc(p.nome)}</small><span class="grupoChip" style="background:${e.cor}">${e.emoji} ${esc(e.nome)}</span></div>`; }).join('');
@@ -291,8 +301,14 @@ $('btSortearOrdem').onclick = () => { ordem = embaralhar([0, 1, 2, 3]); desenhar
 $('btAnimais').onclick = () => { if (window.Animais) Animais.abrir(); };
 if (window.Animais) Animais.aoMudar = () => { desenharOrdem(); if (J){ J.grupos = grupos(); salvar(); } };
 
+function temaExterno(livre){   // tema enviado pela Roleta de redação (botão "Fazer em grupos")
+  let e = null; try { e = JSON.parse(localStorage.getItem('redacao_maos_externo') || 'null'); } catch (x) {}
+  return e && livre && (e.tema === livre || e.titulo === livre) ? e : null;
+}
 function temaAtual(){
-  const livre = $('inTemaLivre').value.trim();
+  const livre = $('inTemaLivre').value.trim(), ext = temaExterno(livre);
+  if (ext && genero === 'dissertacao') return {tema: ext.tema, proposta: ext.proposta || ('Redija um texto dissertativo-argumentativo sobre o tema: ' + ext.tema + '.'), motivadores: ext.motivadores || [], repertorio: ext.repertorio || [], argumentos: ext.argumentos || [], agentes: (ext.agentes && ext.agentes.length) ? ext.agentes : ['escola', 'famílias', 'governo', 'mídia', 'sociedade']};
+  if (ext) return {titulo: ext.titulo || ext.tema, inicio: ext.inicio || '', personagens: ext.personagens || 'a turma decide', lugar: ext.lugar || 'a turma decide'};
   if (genero === 'dissertacao'){
     if (livre) return {tema: livre, proposta: 'Redija um texto dissertativo-argumentativo sobre o tema: ' + livre + '.', motivadores: [], repertorio: [], argumentos: [], agentes: ['escola', 'famílias', 'governo', 'mídia', 'sociedade']};
     return BANCO.dissertacao[+$('selTema').value];
@@ -453,7 +469,7 @@ $('btFichas').onclick = () => {
 
 function verContinuar(){ const s = lerSalvo(); $('btContinuar').style.display = s && s.textos && s.textos.some(x => x.trim()) ? '' : 'none'; }
 escolherOp($('opNivel'), nivel);
-fetch('dados/redacao-maos.json').then(r => r.json()).then(d => { BANCO = d; preencherTemas(); desenharOrdem(); verContinuar(); }).catch(() => { $('infoTema').textContent = 'Não consegui abrir os temas.'; });
+fetch('dados/redacao-maos.json').then(r => r.json()).then(d => { BANCO = d; preencherTemas(); desenharOrdem(); verContinuar(); usarTemaExterno(); }).catch(() => { $('infoTema').textContent = 'Não consegui abrir os temas.'; });
 desenharOrdem();
 window.REDACAO = {estado: () => J, comecar, montar};
 })();

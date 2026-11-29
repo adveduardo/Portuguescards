@@ -157,7 +157,7 @@ for t in T:
     t['tipo'] = TIPO.get(t['tipo'], t['tipo'])
     t['genero'] = t.get('genero') or GENERO_PADRAO[(t['nivel'], t['tipo'])]
 ORDEM = {'67': 0, '89': 1, 'ejaf': 2, 'ejam': 3}
-T.sort(key=lambda t: (ORDEM[t['nivel']], ['narrativo', 'argumentativo', 'dissertativo'].index(t['tipo'])))
+T.sort(key=lambda t: (ORDEM[t['nivel']], ['narrativo', 'argumentativo', 'dissertativo', 'generos'].index(t['tipo'])))
 import zlib
 for t in T: t['id'] = f"{t['nivel']}-{zlib.crc32(t['tema'].encode('utf-8')) & 0xffffff:06x}"   # id estável: não muda quando entram temas novos
 assert len({t['id'] for t in T}) == len(T), 'ids repetidos'
@@ -177,6 +177,8 @@ TIPOS = {
                 'ejaf': 'Relato ou história da vida, com começo, meio e fim.', 'ejam': 'Crônica, conto ou relato, com linguagem expressiva.'}},
   'argumentativo': {'nome': 'Argumentativo', 'emoji': '💬', 'desc': {'67': 'Texto de opinião: dizer o que pensa e explicar dois motivos.', '89': 'Artigo de opinião: título, opinião clara, argumentos e solução.',
                 'ejaf': 'Texto de opinião com exemplos da vida.', 'ejam': 'Artigo de opinião ou carta aberta, com repertório e contra-argumento.'}},
+  'generos': {'nome': 'Outros gêneros', 'emoji': '📰', 'desc': {'67': 'Notícia, reportagem, resenha, carta, e-mail, poema, tirinha, anúncio e entrevista.', '89': 'Notícia, reportagem, resenha, carta, e-mail formal, poema, tirinha, anúncio e entrevista.',
+                 'ejaf': 'Carta, e-mail formal, notícia, anúncio, entrevista e poema.', 'ejam': 'Reportagem, resenha, e-mail formal, carta, notícia e poema.'}},
   'dissertativo': {'nome': 'Dissertativo', 'emoji': '📝', 'desc': {'67': 'Explicar um assunto: introdução, desenvolvimento e conclusão.', '89': 'Dissertativo-argumentativo: tese, dois argumentos e proposta.',
                 'ejaf': 'Explicar um assunto do dia a dia, com introdução, desenvolvimento e conclusão.', 'ejam': 'Dissertativo-argumentativo do ENEM, com proposta de intervenção.'}},
 }

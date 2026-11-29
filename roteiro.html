@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roteiro da aula</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2b2550;background:#f3f0ff}
+  .palco{min-height:100vh;padding:10px 12px 30px;background:#f3f0ff;background-image:linear-gradient(160deg,#f1edff,#eaf6ff)}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:30px;color:#5b3cc4;text-shadow:0 3px 0 rgba(91,60,196,.13)}
+  h1 small{display:block;font-size:15px;font-weight:normal;color:#6a6488;text-shadow:none}
+  h2{font-size:21px;color:#5b3cc4;margin:0 0 8px}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:14px;color:#2b2550;background:#fff;padding:9px 13px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(43,37,80,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(43,37,80,.15)}
+  button[disabled]{opacity:.4;cursor:default}
+  .verde{background:#22b573;color:#fff;box-shadow:0 3px 0 #168a56}
+  .roxo{background:#7048e8;color:#fff;box-shadow:0 3px 0 #4f2fb8}
+  .vermelho{background:#e5484d;color:#fff;box-shadow:0 3px 0 #b3262b}
+  select,input[type=text],input[type=number],input[type=search]{font:inherit;font-size:16px;padding:7px 9px;border:2px solid #ddd5f5;border-radius:10px;background:#fff;color:#2b2550;max-width:100%}
+  .colunas{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+  .col{-webkit-box-flex:1;-webkit-flex:1 1 440px;flex:1 1 440px;margin:0 6px;min-width:0}
+  .cartao{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 12px rgba(43,37,80,.08)}
+  .barra{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}
+  .selRoteiro{font-size:18px;font-weight:bold;margin:3px 6px 3px 0;width:100%}
+  .total{font-size:18px;margin:8px 0;color:#4d4672}
+  .passo{border:2px solid #ece7fb;border-radius:14px;padding:8px 10px;margin:8px 0;background:#fcfbff}
+  .passoTopo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+  .num{display:inline-block;min-width:34px;height:34px;line-height:34px;border-radius:17px;background:#7048e8;color:#fff;font-weight:bold;text-align:center;margin-right:8px;font-size:17px}
+  .nomePasso{-webkit-box-flex:1;-webkit-flex:1;flex:1;font-size:17px;font-weight:bold;min-width:0;word-wrap:break-word}
+  .nomePasso small{display:block;font-weight:normal;font-size:13px;color:#6a6488}
+  .passoCampos{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin-top:6px}
+  .passoCampos label{font-size:15px;margin-right:6px}
+  .passoCampos input[type=number]{width:76px}
+  .passoCampos input[type=text]{-webkit-box-flex:1;-webkit-flex:1 1 200px;flex:1 1 200px}
+  .passo button{padding:6px 10px;font-size:15px}
+  .falta{color:#b3262b;font-size:13px;font-weight:bold}
+  .vazio{color:#6a6488;font-size:17px;padding:8px 0}
+  .busca{width:100%;font-size:18px}
+  .resultados{max-height:560px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+  .ativ{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-bottom:1px solid #eee9fb;padding:6px 2px}
+  .ativ div{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;font-size:15px;word-wrap:break-word}
+  .ativ small{display:block;color:#6a6488;font-size:12px}
+  .ativ button{padding:6px 10px;font-size:14px;white-space:nowrap}
+  .dica{font-size:14px;color:#6a6488;margin:4px 0}
+  /* modo aula */
+  #aula{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;z-index:40}
+  #aulaBarra{position:absolute;left:0;top:0;right:0;background:#2b2550;color:#fff;padding:6px 8px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  #aulaBarra.tempoAcabou{background:#c92a2a}
+  #aulaBarra button{padding:7px 11px;font-size:15px;margin:2px}
+  .aulaInfo{-webkit-box-flex:1;-webkit-flex:1 1 220px;flex:1 1 220px;min-width:0;margin:0 6px}
+  .aulaPasso{font-size:13px;opacity:.85}
+  .aulaNome{font-size:19px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .aulaNota{font-size:14px;color:#ffe08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .relogio{font-size:34px;font-weight:bold;font-family:Consolas,Menlo,monospace;margin:0 10px;min-width:110px;text-align:center}
+  .aulaOp{font-size:14px;margin:0 6px;white-space:nowrap}
+  .aulaOp input{width:18px;height:18px;vertical-align:middle}
+  #aulaQuadro{position:absolute;left:0;right:0;bottom:0;top:64px}
+  #aulaQuadro iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+  .livre{height:100%;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
+    text-align:center;font-size:44px;font-weight:bold;color:#5b3cc4;padding:20px;background:#f6f3ff}
+  .livre small{display:block;font-size:24px;color:#4d4672;font-weight:normal;margin-top:12px}
+  @media (max-width:600px){ h1{font-size:24px} .relogio{font-size:26px;min-width:86px} .aulaNome{font-size:16px} .livre{font-size:30px} }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+</head>
+<body>
+<div class="palco" id="editor">
+  <div class="topo">
+    <h1>🗒️ Roteiro da aula <small>Monte a sequência de atividades com o tempo de cada uma e conduza a aula passo a passo.</small></h1>
+    <button type="button" id="btSom">🔊</button>
+  </div>
+  <div class="colunas">
+    <div class="col">
+      <div class="cartao">
+        <h2>📋 Meus roteiros</h2>
+        <select id="selRoteiro" class="selRoteiro" aria-label="Roteiro"></select>
+        <div class="barra">
+          <button type="button" class="verde" id="btComecar">▶️ Começar</button>
+          <button type="button" id="btNovo">➕ Novo</button>
+          <button type="button" id="btRenomear">✏️ Renomear</button>
+          <button type="button" id="btDuplicar">📑 Duplicar</button>
+          <button type="button" id="btImprimir">🖨️ Imprimir roteiro</button>
+          <button type="button" class="vermelho" id="btApagar">🗑️ Apagar</button>
+        </div>
+        <div class="total" id="total"></div>
+        <div id="passos"></div>
+        <div class="barra"><button type="button" id="btLivre">➕ Etapa livre (explicação, correção, chamada…)</button></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="cartao">
+        <h2>🔎 Atividades do painel</h2>
+        <input type="search" id="busca" class="busca" placeholder="Procurar: redação, verbo, bingo, memória…" aria-label="Procurar atividade">
+        <p class="dica" id="buscaInfo">Carregando a lista de atividades…</p>
+        <div class="resultados" id="resultados"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="aula">
+  <div id="aulaBarra">
+    <div class="aulaInfo">
+      <div class="aulaPasso" id="aulaPasso"></div>
+      <div class="aulaNome" id="aulaNome"></div>
+      <div class="aulaNota" id="aulaNota"></div>
+    </div>
+    <div class="relogio" id="relogio">0:00</div>
+    <button type="button" id="btAnterior">⏮️ Anterior</button>
+    <button type="button" id="btPausar">⏸️ Pausar</button>
+    <button type="button" id="btMais">+1 min</button>
+    <button type="button" id="btProxima">⏭️ Próxima</button>
+    <label class="aulaOp"><input type="checkbox" id="cxAvancar"> avançar sozinho</label>
+    <button type="button" id="btSair">✖ Sair</button>
+  </div>
+  <div id="aulaQuadro"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = Sala.esc, CHAVE = 'roteiro_lista', CHAVE_CFG = 'roteiro_cfg';
+  var atividades = [], porValor = {}, carregou = false;
+
+  var EXEMPLOS = [
+    {nome: 'Aula de redação (50 min)', passos: [
+      {v: 'batata.html?arquivo=batata-ortografia.json', min: 7, nota: 'Aquecimento: batata quente de ortografia'},
+      {v: 'roleta-redacao.html', min: 8, nota: 'Sortear o tema e conversar sobre ele'},
+      {v: 'repertorio.html', min: 5, nota: 'Escolher uma ideia de repertório para o texto'},
+      {v: 'timer.html', min: 25, nota: 'Escrita do texto em silêncio'},
+      {v: 'memoria.html?arquivo=memoria-literatura.json', min: 5, nota: 'Saída: memória de obras e autores'}
+    ]},
+    {nome: 'Revisão de ortografia (45 min)', passos: [
+      {v: 'respiracao.html', min: 3, nota: 'Chegada e calma'},
+      {v: 'forca.html?lista=lista-ortografia.json', min: 10, nota: ''},
+      {v: 'stop.html?arquivo=stop-ortografia.json', min: 12, nota: 'Em grupos'},
+      {v: 'desafio.html?arquivo=quiz-ortografia.json', min: 15, nota: ''},
+      {v: 'batata.html?arquivo=batata-ortografia.json', min: 5, nota: 'Saída'}
+    ]},
+    {nome: 'Aula de pontuação (40 min)', passos: [
+      {v: 'sorteador.html', min: 2, nota: 'Sortear quem começa'},
+      {v: '', min: 8, nota: 'Explicação no quadro: vírgula e ponto final'},
+      {v: 'memoria.html?arquivo=memoria-pontuacao.json', min: 10, nota: ''},
+      {v: 'desafio.html?arquivo=quiz-pontuacao.json', min: 15, nota: ''},
+      {v: 'batata.html?arquivo=batata-pontuacao.json', min: 5, nota: 'Saída'}
+    ]}
+  ];
+
+  // ---------- dados ----------
+  function novoId(){ return 'r' + new Date().getTime().toString(36) + Math.floor(Math.random() * 1000); }
+  function copiar(o){ return JSON.parse(JSON.stringify(o)); }
+  var dados = Sala.ler(CHAVE);
+  if (!dados || !(dados.roteiros instanceof Array)){
+    dados = {roteiros: [], atual: ''};
+    EXEMPLOS.forEach(function(e, i){ var r = copiar(e); r.id = 'ex' + (i + 1); dados.roteiros.push(r); });
+    dados.atual = dados.roteiros[0].id;
+  }
+  var cfg = Sala.ler(CHAVE_CFG) || {avancar: false};
+  function salvar(){ Sala.gravar(CHAVE, dados); }
+  function roteiro(){
+    for (var i = 0; i < dados.roteiros.length; i++) if (dados.roteiros[i].id === dados.atual) return dados.roteiros[i];
+    if (!dados.roteiros.length){ dados.roteiros.push({id: novoId(), nome: 'Meu roteiro', passos: []}); }
+    dados.atual = dados.roteiros[0].id;
+    return dados.roteiros[0];
+  }
+
+  // ---------- lista de atividades (do menu do painel) ----------
+  function curto(t){
+    t = Sala.aparar(t);
+    if (t.length > 70){
+      var i = t.indexOf(' ('), j = t.indexOf(': ');
+      var c = Math.min(i < 0 ? 999 : i, j < 0 ? 999 : j);
+      if (c > 8 && c < 999) t = t.slice(0, c);
+      if (t.length > 90) t = t.slice(0, 88) + '…';
+    }
+    return t;
+  }
+  function carregarAtividades(){
+    var x = new XMLHttpRequest();
+    x.open('GET', 'index.html?v=' + new Date().getTime(), true);
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      if (x.status !== 200 && x.status !== 0){ $('buscaInfo').innerHTML = 'Não foi possível ler a lista de atividades do painel.'; return; }
+      var m = /<select[^>]*id="tool-selector"[^>]*>([\s\S]*?)<\/select>/.exec(x.responseText || '');
+      if (!m){ $('buscaInfo').innerHTML = 'Não foi possível ler a lista de atividades do painel.'; return; }
+      var div = document.createElement('div');
+      div.innerHTML = '<select>' + m[1] + '</select>';
+      var ops = div.getElementsByTagName('option');
+      for (var i = 0; i < ops.length; i++){
+        var o = ops[i], v = o.getAttribute('value');
+        if (!v || porValor[v]) continue;
+        var g = o.parentNode && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode.getAttribute('label') : 'Painel';
+        var a = {v: v, texto: Sala.aparar(o.textContent || o.innerText || ''), grupo: g || ''};
+        a.nome = curto(a.texto);
+        a.busca = Sala.semAcento(a.texto + ' ' + a.grupo + ' ' + v);
+        atividades.push(a); porValor[v] = a;
+      }
+      carregou = true;
+      filtrar(); desenhar();
+    };
+    x.send();
+  }
+  function filtrar(){
+    var q = Sala.semAcento(Sala.aparar($('busca').value)), palavras = q ? q.split(' ') : [], achou = [], i, j;
+    for (i = 0; i < atividades.length; i++){
+      var ok = true;
+      for (j = 0; j < palavras.length; j++) if (atividades[i].busca.indexOf(palavras[j]) < 0){ ok = false; break; }
+      if (ok) achou.push(i);
+    }
+    var mostra = achou.slice(0, 80), h = '';
+    mostra.forEach(function(i){
+      var a = atividades[i];
+      h += '<div class="ativ"><div>' + esc(a.texto) + '<small>' + esc(a.grupo) + '</small></div><button type="button" data-add="' + i + '">➕ Pôr no roteiro</button></div>';
+    });
+    $('resultados').innerHTML = h;
+    $('buscaInfo').innerHTML = atividades.length + ' atividades no painel' + (q ? ' · ' + achou.length + ' encontradas' : '') +
+      (achou.length > mostra.length ? ' (mostrando ' + mostra.length + '; escreva mais palavras para achar)' : '') + '.';
+  }
+  $('busca').oninput = filtrar;
+  $('busca').onkeyup = filtrar;
+  $('resultados').onclick = function(e){
+    var t = e.target; while (t && t !== this && !t.getAttribute('data-add')) t = t.parentNode;
+    if (!t || t === this) return;
+    var a = atividades[+t.getAttribute('data-add')];
+    roteiro().passos.push({v: a.v, min: 10, nota: ''});
+    salvar(); desenhar();
+    Sala.avisar('➕ ' + esc(a.nome));
+  };
+  $('btLivre').onclick = function(){
+    var nota = prompt('O que acontece nesta etapa? (ex.: explicação no quadro, correção, chamada)', 'Explicação no quadro');
+    if (nota === null) return;
+    roteiro().passos.push({v: '', min: 5, nota: Sala.aparar(nota) || 'Etapa livre'});
+    salvar(); desenhar();
+  };
+
+  function nomeDe(p){
+    if (!p.v) return '📝 ' + (p.nota || 'Etapa livre');
+    var a = porValor[p.v];
+    return a ? a.nome : p.v;
+  }
+  function grupoDe(p){ if (!p.v) return 'Etapa livre (sem atividade)'; var a = porValor[p.v]; return a ? a.grupo : ''; }
+  function minTxt(n){ return n === 1 ? '1 minuto' : n + ' minutos'; }
+  function somaMin(r){ var t = 0; r.passos.forEach(function(p){ t += +p.min || 0; }); return t; }
+
+  // ---------- editor ----------
+  function desenhar(){
+    var r = roteiro(), h = '';
+    var op = '';
+    dados.roteiros.forEach(function(x){ op += '<option value="' + esc(x.id) + '">' + esc(x.nome) + ' · ' + minTxt(somaMin(x)) + '</option>'; });
+    $('selRoteiro').innerHTML = op; $('selRoteiro').value = r.id;
+    if (!r.passos.length) h = '<div class="vazio">Este roteiro ainda está vazio. Procure as atividades ao lado e toque em <b>➕ Pôr no roteiro</b>.</div>';
+    r.passos.forEach(function(p, i){
+      var falta = p.v && carregou && !porValor[p.v];
+      h += '<div class="passo"><div class="passoTopo"><span class="num">' + (i + 1) + '</span><div class="nomePasso">' + esc(nomeDe(p)) +
+        '<small>' + esc(grupoDe(p)) + '</small>' + (falta ? '<span class="falta">Esta atividade não está mais no menu do painel.</span>' : '') + '</div>' +
+        '<button type="button" data-ac="sobe" data-i="' + i + '" title="Subir"' + (i === 0 ? ' disabled' : '') + '>⬆️</button>' +
+        '<button type="button" data-ac="desce" data-i="' + i + '" title="Descer"' + (i === r.passos.length - 1 ? ' disabled' : '') + '>⬇️</button>' +
+        '<button type="button" data-ac="tira" data-i="' + i + '" title="Tirar do roteiro">✖</button></div>' +
+        '<div class="passoCampos"><label>⏱️ <input type="number" min="1" max="180" step="1" value="' + (+p.min || 1) + '" data-campo="min" data-i="' + i + '" aria-label="Minutos"> min</label>' +
+        '<input type="text" maxlength="120" placeholder="observação (opcional)" value="' + esc(p.nota || '') + '" data-campo="nota" data-i="' + i + '" aria-label="Observação"></div></div>';
+    });
+    $('passos').innerHTML = h;
+    $('total').innerHTML = r.passos.length ? '<b>' + r.passos.length + '</b> ' + (r.passos.length === 1 ? 'etapa' : 'etapas') + ' · total de <b>' + minTxt(somaMin(r)) + '</b>' : '';
+    $('btComecar').disabled = !r.passos.length;
+    $('btApagar').disabled = false;
+  }
+  $('passos').onclick = function(e){
+    var t = e.target; while (t && t !== this && !t.getAttribute('data-ac')) t = t.parentNode;
+    if (!t || t === this || t.disabled) return;
+    var r = roteiro(), i = +t.getAttribute('data-i'), ac = t.getAttribute('data-ac'), p = r.passos;
+    if (ac === 'sobe' && i > 0){ var a = p[i - 1]; p[i - 1] = p[i]; p[i] = a; }
+    else if (ac === 'desce' && i < p.length - 1){ var b = p[i + 1]; p[i + 1] = p[i]; p[i] = b; }
+    else if (ac === 'tira'){ if (!confirm('Tirar "' + nomeDe(p[i]) + '" do roteiro?')) return; p.splice(i, 1); }
+    salvar(); desenhar();
+  };
+  $('passos').onchange = function(e){
+    var t = e.target, c = t.getAttribute && t.getAttribute('data-campo'); if (!c) return;
+    var p = roteiro().passos[+t.getAttribute('data-i')]; if (!p) return;
+    if (c === 'min'){ var n = Math.round(+t.value); if (!(n >= 1)) n = 1; if (n > 180) n = 180; p.min = n; t.value = n; }
+    else p.nota = Sala.aparar(t.value);
+    salvar();
+    if (c === 'min' || !p.v) desenhar();
+  };
+  $('selRoteiro').onchange = function(){ dados.atual = this.value; salvar(); desenhar(); };
+  $('btNovo').onclick = function(){
+    var n = prompt('Nome do novo roteiro:', 'Aula de ' + new Date().toLocaleDateString('pt-BR'));
+    if (n === null) return;
+    var r = {id: novoId(), nome: Sala.aparar(n) || 'Novo roteiro', passos: []};
+    dados.roteiros.push(r); dados.atual = r.id; salvar(); desenhar();
+    try { $('busca').focus(); } catch (e) {}
+  };
+  $('btRenomear').onclick = function(){
+    var r = roteiro(), n = prompt('Novo nome do roteiro:', r.nome);
+    if (n === null || !Sala.aparar(n)) return;
+    r.nome = Sala.aparar(n); salvar(); desenhar();
+  };
+  $('btDuplicar').onclick = function(){
+    var r = copiar(roteiro()); r.id = novoId(); r.nome = r.nome + ' (cópia)';
+    dados.roteiros.push(r); dados.atual = r.id; salvar(); desenhar();
+    Sala.avisar('Roteiro duplicado.');
+  };
+  $('btApagar').onclick = function(){
+    var r = roteiro();
+    if (!confirm('Apagar o roteiro "' + r.nome + '"? Isso não pode ser desfeito.')) return;
+    dados.roteiros = dados.roteiros.filter(function(x){ return x.id !== r.id; });
+    if (!dados.roteiros.length) dados.roteiros.push({id: novoId(), nome: 'Meu roteiro', passos: []});
+    dados.atual = dados.roteiros[0].id; salvar(); desenhar();
+  };
+  $('btImprimir').onclick = function(){
+    var r = roteiro(), ini = 0, h = '<h1 style="font-size:22px;margin:0 0 4px">' + esc(r.nome) + '</h1>' +
+      '<p style="margin:0 0 12px">' + r.passos.length + ' etapas · ' + minTxt(somaMin(r)) + ' · Data: ____/____/______ · Turma: ______________</p>' +
+      '<table style="border-collapse:collapse;width:100%;font-size:14px"><tr>' +
+      ['#', 'Atividade', 'Tempo', 'Início–fim', 'Observação', '✔'].map(function(c){ return '<th style="border:1px solid #000;padding:5px;text-align:left;background:#eee">' + c + '</th>'; }).join('') + '</tr>';
+    r.passos.forEach(function(p, i){
+      var m = +p.min || 0, td = '<td style="border:1px solid #000;padding:5px;vertical-align:top">';
+      h += '<tr>' + td + (i + 1) + '</td>' + td + esc(nomeDe(p)) + (p.v ? '<br><small>' + esc(grupoDe(p)) + '</small>' : '') + '</td>' + td + m + ' min</td>' +
+        td + ini + '–' + (ini + m) + ' min</td>' + td + esc(p.v ? (p.nota || '') : '') + '</td>' + td + '☐</td></tr>';
+      ini += m;
+    });
+    h += '</table><p style="margin-top:14px">Anotações: _______________________________________________________________</p>';
+    Sala.imprimir(h);
+  };
+
+  // ---------- modo aula ----------
+  var aula = {i: 0, restante: 0, fim: 0, rodando: false, acabou: false, timer: null, auto: null};
+  function relogio(ms){
+    var neg = ms < 0, s = Math.ceil(Math.abs(ms) / 1000);
+    if (neg) s = Math.floor(Math.abs(ms) / 1000);
+    var m = Math.floor(s / 60), r = s % 60;
+    return (neg ? '−' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function restanteAgora(){ return aula.rodando ? aula.fim - new Date().getTime() : aula.restante; }
+  function tique(){
+    var ms = restanteAgora();
+    $('relogio').innerHTML = relogio(ms);
+    if (ms <= 0 && !aula.acabou){
+      aula.acabou = true;
+      $('aulaBarra').className = 'tempoAcabou';
+      Sala.tom(880, 0.25); Sala.tom(880, 0.25, 0.35); Sala.tom(1175, 0.5, 0.7);
+      var r = roteiro(), ultimo = aula.i >= r.passos.length - 1;
+      Sala.avisar('⏰ Tempo esgotado: ' + esc(nomeDe(r.passos[aula.i])) + (ultimo ? ' · fim do roteiro!' : ''));
+      if ($('cxAvancar').checked && !ultimo){
+        clearTimeout(aula.auto);
+        aula.auto = setTimeout(function(){ if (aula.acabou && $('aula').style.display === 'block') irPara(aula.i + 1); }, 3000);
+      }
+    }
+  }
+  function irPara(i){
+    var r = roteiro();
+    if (i < 0 || i >= r.passos.length) return;
+    clearTimeout(aula.auto);
+    aula.i = i;
+    var p = r.passos[i];
+    aula.restante = (+p.min || 1) * 60000; aula.fim = new Date().getTime() + aula.restante; aula.rodando = true; aula.acabou = false;
+    $('aulaBarra').className = '';
+    $('btPausar').innerHTML = '⏸️ Pausar';
+    $('aulaPasso').innerHTML = 'Etapa ' + (i + 1) + ' de ' + r.passos.length + ' · ' + esc(minTxt(+p.min || 1)) + ' · ' + esc(r.nome);
+    $('aulaNome').innerHTML = esc(nomeDe(p));
+    $('aulaNota').innerHTML = p.v && p.nota ? '📌 ' + esc(p.nota) : '';
+    $('btAnterior').disabled = i === 0;
+    $('btProxima').disabled = i === r.passos.length - 1;
+    if (p.v){
+      $('aulaQuadro').innerHTML = '<iframe src="' + esc(p.v) + '" allow="microphone; autoplay; fullscreen" allowfullscreen title="Atividade"></iframe>';
+    } else {
+      $('aulaQuadro').innerHTML = '<div class="livre"><div>' + esc(p.nota || 'Etapa livre') + '<small>' + esc(minTxt(+p.min || 1)) + '</small></div></div>';
+    }
+    ajustarQuadro();
+    tique();
+  }
+  function ajustarQuadro(){ $('aulaQuadro').style.top = $('aulaBarra').offsetHeight + 'px'; }
+  window.onresize = function(){ if ($('aula').style.display === 'block') ajustarQuadro(); };
+  $('btComecar').onclick = function(){
+    if (!roteiro().passos.length) return;
+    $('editor').style.display = 'none'; $('aula').style.display = 'block';
+    $('cxAvancar').checked = !!cfg.avancar;
+    clearInterval(aula.timer); aula.timer = setInterval(tique, 250);
+    irPara(0);
+  };
+  $('btSair').onclick = function(){
+    if (!confirm('Sair do roteiro e voltar à lista?')) return;
+    clearInterval(aula.timer); clearTimeout(aula.auto);
+    $('aulaQuadro').innerHTML = '';
+    $('aula').style.display = 'none'; $('editor').style.display = '';
+  };
+  $('btAnterior').onclick = function(){ irPara(aula.i - 1); };
+  $('btProxima').onclick = function(){ irPara(aula.i + 1); };
+  $('btPausar').onclick = function(){
+    if (aula.rodando){ aula.restante = aula.fim - new Date().getTime(); aula.rodando = false; this.innerHTML = '▶️ Continuar'; }
+    else { aula.fim = new Date().getTime() + aula.restante; aula.rodando = true; this.innerHTML = '⏸️ Pausar'; }
+    tique();
+  };
+  $('btMais').onclick = function(){
+    if (aula.rodando) aula.fim += 60000; else aula.restante += 60000;
+    if (restanteAgora() > 0 && aula.acabou){ aula.acabou = false; clearTimeout(aula.auto); $('aulaBarra').className = ''; }
+    tique();
+  };
+  $('cxAvancar').onchange = function(){
+    cfg.avancar = this.checked; Sala.gravar(CHAVE_CFG, cfg);
+    clearTimeout(aula.auto);
+    if (this.checked && aula.acabou && aula.i < roteiro().passos.length - 1){   // o tempo já tinha acabado: segue em 3 segundos
+      aula.auto = setTimeout(function(){ if (aula.acabou && $('aula').style.display === 'block') irPara(aula.i + 1); }, 3000);
+    }
+  };
+
+  Sala.botaoSom($('btSom'));
+  desenhar();
+  carregarAtividades();
+})();
+</script>
+</body>
+</html>

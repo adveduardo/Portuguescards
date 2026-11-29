@@ -3,7 +3,7 @@
 import json, os, sys
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 EMOJIS = set('📖 📚 🏫 🎒 📱 💻 🎮 🌳 🌎 ♻️ 💧 🔥 🌊 🐶 🐱 🐾 🍎 🍔 ⚽ 🏀 🏆 🎭 🎨 🎵 🎬 📰 💬 🗳️ ⚖️ 🏥 💊 🚌 🚲 🚗 ✈️ 🏠 👪 👴 👵 👦 👧 👫 💼 💰 🌱 🌻 🐝 ☀️ 🌙 ⭐ 🚀 🤖 🔒 📷 🎤 🎧 🎁 🏙️ 🍽️ 💙 ❤️ ✊ ♿ 🌧️ 🗺️ 🔬 🏛️ 🎓 📝 ✉️ 🕹️ 🏡 🌾 🐟 🦁 🐢 🐘 ⚡ 🔋 🚦 🧀 🤔 😴 💤 🙂 👀 🛡️ 🔑 📦 🎉 🎪'.split())
-NOVOS = {'narrativo', 'argumentativo', 'dissertativo'}
+NOVOS = {'narrativo', 'argumentativo', 'dissertativo', 'generos'}
 ANTIGOS = {'67': {'narrativa', 'opiniao'}, '89': {'artigo'}, 'ejaf': {'opiniao', 'narrativa'}, 'ejam': {'enem'}}
 NARR = {'narrativo', 'narrativa'}
 erros = []
@@ -27,6 +27,9 @@ for arq in sys.argv[1:]:
         if chave in vistos: erros.append(f'{q}: tema repetido no arquivo')
         vistos.add(chave)
         if any(e['nivel'] == n and e['tema'].strip().lower() == chave for e in existentes): erros.append(f'{q}: tema já existe na roleta')
+        if tipo == 'generos':
+            if not t.get('genero') or not isinstance(t.get('ideias'), list) or len(t['ideias']) < 2 or not t.get('exemplo'): erros.append(f'{q}: gênero sem "genero", "ideias" ou "exemplo"')
+            continue
         if tipo in NARR:
             for c in ('inicio', 'personagens', 'lugar'):
                 if not str(t.get(c, '')).strip(): erros.append(f'{q}: narrativo sem "{c}"')

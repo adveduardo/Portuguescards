@@ -1,0 +1,547 @@
+{
+ "titulo": "Dentro ou fora do tema?",
+ "emoji": "🎯",
+ "instrucao": "A tese atende ao tema, tangencia ou foge dele?",
+ "rodadas": [
+  {
+   "texto": "Tema: Desafios para o cuidado com a saúde mental dos jovens no Brasil",
+   "destaque": "Tese: O estigma em torno do sofrimento psíquico e a falta de atendimento psicológico nas escolas dificultam o cuidado com a saúde mental dos jovens brasileiros.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata da saúde mental dos jovens e aponta desafios concretos (estigma e falta de atendimento).",
+   "imagem": "💙"
+  },
+  {
+   "texto": "Tema: Desafios para o cuidado com a saúde mental dos jovens no Brasil",
+   "destaque": "Tese: A saúde mental é fundamental para o bem-estar de qualquer pessoa.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de saúde mental em geral, mas esquece o recorte: os jovens e os desafios para cuidar deles. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "💙"
+  },
+  {
+   "texto": "Tema: Desafios para o cuidado com a saúde mental dos jovens no Brasil",
+   "destaque": "Tese: A prática de esportes nas escolas é essencial para revelar novos atletas olímpicos.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto passou a ser a formação de atletas, e não a saúde mental. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "💙"
+  },
+  {
+   "texto": "Tema: O combate à desinformação e às fake news no Brasil",
+   "destaque": "Tese: A falta de educação midiática e a rapidez dos aplicativos de mensagem favorecem a circulação de notícias falsas, o que exige ações de combate à desinformação no Brasil.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata das notícias falsas, explica por que se espalham e defende o seu combate.",
+   "imagem": "📰"
+  },
+  {
+   "texto": "Tema: O combate à desinformação e às fake news no Brasil",
+   "destaque": "Tese: A internet transformou a maneira como as pessoas se comunicam no mundo atual.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala da internet em geral, sem tratar da desinformação nem do seu combate. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "📰"
+  },
+  {
+   "texto": "Tema: O combate à desinformação e às fake news no Brasil",
+   "destaque": "Tese: A pirataria de filmes e séries prejudica os artistas brasileiros.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: pirataria é outro problema: o tema pede desinformação e fake news. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "📰"
+  },
+  {
+   "texto": "Tema: Caminhos para combater o racismo no Brasil",
+   "destaque": "Tese: O combate ao racismo no Brasil depende do ensino efetivo da história afro-brasileira e da punição rigorosa dos casos de discriminação.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata do racismo e já aponta caminhos para combatê-lo.",
+   "imagem": "✊"
+  },
+  {
+   "texto": "Tema: Caminhos para combater o racismo no Brasil",
+   "destaque": "Tese: O preconceito, em suas várias formas, ainda está presente na sociedade brasileira.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de preconceito em geral, mas não trata do racismo nem dos caminhos para combatê-lo. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "✊"
+  },
+  {
+   "texto": "Tema: Caminhos para combater o racismo no Brasil",
+   "destaque": "Tese: O carnaval é a festa popular mais importante do calendário brasileiro.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o texto passaria a falar de festas populares, não de racismo. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "✊"
+  },
+  {
+   "texto": "Tema: Consumo consciente e o problema do lixo no Brasil",
+   "destaque": "Tese: O consumismo e a coleta seletiva insuficiente agravam o problema do lixo no Brasil, o que torna urgente a educação para o consumo consciente.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: relaciona as duas partes do tema: consumo consciente e lixo.",
+   "imagem": "♻️"
+  },
+  {
+   "texto": "Tema: Consumo consciente e o problema do lixo no Brasil",
+   "destaque": "Tese: A preservação do meio ambiente é responsabilidade de todos os cidadãos.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de meio ambiente em geral, sem tratar do consumo nem do lixo. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "♻️"
+  },
+  {
+   "texto": "Tema: Consumo consciente e o problema do lixo no Brasil",
+   "destaque": "Tese: O aumento do preço dos alimentos pesa no orçamento das famílias brasileiras.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é o custo de vida, não o consumo consciente e o lixo. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "♻️"
+  },
+  {
+   "texto": "Tema: Mobilidade urbana e segurança no trânsito nas cidades brasileiras",
+   "destaque": "Tese: A prioridade dada aos carros, em detrimento do transporte coletivo e das ciclovias, torna o trânsito das cidades brasileiras lento e perigoso.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata da mobilidade e da segurança no trânsito, como pede o tema.",
+   "imagem": "🚌"
+  },
+  {
+   "texto": "Tema: Mobilidade urbana e segurança no trânsito nas cidades brasileiras",
+   "destaque": "Tese: As grandes cidades brasileiras enfrentam muitos problemas, como a poluição e a violência.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala dos problemas das cidades em geral, sem o recorte da mobilidade e do trânsito. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "🚌"
+  },
+  {
+   "texto": "Tema: Mobilidade urbana e segurança no trânsito nas cidades brasileiras",
+   "destaque": "Tese: A indústria automobilística é importante para gerar empregos no país.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto passou a ser economia e emprego, não a mobilidade urbana. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "🚌"
+  },
+  {
+   "texto": "Tema: A persistência do trabalho infantil no Brasil",
+   "destaque": "Tese: A pobreza das famílias e a fiscalização insuficiente explicam a persistência do trabalho infantil no Brasil.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata do trabalho infantil e explica por que ele continua existindo.",
+   "imagem": "👦"
+  },
+  {
+   "texto": "Tema: A persistência do trabalho infantil no Brasil",
+   "destaque": "Tese: As crianças e os adolescentes precisam ser protegidos pela família e pelo Estado.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala da proteção à infância em geral, sem tratar do trabalho infantil. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "👦"
+  },
+  {
+   "texto": "Tema: A persistência do trabalho infantil no Brasil",
+   "destaque": "Tese: O desemprego entre adultos aumenta em períodos de crise econômica.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é o desemprego dos adultos, não o trabalho infantil. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "👦"
+  },
+  {
+   "texto": "Tema: O envelhecimento da população e o respeito à pessoa idosa",
+   "destaque": "Tese: O envelhecimento da população brasileira exige combater o preconceito contra os idosos e garantir a eles saúde, convivência e proteção contra golpes.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: relaciona o envelhecimento da população ao respeito à pessoa idosa.",
+   "imagem": "👵"
+  },
+  {
+   "texto": "Tema: O envelhecimento da população e o respeito à pessoa idosa",
+   "destaque": "Tese: As políticas públicas de saúde são essenciais para garantir qualidade de vida à população.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de saúde pública em geral, sem o recorte da pessoa idosa. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "👵"
+  },
+  {
+   "texto": "Tema: O envelhecimento da população e o respeito à pessoa idosa",
+   "destaque": "Tese: Os jogos eletrônicos podem ajudar no desenvolvimento do raciocínio dos jovens.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto passou a ser jogos e jovens, não o envelhecimento. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "👵"
+  },
+  {
+   "texto": "Tema: Inteligência artificial e os desafios para o mundo do trabalho",
+   "destaque": "Tese: A automação por inteligência artificial ameaça funções repetitivas, o que torna urgente a requalificação dos trabalhadores brasileiros.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: liga a inteligência artificial aos desafios do mundo do trabalho.",
+   "imagem": "🤖"
+  },
+  {
+   "texto": "Tema: Inteligência artificial e os desafios para o mundo do trabalho",
+   "destaque": "Tese: A tecnologia trouxe muitas facilidades para o dia a dia das pessoas.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de tecnologia em geral, sem tratar da inteligência artificial nem do trabalho. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "🤖"
+  },
+  {
+   "texto": "Tema: Inteligência artificial e os desafios para o mundo do trabalho",
+   "destaque": "Tese: A leitura de livros impressos ainda é mais prazerosa do que a leitura em telas.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é a leitura, não a inteligência artificial e o trabalho. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "🤖"
+  },
+  {
+   "texto": "Tema: Desafios para a universalização do saneamento básico no Brasil",
+   "destaque": "Tese: A falta de investimento contínuo e a desigualdade entre bairros ricos e periferias impedem que o saneamento básico chegue a todos os brasileiros.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata dos desafios para levar o saneamento básico a todos.",
+   "imagem": "💧"
+  },
+  {
+   "texto": "Tema: Desafios para a universalização do saneamento básico no Brasil",
+   "destaque": "Tese: A água é um recurso natural essencial à vida e precisa ser preservada.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala da água em geral, sem tratar do saneamento nem de sua universalização. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "💧"
+  },
+  {
+   "texto": "Tema: Desafios para a universalização do saneamento básico no Brasil",
+   "destaque": "Tese: O ensino de música nas escolas desenvolve a sensibilidade dos estudantes.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é educação musical, não saneamento básico. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "💧"
+  },
+  {
+   "texto": "Tema: Os impactos das apostas on-line na saúde e no orçamento das famílias brasileiras",
+   "destaque": "Tese: A publicidade agressiva das apostas on-line estimula a compulsão por jogo e compromete o orçamento de muitas famílias brasileiras.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata das apostas on-line e dos dois impactos pedidos: saúde e orçamento.",
+   "imagem": "📱"
+  },
+  {
+   "texto": "Tema: Os impactos das apostas on-line na saúde e no orçamento das famílias brasileiras",
+   "destaque": "Tese: Os jogos sempre fizeram parte da cultura e do lazer da humanidade.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de jogos em geral, sem tratar das apostas on-line nem dos seus impactos. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "📱"
+  },
+  {
+   "texto": "Tema: Os impactos das apostas on-line na saúde e no orçamento das famílias brasileiras",
+   "destaque": "Tese: O futebol feminino merece mais espaço nos meios de comunicação.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é o esporte feminino, não as apostas on-line. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "📱"
+  },
+  {
+   "texto": "Tema: A educação financeira como caminho para combater o endividamento das famílias brasileiras",
+   "destaque": "Tese: Ensinar as famílias a planejar o orçamento e a comparar juros é um caminho eficaz para reduzir o endividamento no Brasil.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: defende a educação financeira como caminho contra o endividamento, exatamente como pede o tema.",
+   "imagem": "💰"
+  },
+  {
+   "texto": "Tema: A educação financeira como caminho para combater o endividamento das famílias brasileiras",
+   "destaque": "Tese: A educação é a base para o desenvolvimento de qualquer país.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de educação em geral, sem o recorte da educação financeira e do endividamento. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "💰"
+  },
+  {
+   "texto": "Tema: A educação financeira como caminho para combater o endividamento das famílias brasileiras",
+   "destaque": "Tese: O trânsito nas grandes cidades provoca estresse nos motoristas.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é o trânsito, não a educação financeira. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "💰"
+  },
+  {
+   "texto": "Tema: Os riscos do cigarro eletrônico para a saúde dos adolescentes",
+   "destaque": "Tese: O cigarro eletrônico, com sabores atraentes e aparência moderna, expõe os adolescentes à dependência de nicotina e a danos aos pulmões.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata do cigarro eletrônico, dos seus riscos e do público pedido: os adolescentes.",
+   "imagem": "🏥"
+  },
+  {
+   "texto": "Tema: Os riscos do cigarro eletrônico para a saúde dos adolescentes",
+   "destaque": "Tese: Os adolescentes precisam cuidar melhor da própria saúde.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala da saúde dos adolescentes em geral, sem tratar do cigarro eletrônico. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "🏥"
+  },
+  {
+   "texto": "Tema: Os riscos do cigarro eletrônico para a saúde dos adolescentes",
+   "destaque": "Tese: O uso do celular durante as aulas atrapalha a concentração dos estudantes.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto passou a ser o celular na escola, não o cigarro eletrônico. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "🏥"
+  },
+  {
+   "texto": "Tema: A proteção das abelhas e de outros polinizadores no Brasil",
+   "destaque": "Tese: O uso excessivo de agrotóxicos e o desmatamento ameaçam as abelhas, polinizadores essenciais para a produção de alimentos no Brasil.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: trata das abelhas e dos polinizadores e explica por que é preciso protegê-los.",
+   "imagem": "🐝"
+  },
+  {
+   "texto": "Tema: A proteção das abelhas e de outros polinizadores no Brasil",
+   "destaque": "Tese: A natureza brasileira é rica e precisa ser preservada.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala de preservação da natureza em geral, sem o recorte das abelhas e dos polinizadores. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "🐝"
+  },
+  {
+   "texto": "Tema: A proteção das abelhas e de outros polinizadores no Brasil",
+   "destaque": "Tese: A prática de atividades físicas melhora o humor dos adolescentes.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é atividade física, não a proteção dos polinizadores. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "🐝"
+  },
+  {
+   "texto": "Tema: A importância de ensinar primeiros socorros nas escolas",
+   "destaque": "Tese: Ensinar primeiros socorros nas escolas é importante porque prepara estudantes e professores para agir com calma e salvar vidas em emergências.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: defende o ensino de primeiros socorros na escola e diz por que ele é importante.",
+   "imagem": "❤️"
+  },
+  {
+   "texto": "Tema: A importância de ensinar primeiros socorros nas escolas",
+   "destaque": "Tese: A escola deve preparar os alunos para a vida, e não apenas para as provas.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala do papel da escola em geral, sem tratar dos primeiros socorros. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "❤️"
+  },
+  {
+   "texto": "Tema: A importância de ensinar primeiros socorros nas escolas",
+   "destaque": "Tese: As redes sociais impõem padrões de beleza inalcançáveis aos jovens.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é padrão de beleza, não primeiros socorros. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "❤️"
+  },
+  {
+   "texto": "Tema: A divisão igualitária das tarefas domésticas nas famílias brasileiras",
+   "destaque": "Tese: A divisão igualitária das tarefas domésticas é necessária para combater a sobrecarga das mulheres e ensinar responsabilidade a todos os membros da família.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Atende ao tema",
+   "explica": "Atende ao tema: defende a divisão igualitária das tarefas de casa e justifica essa posição.",
+   "imagem": "🏠"
+  },
+  {
+   "texto": "Tema: A divisão igualitária das tarefas domésticas nas famílias brasileiras",
+   "destaque": "Tese: A família tem papel fundamental na formação dos jovens.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Tangencia o tema",
+   "explica": "Tangencia o tema: fala da família em geral, sem tratar da divisão das tarefas domésticas. Na redação do ENEM, tangenciar o tema faz perder muitos pontos.",
+   "imagem": "🏠"
+  },
+  {
+   "texto": "Tema: A divisão igualitária das tarefas domésticas nas famílias brasileiras",
+   "destaque": "Tese: A venda de energéticos a adolescentes deveria ser proibida.",
+   "opcoes": [
+    "Atende ao tema",
+    "Tangencia o tema",
+    "Foge do tema"
+   ],
+   "correta": "Foge do tema",
+   "explica": "Foge do tema: o assunto é a venda de energéticos, não as tarefas domésticas. Na redação do ENEM, a fuga ao tema zera a nota.",
+   "imagem": "🏠"
+  }
+ ]
+}

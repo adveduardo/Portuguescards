@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raio-X do texto</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#24304a;background:#eef4fb}
+  .palco{min-height:100vh;padding:10px 12px 30px;background:#eef4fb;
+    background-image:radial-gradient(circle at 10% 12%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 18%),radial-gradient(circle at 92% 14%,rgba(200,228,255,.85) 0,rgba(200,228,255,0) 24%),
+      radial-gradient(circle at 82% 92%,rgba(222,246,226,.85) 0,rgba(222,246,226,0) 26%),linear-gradient(160deg,#f3f8ff,#f6f2ff)}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:30px;color:#1d5fa8;text-shadow:0 3px 0 rgba(29,95,168,.12)}
+  h1 small{display:block;font-size:14px;font-weight:normal;color:#5b6680;text-shadow:none}
+  h2{font-size:21px;margin:0 0 8px;color:#1d5fa8}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:14px;color:#24304a;background:#fff;padding:9px 13px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(36,48,74,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(36,48,74,.15)}
+  select,input[type=number]{font:inherit;font-size:16px;padding:7px 9px;border:2px solid #cfdcec;border-radius:10px;background:#fff;color:#24304a;max-width:100%}
+  input[type=number]{width:74px}
+  .ajustes{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin:8px 0 4px}
+  .ajustes label{margin:3px 10px 3px 0;font-weight:bold;font-size:16px}
+  .tipos{display:inline-block;margin:3px 12px 3px 0;background:#dfe8f4;border-radius:16px;padding:2px}
+  .tipos button{margin:2px;box-shadow:none;background:transparent;font-size:16px}
+  .tipos button.ativo{background:#1d5fa8;color:#fff}
+  #texto{display:block;width:100%;min-height:260px;font:inherit;font-size:19px;line-height:1.5;padding:12px 14px;border:3px solid #cfdcec;border-radius:16px;background:#fff;color:#24304a;resize:vertical;-webkit-appearance:none}
+  #texto:focus{outline:none;border-color:#1d5fa8}
+  .acoes{margin:6px 0 2px}
+  .acoes .principal{background:#1d5fa8;color:#fff;font-size:20px;padding:11px 22px;box-shadow:0 4px 0 #134479}
+  .dica{font-size:14px;color:#5b6680;margin:4px 0}
+  #resultado{display:none;margin-top:12px}
+  .cartao{background:#fff;border-radius:20px;padding:14px 16px;margin:0 0 12px;box-shadow:0 6px 18px rgba(36,48,74,.08)}
+  .resumo{border:3px solid #ffd166}
+  .resumo ul{list-style:none;padding:0;margin:0}
+  .resumo li{font-size:18px;margin:7px 0;padding-left:34px;text-indent:-34px;line-height:1.35}
+  .numeros{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px 6px}
+  .num{-webkit-flex:1 1 140px;flex:1 1 140px;margin:6px;background:#fff;border-radius:18px;padding:10px 12px;text-align:center;box-shadow:0 4px 12px rgba(36,48,74,.07)}
+  .num b{display:block;font-size:38px;color:#1d5fa8;line-height:1.1}
+  .num span{font-size:15px;color:#5b6680}
+  .num.ok b{color:#1f8a4c}.num.alerta b{color:#c0392b}
+  .barra{position:relative;height:16px;background:#e6edf6;border-radius:9px;margin:6px 0 2px;overflow:hidden}
+  .barra i{position:absolute;top:0;bottom:0;background:#bfe8cc}
+  .barra em{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#1d5fa8;border-radius:3px}
+  .legenda{margin:0 0 8px}
+  .legenda span{display:inline-block;margin:3px 4px 3px 0;font-size:14px}
+  #marcado{white-space:pre-wrap;word-wrap:break-word;font-size:19px;line-height:1.9;background:#fffef9;border:2px dashed #e0d9c4;border-radius:14px;padding:12px 14px}
+  .colunas{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+  .colunas .cartao{-webkit-flex:1 1 320px;flex:1 1 320px;margin:0 6px 12px}
+  .linhaTipo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;border-bottom:1px dashed #e3e8ef;padding:5px 0}
+  .linhaTipo .rot{-webkit-flex:0 0 46%;flex:0 0 46%;font-size:15px}
+  .linhaTipo .qtd{font-weight:bold;width:34px;text-align:center}
+  .linhaTipo .usos{-webkit-flex:1;flex:1;font-size:14px;color:#5b6680}
+  .aviso{background:#fff4e5;border-left:5px solid #f39c12;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px}
+  .chip{display:inline-block;font-size:16px;border:2px solid #cfdcec;box-shadow:none;margin:3px;padding:5px 10px;border-radius:20px;background:#fff}
+  .chip.ativo{background:#ffe14d;border-color:#24304a}
+  .chip small{color:#5b6680}
+  ul.itens{margin:4px 0;padding-left:20px}
+  ul.itens li{margin:4px 0;font-size:15px}
+  .vazio{color:#1f8a4c;font-size:15px}
+  a.ir{color:#1d5fa8;cursor:pointer;text-decoration:underline}
+  /* marcações (também valem na impressão) */
+  .cx{border-radius:4px;padding:0 1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cx-adi{background:#cfe6ff;border-bottom:3px solid #2f7ed8}
+  .cx-opo{background:#ffd4d4;border-bottom:3px solid #d64545}
+  .cx-cau{background:#fff0a6;border-bottom:3px solid #c99a00}
+  .cx-con{background:#ccf2d2;border-bottom:3px solid #26a047}
+  .cx-exe{background:#e8d8ff;border-bottom:3px solid #8a4fd8}
+  .cx-tem{background:#ffdcb8;border-bottom:3px solid #e27a12}
+  .cx-cnd{background:#c9f0ee;border-bottom:3px solid #169c94}
+  .mk-inf{background:#ffe0ea;color:#a3003c;border:2px dashed #c2185b;border-radius:5px;padding:0 2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mk-dup{background:#ffe0ea;border-bottom:3px double #c2185b}
+  .mk-sel{background:#ffe14d !important;outline:2px solid #24304a;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fr-longa{border-bottom:3px dotted #d1495b;background:rgba(209,73,91,.06)}
+  .fr-perg{border-bottom:3px dashed #7b2cbf}
+  .selo{display:inline-block;white-space:nowrap;font-size:13px;font-weight:bold;background:#fff1c4;color:#7a5a00;border:1px solid #e3c35a;border-radius:8px;padding:0 6px;margin-right:6px;line-height:1.5;vertical-align:2px}
+  .selo.titulo{background:#e6edf6;color:#3a4a66;border-color:#b8c6da}
+  .alvo{-webkit-animation:pisca 1.2s ease 2;animation:pisca 1.2s ease 2}
+  @-webkit-keyframes pisca{50%{background:#ffe14d}}@keyframes pisca{50%{background:#ffe14d}}
+  @media (max-width:600px){ h1{font-size:24px} #texto,#marcado{font-size:17px} .num b{font-size:30px} .resumo li{font-size:16px} .linhaTipo .rot{-webkit-flex-basis:52%;flex-basis:52%} }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+</head>
+<body>
+<div class="palco">
+  <div class="topo">
+    <h1>🔍 Raio-X do texto <small>Cole ou digite um texto e veja conectivos, repetições, frases longas e marcas de informalidade. Tudo é feito aqui, neste aparelho, sem inteligência artificial.</small></h1>
+  </div>
+  <div class="ajustes">
+    <span class="tipos" id="tipos" role="group" aria-label="Tipo de texto">
+      <button type="button" data-tipo="narrativo">📖 Narrativo</button><button type="button" data-tipo="argumentativo">💬 Argumentativo</button><button type="button" data-tipo="dissertativo">🏛️ Dissertativo</button>
+    </span>
+    <label>Ano: <select id="nivel">
+      <option value="6">6º ano (12 a 15 linhas)</option>
+      <option value="7">7º ano (15 a 20 linhas)</option>
+      <option value="8">8º ano (20 a 25 linhas)</option>
+      <option value="9">9º ano (25 a 30 linhas)</option>
+      <option value="ejaf">EJA Fundamental (15 a 20 linhas)</option>
+      <option value="ejam">EJA Médio / ENEM (20 a 30, máx. 30)</option>
+      <option value="livre">Sem limite de linhas</option>
+    </select></label>
+    <label>Palavras por linha: <input type="number" id="ppl" min="4" max="20" step="1" value="10"></label>
+  </div>
+  <textarea id="texto" placeholder="Cole ou digite o texto aqui. Deixe uma linha para cada parágrafo." aria-label="Texto para analisar" autocapitalize="sentences"></textarea>
+  <div class="acoes">
+    <button type="button" class="principal" id="btAnalisar">🔍 Analisar</button>
+    <button type="button" id="btLimpar">🗑️ Limpar</button>
+    <button type="button" id="btExemplo">📄 Exemplo</button>
+    <button type="button" id="btImprimir">🖨️ Imprimir relatório</button>
+  </div>
+  <p class="dica">O texto fica guardado neste aparelho, mesmo se a página for recarregada. As linhas são uma estimativa: cada parágrafo começa numa linha nova.</p>
+
+  <div id="resultado">
+    <div class="cartao resumo"><h2>✨ Resumo</h2><ul id="resumo"></ul></div>
+    <div class="numeros" id="numeros"></div>
+    <div class="cartao">
+      <h2>🖍️ Texto com marcações</h2>
+      <div class="legenda" id="legenda"></div>
+      <div id="marcado"></div>
+    </div>
+    <div class="colunas">
+      <div class="cartao"><h2>🔗 Conectivos</h2><div id="pConectivos"></div></div>
+      <div class="cartao"><h2>🔁 Palavras repetidas</h2><div id="pRepetidas"></div></div>
+      <div class="cartao"><h2>📏 Frases e parágrafos</h2><div id="pFrases"></div></div>
+      <div class="cartao"><h2 id="tituloLing">🗣️ Linguagem</h2><div id="pLinguagem"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = Sala.esc;
+  var K_TEXTO = 'raiox_texto', K_CONF = 'raiox_config';
+  var LIMITE_FRASE = 40;
+
+  // ---------- ajustes guardados ----------
+  var conf = Sala.ler(K_CONF) || {};
+  if (['narrativo', 'argumentativo', 'dissertativo'].indexOf(conf.tipo) < 0) conf.tipo = 'dissertativo';
+  if (!conf.nivel) conf.nivel = '9';
+  conf.ppl = parseInt(conf.ppl, 10) || 10;
+  function salvarConf(){ Sala.gravar(K_CONF, conf); }
+
+  var NIVEIS = {
+    '6': {nome: '6º ano', min: 12, max: 15}, '7': {nome: '7º ano', min: 15, max: 20}, '8': {nome: '8º ano', min: 20, max: 25},
+    '9': {nome: '9º ano', min: 25, max: 30}, ejaf: {nome: 'EJA Fundamental', min: 15, max: 20},
+    ejam: {nome: 'EJA Médio / ENEM', min: 20, max: 30, enem: true}, livre: {nome: 'sem limite', min: 0, max: 0}
+  };
+
+  // ---------- normalização (mesmo tamanho do texto original) ----------
+  var ACENTOS = {'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',
+    'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c', 'ñ': 'n'};
+  function normalizar(t){
+    var out = [], i, c, l;
+    for (i = 0; i < t.length; i++){
+      c = t.charAt(i); l = c.toLowerCase(); if (l.length !== 1) l = c;
+      out.push(ACENTOS[l] || l);
+    }
+    return out.join('');
+  }
+  function normFrase(t){ return normalizar(t).replace(/[^a-z0-9]+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+
+  // ---------- conectivos ----------
+  var TIPOS = [
+    {id: 'adi', nome: 'Adição', lista: ['além disso', 'além de', 'ademais', 'outrossim', 'também', 'não só', 'não somente', 'não apenas', 'mas também', 'como também', 'bem como',
+      'inclusive', 'aliás', 'somado a isso', 'soma-se a isso', 'acrescenta-se', 'acresce que', 'nem', 'e ainda', 'junto a isso'],
+      sug: ['além disso', 'ademais', 'também', 'outrossim', 'soma-se a isso', 'bem como']},
+    {id: 'opo', nome: 'Oposição / concessão', lista: ['mas', 'porém', 'contudo', 'todavia', 'entretanto', 'no entanto', 'embora', 'apesar de', 'apesar disso', 'ainda que', 'mesmo que',
+      'mesmo assim', 'ainda assim', 'conquanto', 'não obstante', 'por outro lado', 'em contrapartida', 'ao passo que', 'se bem que', 'por mais que', 'em contraposição',
+      'ao contrário', 'pelo contrário', 'em vez de', 'ao invés de'],
+      sug: ['no entanto', 'contudo', 'todavia', 'entretanto', 'porém', 'por outro lado']},
+    {id: 'cau', nome: 'Causa / explicação', lista: ['porque', 'pois', 'visto que', 'já que', 'uma vez que', 'dado que', 'posto que', 'haja vista', 'devido a', 'em virtude de',
+      'por causa de', 'graças a', 'porquanto', 'tendo em vista', 'considerando que', 'em razão de', 'em decorrência de', 'em função de', 'na medida em que'],
+      sug: ['visto que', 'uma vez que', 'já que', 'pois', 'haja vista', 'dado que']},
+    {id: 'con', nome: 'Consequência / conclusão', lista: ['portanto', 'logo', 'assim', 'dessa forma', 'desta forma', 'dessa maneira', 'desta maneira', 'desse modo', 'deste modo',
+      'por isso', 'por conseguinte', 'consequentemente', 'então', 'em suma', 'em síntese', 'em resumo', 'em conclusão', 'enfim', 'sendo assim', 'diante disso',
+      'diante do exposto', 'de modo que', 'de forma que', 'de maneira que', 'tanto que', 'com isso', 'nesse sentido', 'posto isso', 'isso posto', 'em vista disso'],
+      sug: ['portanto', 'dessa forma', 'por conseguinte', 'desse modo', 'logo', 'sendo assim']},
+    {id: 'exe', nome: 'Exemplificação / reformulação', lista: ['por exemplo', 'ou seja', 'isto é', 'a saber', 'como exemplo', 'a exemplo de', 'ou melhor', 'em outras palavras',
+      'quer dizer', 'vale dizer', 'vale ressaltar', 'vale lembrar', 'em especial', 'sobretudo', 'como se vê'],
+      sug: ['por exemplo', 'ou seja', 'isto é', 'a exemplo de', 'em outras palavras', 'como exemplo']},
+    {id: 'tem', nome: 'Tempo / sequência', lista: ['primeiramente', 'em primeiro lugar', 'em segundo lugar', 'em terceiro lugar', 'a princípio', 'inicialmente', 'em seguida', 'depois',
+      'depois de', 'depois que', 'depois disso', 'antes disso', 'logo após', 'logo depois', 'após', 'antes', 'antes de', 'antes que', 'quando', 'enquanto', 'enquanto isso', 'assim que', 'logo que',
+      'sempre que', 'até que', 'finalmente', 'por fim', 'por último', 'posteriormente', 'anteriormente', 'atualmente', 'à medida que', 'à proporção que', 'no momento em que',
+      'nesse momento', 'naquele momento', 'de repente', 'mais tarde', 'ao mesmo tempo', 'no dia seguinte', 'certo dia', 'era uma vez'],
+      sug: ['em seguida', 'posteriormente', 'logo depois', 'mais tarde', 'no momento em que', 'por fim']},
+    {id: 'cnd', nome: 'Condição / finalidade / comparação', lista: ['caso', 'desde que', 'contanto que', 'a menos que', 'a não ser que', 'salvo se', 'exceto se', 'para que',
+      'a fim de', 'a fim de que', 'com o intuito de', 'com o objetivo de', 'com a finalidade de', 'com o propósito de', 'de modo a', 'assim como', 'tal como', 'tal qual',
+      'do mesmo modo', 'da mesma forma', 'da mesma maneira', 'igualmente', 'como se', 'mais do que', 'menos do que', 'tanto quanto', 'semelhantemente', 'analogamente'],
+      sug: ['caso', 'desde que', 'a fim de', 'para que', 'assim como', 'da mesma forma']}
+  ];
+  var TIPO_POR_ID = {};
+  TIPOS.forEach(function(t){ TIPO_POR_ID[t.id] = t; });
+  var NAO_APOS = {
+    caso: ['o', 'um', 'no', 'nesse', 'neste', 'desse', 'deste', 'esse', 'este', 'do', 'ao', 'cada', 'qualquer', 'todo', 'seu', 'meu', 'nosso', 'aquele', 'naquele', 'em', 'tal', 'pelo', 'grande', 'outro'],
+    logo: ['o', 'um', 'seu', 'meu', 'novo', 'do', 'no'],
+    antes: ['como', 'que', 'do', 'de'],
+    nem: ['que', 'nem'],
+    assim: ['tipo']
+  };
+
+  // monta o índice: primeira palavra -> lista de expressões (as mais longas primeiro)
+  function indexar(entradas){
+    var idx = {};
+    entradas.forEach(function(en){
+      en.toks = normFrase(en.t).split(' ');
+      (idx[en.toks[0]] = idx[en.toks[0]] || []).push(en);
+    });
+    for (var k in idx) if (idx.hasOwnProperty(k)) idx[k].sort(function(a, b){ return b.toks.length - a.toks.length; });
+    return idx;
+  }
+  var entradasCon = [], vistosCon = {};
+  TIPOS.forEach(function(tp){
+    tp.lista.forEach(function(base){
+      var formas = [base];
+      if (/ de$/.test(base)) formas.push(base.replace(/ de$/, ' do'), base.replace(/ de$/, ' da'), base.replace(/ de$/, ' dos'), base.replace(/ de$/, ' das'));
+      if (/ a$/.test(base)) formas.push(base + 'o', base + 'os', base.replace(/ a$/, ' à'), base.replace(/ a$/, ' às'));
+      formas.forEach(function(f){
+        var n = normFrase(f);
+        if (vistosCon[n]) return; vistosCon[n] = 1;
+        entradasCon.push({t: f, chave: normFrase(base), base: base, tipo: tp.id, naoApos: NAO_APOS[n] || null});
+      });
+    });
+  });
+  var IDX_CON = indexar(entradasCon);
+
+  // ---------- informalidade ----------
+  // cat: col (coloquial), gir (gíria), abr (abreviação), pes (1ª pessoa, só dissertativo), cli (clichê)
+  var INFORMAL = [
+    {t: 'eu acho', cat: 'col', troca: 'é possível afirmar que / percebe-se que'}, {t: 'eu acho que', cat: 'col', troca: 'é possível afirmar que'},
+    {t: 'a gente', cat: 'col', troca: 'nós / as pessoas / a sociedade'}, {t: 'tipo assim', cat: 'col', troca: '(apague)'},
+    {t: 'né', cat: 'col', exato: 1, troca: '(apague)'}, {t: 'pra', cat: 'col', troca: 'para'}, {t: 'prá', cat: 'col', troca: 'para'}, {t: 'pro', cat: 'col', exato: 1, troca: 'para o'},
+    {t: 'tá', cat: 'col', exato: 1, troca: 'está'}, {t: 'tô', cat: 'col', exato: 1, troca: 'estou'}, {t: 'tava', cat: 'col', troca: 'estava'}, {t: 'tavam', cat: 'col', troca: 'estavam'},
+    {t: 'cê', cat: 'col', exato: 1, troca: 'você'}, {t: 'aí', cat: 'col', exato: 1, troca: 'então / em seguida'},
+    {t: 'daí', cat: 'col', exato: 1, troca: 'então / por isso'}, {t: 'tipo', cat: 'col', teste: 'tipoVirgula', troca: 'como / por exemplo'},
+    {t: 'mano', cat: 'gir'}, {t: 'véi', cat: 'gir', exato: 1}, {t: 'galera', cat: 'gir', troca: 'as pessoas / os jovens'}, {t: 'top', cat: 'gir', troca: 'ótimo'},
+    {t: 'daora', cat: 'gir', troca: 'ótimo'}, {t: 'da hora', cat: 'gir', troca: 'ótimo'}, {t: 'show de bola', cat: 'gir', troca: 'excelente'}, {t: 'irado', cat: 'gir'},
+    {t: 'maneiro', cat: 'gir'}, {t: 'zoar', cat: 'gir'}, {t: 'zoeira', cat: 'gir'}, {t: 'treta', cat: 'gir', troca: 'conflito'}, {t: 'rolê', cat: 'gir', exato: 1, troca: 'passeio'},
+    {t: 'mó', cat: 'gir', exato: 1, troca: 'muito'}, {t: 'bagulho', cat: 'gir', troca: 'coisa / objeto'}, {t: 'sussa', cat: 'gir'}, {t: 'de boa', cat: 'gir', troca: 'tranquilo'},
+    {t: 'mermão', cat: 'gir'}, {t: 'vacilo', cat: 'gir', troca: 'erro'}, {t: 'vacilou', cat: 'gir', troca: 'errou'}, {t: 'pô', cat: 'gir', exato: 1}, {t: 'poxa', cat: 'gir'},
+    {t: 'caraca', cat: 'gir'}, {t: 'putz', cat: 'gir'}, {t: 'aff', cat: 'gir'}, {t: 'afe', cat: 'gir'}, {t: 'oxe', cat: 'gir'}, {t: 'eita', cat: 'gir'}, {t: 'valeu', cat: 'gir'},
+    {t: 'cringe', cat: 'gir'}, {t: 'crush', cat: 'gir'}, {t: 'lacrou', cat: 'gir'}, {t: 'lacrar', cat: 'gir'}, {t: 'mitou', cat: 'gir'}, {t: 'flopou', cat: 'gir'},
+    {t: 'sextou', cat: 'gir'}, {t: 'stalkear', cat: 'gir'}, {t: 'muito louco', cat: 'gir'}, {t: 'super legal', cat: 'gir', troca: 'excelente'},
+    {t: 'desde os primórdios', cat: 'cli', troca: 'desde a Antiguidade / há séculos'}, {t: 'hoje em dia', cat: 'cli', inicio: 1, troca: 'comece com um dado, uma citação ou um fato histórico'},
+    {t: 'nos dias de hoje', cat: 'cli', inicio: 1, troca: 'comece com um dado, uma citação ou um fato histórico'},
+    {t: 'eu', cat: 'pes'}, {t: 'meu', cat: 'pes'}, {t: 'minha', cat: 'pes'}, {t: 'meus', cat: 'pes'}, {t: 'minhas', cat: 'pes'}, {t: 'comigo', cat: 'pes'},
+    {t: 'na minha opinião', cat: 'pes', troca: '(apague: o texto já é a sua opinião)'}, {t: 'eu penso', cat: 'pes'}, {t: 'eu creio', cat: 'pes'}
+  ];
+  var ABREV = {vc: 'você', vcs: 'vocês', pq: 'porque / por que', tb: 'também', tbm: 'também', tmb: 'também', q: 'que', hj: 'hoje', msm: 'mesmo', blz: 'beleza', cmg: 'comigo',
+    td: 'tudo', tds: 'todos', mt: 'muito', mto: 'muito', mta: 'muita', mtos: 'muitos', mtas: 'muitas', qnd: 'quando', qdo: 'quando', ngm: 'ninguém', fds: 'fim de semana',
+    vlw: 'valeu', flw: 'falou', obg: 'obrigado', pfv: 'por favor', pls: 'por favor', kd: 'cadê', dps: 'depois', ctz: 'certeza', agr: 'agora', oq: 'o que', nd: 'nada',
+    sla: 'sei lá', mds: 'meu Deus', tlgd: 'tá ligado', sdds: 'saudades', aki: 'aqui', naum: 'não', eh: 'é', p: 'para', vdd: 'verdade', bjs: 'beijos', qto: 'quanto', qm: 'quem', pd: 'pode'};
+  for (var ab in ABREV) if (ABREV.hasOwnProperty(ab) && ab !== 'p') INFORMAL.push({t: ab, cat: 'abr', troca: ABREV[ab]});
+  INFORMAL.push({t: 'p', cat: 'abr', troca: 'para', teste: 'barra'});
+  var IDX_INF = indexar(INFORMAL);
+  var NOME_CAT = {col: 'Linguagem coloquial', gir: 'Gírias e interjeições', abr: 'Abreviações de internet', pes: 'Primeira pessoa', cli: 'Clichês', ris: 'Risadas', dup: 'Palavras dobradas'};
+
+  // ---------- palavras que não contam como repetição ----------
+  var STOP = {};
+  ('a o as os um uma uns umas de do da dos das em no na nos nas num numa por pelo pela pelos pelas para pra com sem sob sobre entre ate apos ante contra desde perante ' +
+   'e ou mas que se como quando onde porque pois ja nao sim mais menos muito muita muitos muitas pouco pouca poucos poucas tao tanto tanta tantos tantas todo toda todos todas ' +
+   'tudo nada algo alguem ninguem algum alguma alguns algumas nenhum nenhuma cada outro outra outros outras mesmo mesma mesmos mesmas proprio propria proprios proprias ' +
+   'eu tu ele ela nos vos eles elas voce voces me te lhe lhes mim ti si comigo contigo conosco meu minha meus minhas teu tua teus tuas seu sua seus suas nosso nossa nossos nossas ' +
+   'dele dela deles delas este esta estes estas esse essa esses essas aquele aquela aqueles aquelas isto isso aquilo neste nesta nesse nessa nestes nestas nesses nessas ' +
+   'naquele naquela deste desta desse dessa destes destas desses dessas daquele daquela disso disto daquilo nisso nisto qual quais quem cujo cuja cujos cujas ' +
+   'ser sou somos sao era eram eramos foi foram fui fomos sera serao seria seriam sendo sido seja sejam fosse fossem for forem ' +
+   'estar estou estamos estao estava estavam esteve estiveram estando estado estiver ter tenho tem temos tinha tinham teve tiveram tendo tido tera teria terao ' +
+   'haver ha havia houve havera haja ir vai vao vou ia iam indo ido fazer faz fazem fez fizeram feito pode podem poder podia podiam pude deve devem dever devia ' +
+   'ainda tambem so apenas bem mal aqui ali la ai entao assim agora sempre nunca depois antes lo los las ao aos pro sim tal tais cada vez quanto quanta quantos quantas ' +
+   'ate pois porem contudo todavia entretanto logo portanto embora enquanto caso apesar alem etc dia dias disse diz').split(' ').forEach(function(w){ STOP[w] = 1; });
+
+  // ---------- análise ----------
+  var ultima = null, selecionada = null;
+
+  function contarPalavras(n){ var m = n.match(/[a-z0-9]+(?:['’\-][a-z0-9]+)*/g); return m ? m.length : 0; }
+
+  function analisar(texto, tipo, nivel, ppl){
+    var norm = normalizar(texto), R = {texto: texto, norm: norm, tipo: tipo, nivel: nivel, ppl: ppl};
+    var re, m, i, j;
+    // palavras (tokens simples, o hífen separa)
+    var toks = []; re = /[a-z0-9]+/g;
+    while ((m = re.exec(norm))) toks.push({s: m.index, e: m.index + m[0].length, n: m[0]});
+    R.toks = toks;
+    R.palavras = contarPalavras(norm);
+    // parágrafos e frases
+    var pars = [], frases = []; re = /[^\n]+/g;
+    while ((m = re.exec(texto))){
+      if (!/\S/.test(m[0])) continue;
+      var ini = m.index + m[0].search(/\S/), fim = m.index + m[0].replace(/\s+$/, '').length;
+      pars.push({s: ini, e: fim, dialogo: /^[—–\-]/.test(texto.charAt(ini)), hifen: texto.charAt(ini) === '-'});
+    }
+    var ABREV_PONTO = {sr: 1, sra: 1, srta: 1, dr: 1, dra: 1, prof: 1, profa: 1, ex: 1, pag: 1, p: 1, n: 1, num: 1, art: 1, cap: 1, av: 1, vol: 1, ed: 1};
+    pars.forEach(function(p, pi){
+      p.frases = [];
+      var k = p.s, inicio = -1, c;
+      function fecha(a, b){
+        var trecho = norm.slice(a, b), w = contarPalavras(trecho);
+        if (!w) return;
+        var f = {s: a, e: b, palavras: w, par: pi, pergunta: /\?/.test(texto.slice(Math.max(a, b - 4), b))};
+        p.frases.push(f); frases.push(f);
+      }
+      while (k < p.e){
+        c = texto.charAt(k);
+        if (inicio < 0){ if (/\s/.test(c)){ k++; continue; } inicio = k; }
+        if (/[.!?…]/.test(c)){
+          var q = k; while (q < p.e && /[.!?…]/.test(texto.charAt(q))) q++;
+          while (q < p.e && /["'”’»)]/.test(texto.charAt(q))) q++;
+          if (q >= p.e || /\s/.test(texto.charAt(q))){
+            var antes = /([a-z]+)$/.exec(norm.slice(inicio, k)), so = q - k === 1 && c === '.';
+            if (!(so && antes && ABREV_PONTO[antes[1]] && q < p.e)){ fecha(inicio, q); inicio = -1; }
+          }
+          k = q; continue;
+        }
+        k++;
+      }
+      if (inicio >= 0) fecha(inicio, p.e);
+      p.palavras = contarPalavras(norm.slice(p.s, p.e));
+    });
+    // título: 1º parágrafo curto, sem pontuação final, com mais parágrafos depois
+    R.titulo = null;
+    if (pars.length > 1 && pars[0].palavras <= 12 && !/[.!?:…;,]["'”)]?$/.test(texto.slice(pars[0].s, pars[0].e))){
+      R.titulo = pars.shift();
+      frases = frases.filter(function(f){ return f.par !== 0; });
+    }
+    R.pars = pars; R.frases = frases;
+    R.palavrasCorpo = 0; R.linhas = 0;
+    pars.forEach(function(p){ R.palavrasCorpo += p.palavras; R.linhas += Math.max(1, Math.ceil(p.palavras / ppl)); });
+
+    // marcas sobre palavras
+    var usado = [], marcas = [];
+    var inicioPar = {}; pars.forEach(function(p){ inicioPar[p.s] = 1; });
+    if (R.titulo) inicioPar[R.titulo.s] = 1;
+    function vaoOk(a, b){ return /^[ \t \-]+$/.test(norm.slice(a, b)); }
+    function casar(idx, i, filtro){
+      var cands = idx[toks[i].n]; if (!cands) return null;
+      for (var c = 0; c < cands.length; c++){
+        var en = cands[c], L = en.toks.length, ok = i + L <= toks.length;
+        for (var j = 1; ok && j < L; j++) ok = toks[i + j].n === en.toks[j] && !usado[i + j] && vaoOk(toks[i + j - 1].e, toks[i + j].s);
+        if (!ok || (filtro && !filtro(en, i, L))) continue;
+        return en;
+      }
+      return null;
+    }
+    function marcar(i, L, cls, extra){
+      var mk = {s: toks[i].s, e: toks[i + L - 1].e, cls: cls, i: i, L: L};
+      for (var k in extra) if (extra.hasOwnProperty(k)) mk[k] = extra[k];
+      marcas.push(mk);
+      for (var j = 0; j < L; j++) usado[i + j] = mk;
+      return mk;
+    }
+    // informalidade e abreviações
+    R.informal = [];
+    var formal = tipo !== 'narrativo';
+    for (i = 0; i < toks.length; i++){
+      if (usado[i]) continue;
+      var en = casar(IDX_INF, i, function(en, i, L){
+        if (en.cat === 'pes' && tipo !== 'dissertativo') return false;
+        if (en.cat !== 'abr' && !formal) return false;
+        if (en.inicio && !inicioPar[toks[i].s]) return false;
+        var orig = texto.slice(toks[i].s, toks[i + L - 1].e).toLowerCase();
+        if (en.exato && orig !== en.t) return false;
+        if (en.t === 'q' && orig !== 'q') return false;
+        if (en.teste === 'barra' && texto.charAt(toks[i].e) !== '/') return false;
+        if (en.teste === 'tipoVirgula' && !/^\s*,/.test(texto.slice(toks[i].e, toks[i].e + 3)) && !/,\s*$/.test(texto.slice(Math.max(0, toks[i].s - 3), toks[i].s))) return false;
+        return true;
+      });
+      if (en){
+        var mk = marcar(i, en.toks.length, 'mk-inf', {cat: en.cat, troca: en.troca || ''});
+        if (en.teste === 'barra') mk.e++;
+        R.informal.push({cat: en.cat, txt: texto.slice(mk.s, mk.e), troca: en.troca || '', mk: mk});
+        i += en.toks.length - 1; continue;
+      }
+      if (formal && (/^k{3,}$/.test(toks[i].n) || /^(ha){2,}h?$/.test(toks[i].n) || /^(rs){1,}$/.test(toks[i].n) || /^(he){2,}$/.test(toks[i].n))){
+        var mr = marcar(i, 1, 'mk-inf', {cat: 'ris'});
+        R.informal.push({cat: 'ris', txt: texto.slice(mr.s, mr.e), troca: '(apague)', mk: mr});
+      }
+    }
+    // conectivos
+    R.conectivos = [];
+    for (i = 0; i < toks.length; i++){
+      if (usado[i]) continue;
+      var ec = casar(IDX_CON, i, function(en, i){
+        if (en.naoApos && i > 0 && en.naoApos.indexOf(toks[i - 1].n) >= 0 && vaoOk(toks[i - 1].e, toks[i].s)) return false;
+        return true;
+      });
+      if (ec){
+        var mc = marcar(i, ec.toks.length, 'cx cx-' + ec.tipo, {tipo: ec.tipo, chave: ec.chave});
+        R.conectivos.push({tipo: ec.tipo, chave: ec.chave, base: ec.base, txt: texto.slice(mc.s, mc.e), mk: mc});
+        i += ec.toks.length - 1;
+      }
+    }
+    // palavras dobradas (muito muito, de de)
+    R.dobradas = [];
+    for (i = 1; i < toks.length; i++){
+      if (toks[i].n === toks[i - 1].n && !/^\d+$/.test(toks[i].n) && /^[ \t ]+$/.test(norm.slice(toks[i - 1].e, toks[i].s)) && !usado[i]){
+        var md = marcar(i, 1, 'mk-dup', {cat: 'dup'});
+        R.dobradas.push({txt: texto.slice(toks[i - 1].s, toks[i].e), mk: md});
+      }
+    }
+    // repetições de palavras de conteúdo
+    var cont = {}, formas = {};
+    for (i = 0; i < toks.length; i++){
+      var w = toks[i].n;
+      if (usado[i] || w.length < 3 || STOP[w] || /^\d+$/.test(w)) continue;
+      if (R.titulo && toks[i].s < R.titulo.e) continue;
+      cont[w] = (cont[w] || 0) + 1;
+      var o = texto.slice(toks[i].s, toks[i].e);
+      formas[w] = formas[w] || {}; formas[w][o] = (formas[w][o] || 0) + 1;
+    }
+    R.repetidas = [];
+    for (var w2 in cont) if (cont.hasOwnProperty(w2) && cont[w2] >= 4){
+      var melhor = '', mx = 0; for (var f in formas[w2]) if (formas[w2][f] > mx){ mx = formas[w2][f]; melhor = f; }
+      R.repetidas.push({n: w2, txt: melhor, qtd: cont[w2]});
+    }
+    R.repetidas.sort(function(a, b){ return b.qtd - a.qtd || (a.txt < b.txt ? -1 : 1); });
+    R.marcas = marcas; R.usado = usado;
+
+    // resumos
+    R.porTipo = {}; R.porChave = {};
+    TIPOS.forEach(function(t){ R.porTipo[t.id] = {qtd: 0, usos: {}}; });
+    R.conectivos.forEach(function(c){
+      var pt = R.porTipo[c.tipo]; pt.qtd++;
+      pt.usos[c.chave] = pt.usos[c.chave] || {txt: c.base, qtd: 0}; pt.usos[c.chave].qtd++;
+      R.porChave[c.chave] = R.porChave[c.chave] || {txt: c.base, tipo: c.tipo, qtd: 0}; R.porChave[c.chave].qtd++;
+    });
+    R.repConectivos = [];
+    for (var ch in R.porChave) if (R.porChave.hasOwnProperty(ch) && R.porChave[ch].qtd >= 3) R.repConectivos.push(R.porChave[ch]);
+    R.repConectivos.sort(function(a, b){ return b.qtd - a.qtd; });
+    R.tiposUsados = 0; TIPOS.forEach(function(t){ if (R.porTipo[t.id].qtd) R.tiposUsados++; });
+    R.longas = frases.filter(function(f){ return f.palavras > LIMITE_FRASE; });
+    R.perguntas = formal ? frases.filter(function(f){ return f.pergunta; }) : [];
+    R.curtos = pars.filter(function(p){ return p.frases.length === 1 && !p.dialogo; });
+    R.falas = pars.filter(function(p){ return p.dialogo; }).length;
+    R.falasHifen = pars.filter(function(p){ return p.hifen; }).length;
+    R.travessoes = (texto.match(/[—–]/g) || []).length;
+    R.aspas = (texto.match(/["“”]/g) || []).length;
+    return R;
+  }
+
+  // ---------- texto marcado ----------
+  function htmlMarcado(R){
+    var ins = [], n = 0, texto = R.texto;
+    function add(pos, pri, h){ ins.push({pos: pos, pri: pri, n: n++, h: h}); }
+    R.frases.forEach(function(f, k){
+      var cls = [];
+      if (f.palavras > LIMITE_FRASE) cls.push('fr-longa');
+      if (f.pergunta && R.tipo !== 'narrativo') cls.push('fr-perg');
+      if (!cls.length) return;
+      add(f.s, 3, '<span class="' + cls.join(' ') + '" id="fr' + k + '" title="' + (f.palavras > LIMITE_FRASE ? 'Frase longa: ' + f.palavras + ' palavras' : 'Pergunta') + '">');
+      add(f.e, 1, '</span>');
+    });
+    R.pars.forEach(function(p, k){
+      if (p.frases.length === 1 && !p.dialogo) add(p.s, 2, '<span class="selo" id="pa' + k + '">⚠ parágrafo de 1 frase</span>');
+    });
+    if (R.titulo) add(R.titulo.s, 2, '<span class="selo titulo">título</span>');
+    var selMarcas = {};
+    if (selecionada){
+      R.toks.forEach(function(t, i){
+        if (t.n !== selecionada) return;
+        if (R.usado[i]) selMarcas[R.usado[i].s] = 1;
+        else { add(t.s, 4, '<span class="mk-sel">'); add(t.e, 0, '</span>'); }
+      });
+    }
+    R.marcas.forEach(function(mk){
+      var tit = mk.tipo ? TIPO_POR_ID[mk.tipo].nome : mk.cat ? NOME_CAT[mk.cat] + (mk.troca ? ' → ' + mk.troca : '') : '';
+      add(mk.s, 4, '<span class="' + mk.cls + (selMarcas[mk.s] ? ' mk-sel' : '') + '" title="' + esc(tit) + '">');
+      add(mk.e, 0, '</span>');
+    });
+    ins.sort(function(a, b){ return a.pos - b.pos || a.pri - b.pri || a.n - b.n; });
+    var out = [], pos = 0;
+    ins.forEach(function(x){ if (x.pos > pos){ out.push(esc(texto.slice(pos, x.pos))); pos = x.pos; } out.push(x.h); });
+    out.push(esc(texto.slice(pos)));
+    return out.join('');
+  }
+  function legendaHtml(R){
+    var h = TIPOS.map(function(t){ return '<span><span class="cx cx-' + t.id + '">' + esc(t.nome) + '</span> ' + R.porTipo[t.id].qtd + '</span>'; }).join('');
+    h += '<span><span class="fr-longa">frase longa</span></span>';
+    if (R.tipo !== 'narrativo') h += '<span><span class="fr-perg">pergunta</span></span><span><span class="mk-inf">informal</span></span>';
+    else h += '<span><span class="mk-inf">abreviação</span></span>';
+    h += '<span><span class="mk-dup">palavra dobrada</span></span>';
+    if (selecionada) h += '<span><span class="mk-sel">palavra escolhida</span></span>';
+    return h;
+  }
+
+  // ---------- dicas ----------
+  function plural(n, um, varios){ return n + ' ' + (n === 1 ? um : varios); }
+  function aspas(t){ return '“' + esc(t) + '”'; }
+  function sugestoes(c){
+    return TIPO_POR_ID[c.tipo].sug.filter(function(s){ return normFrase(s) !== normFrase(c.txt) && !(ultima && ultima.porChave[normFrase(s)] && ultima.porChave[normFrase(s)].qtd >= 2); }).slice(0, 4);
+  }
+  function faixa(R){
+    var nv = NIVEIS[R.nivel] || NIVEIS.livre;
+    if (!nv.max) return {nv: nv, sit: 'livre'};
+    return {nv: nv, sit: R.linhas < nv.min ? 'curto' : R.linhas > nv.max ? 'longo' : 'ok'};
+  }
+  function dicas(R){
+    var P = [], M = [], fx = faixa(R), formal = R.tipo !== 'narrativo';
+    if (fx.sit === 'ok') P.push('Tamanho ótimo: cerca de ' + R.linhas + ' linhas, dentro do esperado para o ' + fx.nv.nome + ' (' + fx.nv.min + ' a ' + fx.nv.max + ').');
+    if (R.tiposUsados >= 4) P.push('Boa variedade de conectivos: você usou ' + R.tiposUsados + ' tipos diferentes para ligar as ideias.');
+    else if (R.conectivos.length >= 3) P.push('Você usou ' + R.conectivos.length + ' conectivos para ligar as ideias.');
+    if (R.tipo === 'narrativo' && R.falas) P.push('Você deu voz aos personagens: ' + plural(R.falas, 'fala', 'falas') + ' com travessão.');
+    if (R.tipo === 'narrativo' && R.porTipo.tem.qtd >= 3) P.push('Os marcadores de tempo (' + R.porTipo.tem.qtd + ') ajudam o leitor a seguir a história.');
+    if (formal && !R.informal.length && R.palavras >= 30) P.push('Linguagem adequada: nenhuma marca de informalidade encontrada.');
+    if (!R.longas.length && R.frases.length >= 3) P.push('Frases com tamanho bom de ler: nenhuma passa de ' + LIMITE_FRASE + ' palavras.');
+    if (formal && R.pars.length >= 3 && !R.curtos.length) P.push('Parágrafos bem desenvolvidos: todos têm mais de uma frase.');
+    if (!R.repetidas.length && R.palavras >= 60) P.push('Vocabulário variado: nenhuma palavra muito repetida.');
+    if (!P.length) P.push('Você escreveu ' + plural(R.palavras, 'palavra', 'palavras') + '. Ótimo começo!');
+
+    if (fx.nv.enem && R.linhas <= 7) M.push('Atenção: no ENEM, redações com até 7 linhas recebem nota zero. Desenvolva mais o texto.');
+    else if (fx.sit === 'curto') M.push('O texto está curto: cerca de ' + R.linhas + ' linhas (o esperado é de ' + fx.nv.min + ' a ' + fx.nv.max + '). Acrescente um argumento, um exemplo ou uma explicação.');
+    if (fx.sit === 'longo') M.push(fx.nv.enem ? 'Passou de 30 linhas (cerca de ' + R.linhas + '): na folha oficial não cabe. Corte repetições e ideias que se repetem.' :
+      'O texto passou do esperado: cerca de ' + R.linhas + ' linhas (até ' + fx.nv.max + '). Veja se há ideias repetidas.');
+    var inf = R.informal.filter(function(x){ return x.cat !== 'abr'; }), abr = R.informal.filter(function(x){ return x.cat === 'abr'; });
+    if (abr.length) M.push('Escreva as palavras por extenso: ' + abr.slice(0, 3).map(function(x){ return aspas(x.txt) + ' → ' + esc(x.troca); }).join(', ') + '.');
+    if (inf.length) M.push('Troque as marcas de informalidade (' + plural(inf.length, 'marca', 'marcas') + '): ' + inf.slice(0, 2).map(function(x){ return aspas(x.txt) + (x.troca ? ' → ' + esc(x.troca) : ''); }).join('; ') + '.');
+    if (R.repConectivos.length){ var c = R.repConectivos[0]; M.push(aspas(c.txt) + ' apareceu ' + c.qtd + ' vezes. Varie com: ' + sugestoes(c).join(', ') + '.'); }
+    if (R.repetidas.length){ var r = R.repetidas[0]; M.push(aspas(r.txt) + ' apareceu ' + r.qtd + ' vezes. Use sinônimos, pronomes ou reorganize a frase.'); }
+    if (R.longas.length) M.push(plural(R.longas.length, 'frase passa', 'frases passam') + ' de ' + LIMITE_FRASE + ' palavras. Divida com ponto final para ficar mais claro.');
+    if (formal && R.curtos.length) M.push(plural(R.curtos.length, 'parágrafo tem', 'parágrafos têm') + ' uma frase só. Desenvolva com uma explicação ou um exemplo.');
+    if (R.tipo === 'dissertativo' && R.perguntas.length) M.push('Texto dissertativo pede afirmações: transforme ' + (R.perguntas.length === 1 ? 'a pergunta' : 'as ' + R.perguntas.length + ' perguntas') + ' em frases afirmativas.');
+    if (R.tipo === 'argumentativo' && R.perguntas.length > 2) M.push('Há ' + R.perguntas.length + ' perguntas. Perguntas retóricas funcionam, mas use com moderação.');
+    if (formal && R.palavras >= 80 && R.conectivos.length < 3) M.push('Use mais conectivos para ligar as ideias (além disso, no entanto, portanto...).');
+    if (formal && R.palavras >= 80 && R.pars.length < 3) M.push('Organize o texto em parágrafos: introdução, desenvolvimento e conclusão.');
+    if (R.tipo === 'narrativo' && R.falasHifen) M.push('Nas falas, use travessão (—) e não hífen (-): ' + plural(R.falasHifen, 'fala começa', 'falas começam') + ' com hífen.');
+    if (R.tipo === 'narrativo' && !R.falas && R.palavras >= 80) M.push('Que tal incluir uma fala de personagem, começando com travessão (—)?');
+    if (R.dobradas.length) M.push('Confira as palavras dobradas: ' + R.dobradas.slice(0, 2).map(function(x){ return aspas(x.txt); }).join(', ') + '.');
+    var nP = Math.min(P.length, Math.max(2, 5 - M.length));
+    return {pos: P.slice(0, nP), mel: M.slice(0, 5 - nP)};
+  }
+
+  // ---------- painéis ----------
+  function trechoFrase(R, f, n){
+    var t = R.texto.slice(f.s, f.e).replace(/\s+/g, ' '), p = t.split(' ');
+    return esc(p.length > n ? p.slice(0, n).join(' ') + '…' : t);
+  }
+  function painelConectivos(R){
+    var h = '';
+    TIPOS.forEach(function(t){
+      var pt = R.porTipo[t.id], usos = [];
+      for (var k in pt.usos) if (pt.usos.hasOwnProperty(k)) usos.push(esc(pt.usos[k].txt) + (pt.usos[k].qtd > 1 ? ' (' + pt.usos[k].qtd + ')' : ''));
+      h += '<div class="linhaTipo"><span class="rot"><span class="cx cx-' + t.id + '">' + esc(t.nome) + '</span></span><span class="qtd">' + pt.qtd + '</span><span class="usos">' + (usos.join(', ') || '—') + '</span></div>';
+    });
+    R.repConectivos.forEach(function(c){
+      h += '<div class="aviso">🔁 ' + aspas(c.txt) + ' aparece <b>' + c.qtd + ' vezes</b>. Outras opções de ' + esc(TIPO_POR_ID[c.tipo].nome.toLowerCase()) + ': <b>' + esc(sugestoes(c).join(', ')) + '</b>.</div>';
+    });
+    if (!R.conectivos.length) h += '<p class="dica">Nenhum conectivo encontrado. Eles ligam as ideias: além disso, porém, porque, portanto, por exemplo...</p>';
+    return h;
+  }
+  function painelRepetidas(R){
+    if (!R.repetidas.length) return '<p class="vazio">✅ Nenhuma palavra importante aparece 4 vezes ou mais.</p>';
+    return '<p class="dica">Toque numa palavra para marcá-la no texto.</p>' + R.repetidas.map(function(r){
+      return '<button type="button" class="chip' + (selecionada === r.n ? ' ativo' : '') + '" data-palavra="' + esc(r.n) + '">' + esc(r.txt) + ' <small>×' + r.qtd + '</small></button>';
+    }).join('');
+  }
+  function painelFrases(R){
+    var h = '<ul class="itens"><li>Média: <b>' + (R.frases.length ? Math.round(R.palavrasCorpo / R.frases.length) : 0) + '</b> palavras por frase.</li>';
+    if (R.titulo) h += '<li>Título encontrado: ' + aspas(R.texto.slice(R.titulo.s, R.titulo.e)) + ' (não entra nas linhas).</li>';
+    h += '</ul>';
+    if (R.longas.length){
+      h += '<p><b>Frases com mais de ' + LIMITE_FRASE + ' palavras:</b></p><ul class="itens">' + R.longas.map(function(f){
+        return '<li><a class="ir" data-ir="fr' + R.frases.indexOf(f) + '">' + trechoFrase(R, f, 10) + '</a> <small>(' + f.palavras + ' palavras)</small></li>';
+      }).join('') + '</ul>';
+    } else h += '<p class="vazio">✅ Nenhuma frase longa demais.</p>';
+    if (R.tipo !== 'narrativo'){
+      if (R.curtos.length) h += '<p><b>Parágrafos de uma frase só:</b></p><ul class="itens">' + R.curtos.map(function(p){
+        return '<li><a class="ir" data-ir="pa' + R.pars.indexOf(p) + '">' + trechoFrase(R, p, 8) + '</a></li>'; }).join('') + '</ul>';
+      else if (R.pars.length > 1) h += '<p class="vazio">✅ Todos os parágrafos têm mais de uma frase.</p>';
+    } else if (R.curtos.length) h += '<p class="dica">Na narração, parágrafos curtos podem ser de propósito. Há ' + plural(R.curtos.length, 'parágrafo', 'parágrafos') + ' de uma frase (sem contar as falas).</p>';
+    if (R.perguntas.length) h += '<p><b>Perguntas:</b> ' + R.perguntas.length + (R.tipo === 'dissertativo' ? ' (no texto dissertativo, prefira afirmações)' : ' (use com moderação)') + '</p>';
+    return h;
+  }
+  function painelLinguagem(R){
+    var h = '', grupos = {}, ordem = [];
+    if (R.tipo === 'narrativo'){
+      h += '<ul class="itens"><li>Falas com travessão ou hífen: <b>' + R.falas + '</b></li><li>Travessões (—) no texto: <b>' + R.travessoes + '</b></li>';
+      if (R.falasHifen) h += '<li>⚠ ' + plural(R.falasHifen, 'fala começa', 'falas começam') + ' com hífen (-). O certo é o travessão (—).</li>';
+      if (R.aspas) h += '<li>Aspas: ' + R.aspas + ' (também servem para falas e pensamentos).</li>';
+      h += '</ul><p class="dica">Na narração, a linguagem informal pode aparecer nas falas dos personagens, por isso ela não é marcada. Só as abreviações de internet são.</p>';
+    }
+    R.informal.concat(R.dobradas.map(function(d){ return {cat: 'dup', txt: d.txt, troca: ''}; })).forEach(function(x){
+      if (!grupos[x.cat]){ grupos[x.cat] = {}; ordem.push(x.cat); }
+      var k = x.txt.toLowerCase();
+      grupos[x.cat][k] = grupos[x.cat][k] || {txt: x.txt, troca: x.troca, qtd: 0}; grupos[x.cat][k].qtd++;
+    });
+    ordem.forEach(function(cat){
+      var itens = [];
+      for (var k in grupos[cat]) if (grupos[cat].hasOwnProperty(k)){ var g = grupos[cat][k]; itens.push('<li>' + aspas(g.txt) + (g.qtd > 1 ? ' ×' + g.qtd : '') + (g.troca ? ' → <i>' + esc(g.troca) + '</i>' : '') + '</li>'); }
+      h += '<p><b>' + esc(NOME_CAT[cat]) + '</b></p><ul class="itens">' + itens.join('') + '</ul>';
+    });
+    if (R.tipo === 'dissertativo' && grupos.pes) h += '<p class="dica">No texto dissertativo, prefira a 3ª pessoa: “percebe-se”, “é necessário”, “a sociedade”.</p>';
+    if (!ordem.length && R.tipo !== 'narrativo') h += '<p class="vazio">✅ Nenhuma marca de informalidade encontrada.</p>';
+    return h;
+  }
+  function numerosHtml(R){
+    var fx = faixa(R), h = '';
+    function caixa(v, rot, cls){ return '<div class="num' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><span>' + rot + '</span></div>'; }
+    h += caixa(R.palavras, 'palavras') + caixa(R.pars.length, R.pars.length === 1 ? 'parágrafo' : 'parágrafos') + caixa(R.frases.length, R.frases.length === 1 ? 'frase' : 'frases');
+    var rot = 'linhas (estimativa, ' + R.ppl + ' palavras por linha)';
+    if (fx.sit !== 'livre'){
+      var esc2 = Math.max(fx.nv.max + 6, R.linhas + 2);
+      rot += '<br>esperado: ' + fx.nv.min + ' a ' + fx.nv.max + (fx.nv.enem ? ' (máx. 30)' : '') +
+        '<div class="barra" aria-hidden="true"><i style="left:' + (fx.nv.min / esc2 * 100).toFixed(1) + '%;width:' + ((fx.nv.max - fx.nv.min) / esc2 * 100).toFixed(1) + '%"></i><em style="left:' + Math.min(99, R.linhas / esc2 * 100).toFixed(1) + '%"></em></div>' +
+        (fx.sit === 'ok' ? '✅ dentro do esperado' : fx.sit === 'curto' ? '⬇️ abaixo do esperado' : '⬆️ acima do esperado');
+    }
+    h += caixa('≈ ' + R.linhas, rot, fx.sit === 'ok' ? 'ok' : fx.sit === 'livre' ? '' : 'alerta');
+    return h;
+  }
+
+  // ---------- tela ----------
+  function lerTexto(){ return $('texto').value.replace(/\r\n?/g, '\n'); }
+  function rodar(silencioso){
+    var t = lerTexto();
+    if (!/[A-Za-z0-9À-ÿ]/.test(t)){ $('resultado').style.display = 'none'; ultima = null; if (!silencioso) Sala.avisar('Cole ou digite um texto primeiro.'); return; }
+    ultima = analisar(t, conf.tipo, conf.nivel, conf.ppl);
+    if (selecionada && !ultima.repetidas.some(function(r){ return r.n === selecionada; })) selecionada = null;
+    var d = dicas(ultima);
+    $('resumo').innerHTML = d.pos.map(function(x){ return '<li>✅ ' + x + '</li>'; }).join('') + d.mel.map(function(x){ return '<li>💡 ' + x + '</li>'; }).join('');
+    $('numeros').innerHTML = numerosHtml(ultima);
+    $('pConectivos').innerHTML = painelConectivos(ultima);
+    $('pFrases').innerHTML = painelFrases(ultima);
+    $('tituloLing').innerHTML = ultima.tipo === 'narrativo' ? '🗣️ Falas e linguagem' : '🗣️ Linguagem formal';
+    $('pLinguagem').innerHTML = painelLinguagem(ultima);
+    desenharMarcado();
+    $('resultado').style.display = 'block';
+    ultima.dicas = d;
+  }
+  function desenharMarcado(){
+    if (!ultima) return;
+    $('legenda').innerHTML = legendaHtml(ultima);
+    $('marcado').innerHTML = htmlMarcado(ultima);
+    $('pRepetidas').innerHTML = painelRepetidas(ultima);
+  }
+
+  $('pRepetidas').onclick = function(e){
+    var el = e.target; while (el && el !== this && !el.getAttribute('data-palavra')) el = el.parentNode;
+    if (!el || el === this) return;
+    var p = el.getAttribute('data-palavra'); selecionada = selecionada === p ? null : p;
+    desenharMarcado();
+    if (selecionada){ var s = $('marcado').querySelector('.mk-sel'); if (s && s.scrollIntoView) s.scrollIntoView(false); }
+  };
+  $('pFrases').onclick = function(e){
+    var id = e.target.getAttribute && e.target.getAttribute('data-ir'); if (!id) return;
+    var alvo = $(id); if (!alvo) return;
+    if (alvo.scrollIntoView) alvo.scrollIntoView(true);
+    alvo.className = alvo.className.replace(/\s*alvo/g, '');
+    setTimeout(function(){ alvo.className += ' alvo'; }, 30);
+  };
+
+  // tipo de texto, nível, palavras por linha
+  function pintarTipos(){
+    var b = $('tipos').getElementsByTagName('button');
+    for (var i = 0; i < b.length; i++) b[i].className = b[i].getAttribute('data-tipo') === conf.tipo ? 'ativo' : '';
+  }
+  $('tipos').onclick = function(e){
+    var el = e.target; while (el && el !== this && !el.getAttribute('data-tipo')) el = el.parentNode;
+    if (!el || el === this) return;
+    conf.tipo = el.getAttribute('data-tipo'); salvarConf(); pintarTipos();
+    if (ultima) rodar(true);
+  };
+  $('nivel').value = conf.nivel; if (!$('nivel').value){ conf.nivel = '9'; $('nivel').value = '9'; }
+  $('nivel').onchange = function(){ conf.nivel = this.value; salvarConf(); if (ultima) rodar(true); };
+  $('ppl').value = conf.ppl;
+  $('ppl').onchange = function(){
+    var v = parseInt(this.value, 10); if (!(v >= 4 && v <= 20)) v = 10;
+    this.value = v; conf.ppl = v; salvarConf(); if (ultima) rodar(true);
+  };
+  pintarTipos();
+
+  // texto guardado
+  var tGuardar = null;
+  $('texto').oninput = function(){ clearTimeout(tGuardar); tGuardar = setTimeout(function(){ Sala.gravar(K_TEXTO, $('texto').value); }, 400); };
+  $('texto').onblur = function(){ Sala.gravar(K_TEXTO, $('texto').value); };
+
+  $('btAnalisar').onclick = function(){
+    Sala.gravar(K_TEXTO, $('texto').value); rodar();
+    if (ultima && $('resultado').scrollIntoView) $('resultado').scrollIntoView(true);
+  };
+  $('btLimpar').onclick = function(){
+    if ($('texto').value.length > 40 && !confirm('Apagar o texto e começar outro?')) return;
+    $('texto').value = ''; Sala.gravar(K_TEXTO, ''); selecionada = null; ultima = null;
+    $('resultado').style.display = 'none'; $('texto').focus();
+  };
+
+  var EXEMPLOS = {
+    formal: 'O celular na escola\n\nHoje em dia, a gente vive conectado o tempo todo. O celular está presente em quase todos os momentos da vida dos estudantes, e na escola não é diferente. Além disso, muitos professores reclamam que os alunos não prestam atenção nas aulas porque ficam olhando o celular.\n\nPor um lado, o celular pode ajudar nos estudos, pois permite pesquisar informações rapidamente e usar aplicativos educativos que tornam o aprendizado mais interessante, o que é muito muito importante para os jovens que crescem cercados de tecnologia e que precisam aprender a usar essa tecnologia de forma consciente e responsável no dia a dia da escola e fora dela também. Além disso, o celular facilita a comunicação com a família.\n\nNo entanto, o uso sem limites atrapalha a concentração. Será que os alunos conseguem estudar com notificações chegando a cada minuto? Eu acho que não. Além disso, o celular pode ser usado para colar nas provas.\n\nPortanto, o celular deve ser usado com regras claras. A escola, junto com as famílias, precisa orientar os estudantes pra que o celular seja uma ferramenta de estudo e não uma distração.',
+    narrativo: 'A chave perdida\n\nEra uma vez uma menina chamada Lia que morava numa casa amarela no fim da rua. Certo dia, quando voltava da escola, percebeu que tinha perdido a chave de casa.\n\n— E agora? — perguntou ela para o seu cachorro, que a esperava no portão.\n\nO cachorro latiu e correu até o jardim. Lia foi atrás dele, mas não viu nada. De repente, ele começou a cavar perto da roseira.\n- O que você está fazendo? — disse Lia, rindo.\n\nEm seguida, apareceu alguma coisa brilhante no meio da terra. Era a chave! Lia abraçou o cachorro e, finalmente, entrou em casa. Depois disso, ela prometeu que nunca mais ia esquecer a chave no bolso furado da mochila.'
+  };
+  $('btExemplo').onclick = function(){
+    if ($('texto').value.length > 40 && !confirm('Trocar o texto atual pelo exemplo?')) return;
+    $('texto').value = conf.tipo === 'narrativo' ? EXEMPLOS.narrativo : EXEMPLOS.formal;
+    Sala.gravar(K_TEXTO, $('texto').value); selecionada = null; rodar();
+  };
+
+  $('btImprimir').onclick = function(){
+    if (!ultima) rodar(true);
+    if (!ultima){ Sala.avisar('Cole ou digite um texto primeiro.'); return; }
+    var R = ultima, d = R.dicas, fx = faixa(R), nomesTipo = {narrativo: 'Narrativo', argumentativo: 'Argumentativo', dissertativo: 'Dissertativo'};
+    var hoje = Sala.hoje().split('-');
+    var h = '<style>@page{size:A4;margin:14mm}#salaImpressao h1{font-size:20pt;margin:0 0 4px}#salaImpressao h2{font-size:13pt;margin:14px 0 6px;color:#000}' +
+      '#salaImpressao table{border-collapse:collapse;margin:6px 0}#salaImpressao td,#salaImpressao th{border:1px solid #999;padding:4px 8px;font-size:11pt;text-align:left}' +
+      '#salaImpressao li{margin:3px 0;font-size:11pt}#salaImpressao .marc{white-space:pre-wrap;font-size:12pt;line-height:1.8;border:1px solid #bbb;padding:8px 10px;border-radius:6px}' +
+      '#salaImpressao .leg span{display:inline-block;margin:2px 6px 2px 0;font-size:10pt}#salaImpressao *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>';
+    h += '<h1>🔍 Raio-X do texto</h1><div style="font-size:11pt">' + hoje[2] + '/' + hoje[1] + '/' + hoje[0] + ' · Tipo: ' + nomesTipo[R.tipo] + ' · ' + esc(fx.nv.nome) +
+      (fx.sit !== 'livre' ? ' (esperado: ' + fx.nv.min + ' a ' + fx.nv.max + ' linhas)' : '') + '</div><div style="margin:8px 0;font-size:11pt">Aluno(a): ______________________________________</div>';
+    h += '<table><tr><th>Palavras</th><th>Parágrafos</th><th>Frases</th><th>Linhas (estimativa)</th><th>Conectivos</th></tr><tr><td>' + R.palavras + '</td><td>' + R.pars.length + '</td><td>' + R.frases.length +
+      '</td><td>≈ ' + R.linhas + (fx.sit === 'ok' ? ' (dentro do esperado)' : fx.sit === 'curto' ? ' (abaixo do esperado)' : fx.sit === 'longo' ? ' (acima do esperado)' : '') + '</td><td>' + R.conectivos.length + '</td></tr></table>';
+    h += '<h2>Resumo</h2><ul>' + d.pos.map(function(x){ return '<li>✅ ' + x + '</li>'; }).join('') + d.mel.map(function(x){ return '<li>💡 ' + x + '</li>'; }).join('') + '</ul>';
+    h += '<h2>Conectivos por tipo</h2><table>' + TIPOS.map(function(t){
+      var pt = R.porTipo[t.id], u = []; for (var k in pt.usos) if (pt.usos.hasOwnProperty(k)) u.push(esc(pt.usos[k].txt) + (pt.usos[k].qtd > 1 ? ' (' + pt.usos[k].qtd + ')' : ''));
+      return '<tr><td><span class="cx cx-' + t.id + '">' + esc(t.nome) + '</span></td><td>' + pt.qtd + '</td><td>' + (u.join(', ') || '—') + '</td></tr>';
+    }).join('') + '</table>';
+    if (R.repConectivos.length) h += '<ul>' + R.repConectivos.map(function(c){ return '<li>' + aspas(c.txt) + ' aparece ' + c.qtd + ' vezes. Outras opções: ' + esc(sugestoes(c).join(', ')) + '.</li>'; }).join('') + '</ul>';
+    if (R.repetidas.length) h += '<h2>Palavras repetidas (4 vezes ou mais)</h2><p style="font-size:11pt">' + R.repetidas.map(function(r){ return esc(r.txt) + ' (' + r.qtd + ')'; }).join(' · ') + '</p>';
+    if (R.informal.length) h += '<h2>' + (R.tipo === 'narrativo' ? 'Abreviações' : 'Marcas de informalidade') + '</h2><p style="font-size:11pt">' + R.informal.map(function(x){ return aspas(x.txt) + (x.troca ? ' → ' + esc(x.troca) : ''); }).join(' · ') + '</p>';
+    h += '<h2>Texto com marcações</h2><div class="leg">' + legendaHtml(R) + '</div><div class="marc">' + htmlMarcado(R) + '</div>';
+    Sala.imprimir(h);
+  };
+
+  // início: recupera o texto guardado
+  var guardado = Sala.ler(K_TEXTO);
+  if (typeof guardado === 'string' && guardado){ $('texto').value = guardado; rodar(true); }
+})();
+</script>
+</body>
+</html>

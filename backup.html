@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cópia de segurança do painel</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2b2550;background:#eef6ff}
+  .palco{min-height:100vh;padding:10px 12px 30px;background:#eef6ff;background-image:linear-gradient(160deg,#eaf4ff,#f6f0ff)}
+  .miolo{max-width:980px;margin:0 auto}
+  h1{margin:4px 0 6px;font-size:30px;color:#1d5fa8;text-shadow:0 3px 0 rgba(29,95,168,.13)}
+  h1 small{display:block;font-size:15px;font-weight:normal;color:#5d6a85;text-shadow:none}
+  h2{font-size:22px;color:#1d5fa8;margin:0 0 8px}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:14px;color:#2b2550;background:#fff;padding:9px 13px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(43,37,80,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(43,37,80,.15)}
+  button[disabled]{opacity:.45;cursor:default}
+  .verde{background:#22b573;color:#fff;box-shadow:0 3px 0 #168a56}
+  .azul{background:#3a86ff;color:#fff;box-shadow:0 3px 0 #2563c9}
+  .vermelho{background:#e5484d;color:#fff;box-shadow:0 3px 0 #b3262b}
+  select,textarea{font:inherit;font-size:16px;padding:7px 9px;border:2px solid #cfdcef;border-radius:10px;background:#fff;color:#2b2550;max-width:100%}
+  textarea{width:100%;min-height:120px;font:13px Consolas,Menlo,monospace}
+  .cartao{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 12px rgba(43,37,80,.08)}
+  .explica{font-size:17px;line-height:1.45}
+  .explica ol{margin:6px 0;padding-left:24px}
+  .dica{font-size:14px;color:#5d6a85;margin:4px 0}
+  .barra{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}
+  .grupo{border:2px solid #e3eaf5;border-radius:14px;margin:8px 0;overflow:hidden}
+  .grupoTopo{background:#f4f8fe;padding:8px 10px;font-size:18px;font-weight:bold;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+  .grupoTopo label{-webkit-box-flex:1;-webkit-flex:1;flex:1;cursor:pointer}
+  .grupoTopo .tam{font-size:13px;font-weight:normal;color:#5d6a85;margin-left:8px;white-space:nowrap}
+  .chaves{padding:4px 10px 8px 34px;font-size:14px;color:#46506a}
+  .chaves label{display:block;margin:3px 0;cursor:pointer;word-break:break-all}
+  .chaves code{font-size:13px;background:#f1f3f8;border-radius:5px;padding:1px 4px}
+  input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:0 8px 0 0}
+  .vazio{font-size:18px;color:#5d6a85;padding:10px}
+  .total{font-size:16px;margin:6px 0;color:#46506a}
+  .previa{max-height:340px;overflow:auto;-webkit-overflow-scrolling:touch;border:2px solid #e3eaf5;border-radius:12px;padding:6px 10px;margin:8px 0;font-size:15px}
+  .previa .itm{margin:4px 0}
+  .nova{color:#168a56;font-weight:bold}
+  .troca{color:#b4530b;font-weight:bold}
+  .escondido{display:none}
+  @media (max-width:600px){ h1{font-size:24px} .explica{font-size:16px} .chaves{padding-left:14px} }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+</head>
+<body>
+<div class="palco"><div class="miolo">
+  <h1>💾 Cópia de segurança do painel <small>Guarde num arquivo tudo o que as ferramentas salvaram: turmas, chamada, potes, placares, roteiros…</small></h1>
+
+  <div class="cartao explica">
+    <b>Onde ficam os seus dados?</b> Só <b>neste navegador, neste computador</b>. Nada vai para a internet.
+    Se você limpar o histórico do navegador, trocar de computador ou usar outro navegador, os dados não aparecem lá.
+    <br><b>Para levar tudo para outro computador:</b>
+    <ol>
+      <li>Aqui, toque em <b>⬇️ Baixar cópia</b>. Um arquivo <code>painel-copia-…json</code> vai para a pasta de downloads.</li>
+      <li>Leve o arquivo para o outro computador (pen drive, e-mail para você mesmo ou Google Drive).</li>
+      <li>No outro computador, abra esta mesma página (<b>Cópia de segurança</b>) e toque em <b>⬆️ Restaurar cópia</b>.</li>
+    </ol>
+    <span class="dica">Dica: faça uma cópia de vez em quando, por exemplo no fim de cada bimestre.</span>
+  </div>
+
+  <div class="cartao">
+    <h2>📦 O que está salvo neste navegador</h2>
+    <div class="barra">
+      <button type="button" class="verde" id="btBaixar">⬇️ Baixar cópia</button>
+      <button type="button" class="azul" id="btRestaurar">⬆️ Restaurar cópia</button>
+      <button type="button" id="btTodos">☑️ Marcar tudo</button>
+      <button type="button" id="btNenhum">⬜ Desmarcar tudo</button>
+      <button type="button" id="btAtualizar">🔄 Atualizar lista</button>
+    </div>
+    <div class="total" id="total"></div>
+    <div id="lista"></div>
+  </div>
+
+  <div class="cartao escondido" id="cartaoRestaurar">
+    <h2>⬆️ Restaurar uma cópia</h2>
+    <p class="dica">Escolha o arquivo da cópia (painel-copia-….json ou a cópia de uma ferramenta) ou cole o texto dela aqui.</p>
+    <div class="barra">
+      <button type="button" id="btArquivo">📂 Escolher arquivo</button>
+      <button type="button" id="btLer">🔎 Ver o que será trocado</button>
+      <button type="button" id="btFecharRest">✖ Fechar</button>
+    </div>
+    <input type="file" id="arquivo" accept=".json,application/json,text/plain" style="display:none">
+    <textarea id="texto" placeholder="Cole aqui o texto da cópia…"></textarea>
+    <div id="previa"></div>
+  </div>
+
+  <div class="cartao">
+    <h2>🗑️ Apagar os dados de uma ferramenta</h2>
+    <p class="dica">Use com cuidado: os dados apagados não voltam (a não ser que você tenha uma cópia).</p>
+    <div class="barra">
+      <select id="selApagar" aria-label="Ferramenta"></select>
+      <button type="button" class="vermelho" id="btApagar">🗑️ Apagar</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = Sala.esc;
+
+  // Ferramentas conhecidas: chave exata ou começo da chave (termina com * = prefixo)
+  var FERRAMENTAS = [
+    ['📋 Chamada e mapa de sala', ['chamada_dados']],
+    ['🎲 Sorteador, grupos e lista da turma', ['painel_turma', 'painel_sorteador_foi', 'painel_grupos', 'sorteador*']],
+    ['⭐ Placar de equipes', ['painel_placar', 'painel_equipes_importar', 'equipes_animais']],
+    ['🏆 Pote de conquistas', ['pote_dados', 'pote*']],
+    ['🙋 Ajudantes da semana', ['ajudantes_dados', 'ajudantes*']],
+    ['🎂 Aniversariantes', ['aniversarios_dados', 'aniversarios*']],
+    ['📚 Clube de leitura', ['clube_leitura*']],
+    ['📖 Leitura', ['painel_leitura']],
+    ['🖍️ Lousa digital', ['lousa_dados', 'lousa*']],
+    ['🚻 Fila do banheiro', ['banheiro_estado', 'banheiro*']],
+    ['🐾 Bichinho do silêncio', ['bichinho_silencio*']],
+    ['📋 Sondagem da escrita', ['painel_sondagens']],
+    ['📊 Estatística da turma', ['estat_*']],
+    ['🎡 Roleta de temas de redação', ['roleta_red_*']],
+    ['✍️ Redação a várias mãos', ['redacao_maos*']],
+    ['🗒️ Roteiro da aula', ['roteiro_*']],
+    ['🃏 PortuguêsCards', ['pc2_*', 'edu_quiz_*']],
+    ['📡 Jogos ao vivo e jogos com celular', ['aovivo_*', 'jogar_*', 'rt|*', 'rede_*', 'salas/*']],
+    ['🔗 Link curto e QR Code', ['qr_*', 'links_turma*', 'painel_link_*', 'painel_links_curtos']],
+    ['🇺🇸 Cartões de inglês', ['cards_en_*', 'flash_conhecidas*']],
+    ['🔤 Palavras próprias dos jogos', ['painel_palavras']],
+    ['👪 Famílias de palavras', ['familias_achadas_*']],
+    ['🕵️ Detetive do mistério', ['misterio_*']],
+    ['🎵 Ritmo das sílabas', ['ritmo_*']],
+    ['💀 Zumbis', ['zumbis_*']],
+    ['🏝️ Ilha', ['ilha_*']],
+    ['🗺️ Trilha', ['trilha_*']],
+    ['🔢 Aventura dos números', ['aventura_numeros*']],
+    ['✖️ Tabuada turbo', ['tabuada_*']],
+    ['➗ Expressões numéricas', ['expressoes_*']],
+    ['🎛️ Potências e raízes', ['potraiz_*']],
+    ['🎯 Metas', ['metas_*']],
+    ['📄 Currículo', ['curriculo_*']],
+    ['🎶 Música', ['musica_*']],
+    ['🌀 Roda da vida', ['roda_vida*']],
+    ['💰 Orçamento', ['orcamento_*']],
+    ['🇪🇸 Calentamiento (espanhol)', ['calentamiento_*']],
+    ['🇬🇧 Warm-up (inglês)', ['warmup_*']],
+    ['🏥 Projeto saúde (EJA)', ['marta-eja*']],
+    ['📶 Usar o painel sem internet', ['offline_*']],
+    ['⚙️ Configurações do painel (som e visual)', ['painel_som', 'painel_visual']]
+  ];
+  var OUTROS = '📁 Outros';
+
+  function grupoDe(k){
+    for (var i = 0; i < FERRAMENTAS.length; i++){
+      var lista = FERRAMENTAS[i][1];
+      for (var j = 0; j < lista.length; j++){
+        var p = lista[j];
+        if (p.charAt(p.length - 1) === '*'){ if (k.indexOf(p.slice(0, -1)) === 0) return FERRAMENTAS[i][0]; }
+        else if (k === p) return FERRAMENTAS[i][0];
+      }
+    }
+    return OUTROS;
+  }
+  function ordemDe(nome){
+    for (var i = 0; i < FERRAMENTAS.length; i++) if (FERRAMENTAS[i][0] === nome) return i;
+    return 999;
+  }
+  function tamanho(n){   // n = número de caracteres (cerca de 2 bytes cada no navegador)
+    var b = n * 2;
+    if (b < 1024) return b + ' bytes';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1).replace('.', ',') + ' KB';
+    return (b / 1024 / 1024).toFixed(2).replace('.', ',') + ' MB';
+  }
+  function todasChaves(){
+    var l = [];
+    try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k != null) l.push(k); } } catch (e) {}
+    l.sort();
+    return l;
+  }
+  function valor(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function agrupar(chaves){
+    var g = {}, nomes = [];
+    chaves.forEach(function(k){
+      var n = grupoDe(k);
+      if (!g[n]){ g[n] = []; nomes.push(n); }
+      g[n].push(k);
+    });
+    nomes.sort(function(a, b){ return ordemDe(a) - ordemDe(b); });
+    return {nomes: nomes, chaves: g};
+  }
+
+  // ---------- lista ----------
+  var atual = {nomes: [], chaves: {}};
+  function desenhar(){
+    var chaves = todasChaves(), soma = 0;
+    atual = agrupar(chaves);
+    if (!chaves.length){
+      $('lista').innerHTML = '<div class="vazio">Nenhum dado salvo neste navegador ainda.</div>';
+      $('total').innerHTML = '';
+    } else {
+      var h = '';
+      atual.nomes.forEach(function(n, gi){
+        var ks = atual.chaves[n], t = 0;
+        ks.forEach(function(k){ t += k.length + (valor(k) || '').length; });
+        soma += t;
+        h += '<div class="grupo"><div class="grupoTopo"><label><input type="checkbox" class="cxGrupo" data-g="' + gi + '" checked>' + esc(n) + '</label>' +
+          '<span class="tam">' + ks.length + (ks.length === 1 ? ' item' : ' itens') + ' · ' + tamanho(t) + '</span></div><div class="chaves">';
+        ks.forEach(function(k){
+          h += '<label><input type="checkbox" class="cxChave" data-g="' + gi + '" data-k="' + esc(k) + '" checked><code>' + esc(k) + '</code> <span class="dica">(' + tamanho((valor(k) || '').length) + ')</span></label>';
+        });
+        h += '</div></div>';
+      });
+      $('lista').innerHTML = h;
+      $('total').innerHTML = '<b>' + chaves.length + '</b> itens salvos, em <b>' + atual.nomes.length + '</b> ferramentas · cerca de ' + tamanho(soma) + ' no total.';
+    }
+    var op = '<option value="">Escolha a ferramenta…</option>';
+    atual.nomes.forEach(function(n, gi){ op += '<option value="' + gi + '">' + esc(n) + ' (' + atual.chaves[n].length + ')</option>'; });
+    $('selApagar').innerHTML = op;
+    $('btBaixar').disabled = !chaves.length;
+  }
+  function caixas(cls){ return document.querySelectorAll ? document.querySelectorAll('.' + cls) : []; }
+  $('lista').onclick = function(e){
+    var t = e.target;
+    if (!t || t.tagName !== 'INPUT') return;
+    var gi = t.getAttribute('data-g'), i, cs = caixas('cxChave');
+    if (t.className === 'cxGrupo'){
+      for (i = 0; i < cs.length; i++) if (cs[i].getAttribute('data-g') === gi) cs[i].checked = t.checked;
+    } else {
+      var algum = false;
+      for (i = 0; i < cs.length; i++) if (cs[i].getAttribute('data-g') === gi && cs[i].checked) algum = true;
+      var gs = caixas('cxGrupo');
+      for (i = 0; i < gs.length; i++) if (gs[i].getAttribute('data-g') === gi) gs[i].checked = algum;
+    }
+  };
+  function marcar(v){
+    var cs = caixas('cxChave'), gs = caixas('cxGrupo'), i;
+    for (i = 0; i < cs.length; i++) cs[i].checked = v;
+    for (i = 0; i < gs.length; i++) gs[i].checked = v;
+  }
+  $('btTodos').onclick = function(){ marcar(true); };
+  $('btNenhum').onclick = function(){ marcar(false); };
+  $('btAtualizar').onclick = function(){ desenhar(); Sala.avisar('Lista atualizada.'); };
+
+  // ---------- baixar ----------
+  $('btBaixar').onclick = function(){
+    var cs = caixas('cxChave'), pacote = {painel: 'copia-geral', criada: new Date().getTime(), chaves: {}}, n = 0;
+    for (var i = 0; i < cs.length; i++) if (cs[i].checked){
+      var k = cs[i].getAttribute('data-k'), v = valor(k);
+      if (v != null){ pacote.chaves[k] = v; n++; }
+    }
+    if (!n){ Sala.avisar('Marque pelo menos um item para guardar.'); return; }
+    Sala.baixarTexto('painel-copia-' + Sala.hoje() + '.json', JSON.stringify(pacote), 'application/json');
+  };
+
+  // ---------- restaurar ----------
+  var pendente = null;   // {chave: textoBruto}
+  $('btRestaurar').onclick = function(){
+    $('cartaoRestaurar').className = 'cartao';
+    $('previa').innerHTML = ''; pendente = null;
+    try { $('cartaoRestaurar').scrollIntoView(); } catch (e) {}
+  };
+  $('btFecharRest').onclick = function(){ $('cartaoRestaurar').className = 'cartao escondido'; pendente = null; };
+  $('btArquivo').onclick = function(){ $('arquivo').click(); };
+  $('arquivo').onchange = function(){
+    var arq = this.files && this.files[0], inp = this; if (!arq) return;
+    var r = new FileReader();
+    r.onload = function(){ $('texto').value = r.result; inp.value = ''; ler(); };
+    r.readAsText(arq);
+  };
+  $('btLer').onclick = function(){ ler(); };
+
+  function interpretar(texto){
+    var d = null; try { d = JSON.parse(texto); } catch (e) { return null; }
+    if (!d || typeof d !== 'object' || !d.chaves || typeof d.chaves !== 'object') return null;
+    var out = {}, n = 0, k, v;
+    for (k in d.chaves){
+      if (!d.chaves.hasOwnProperty(k)) continue;
+      v = d.chaves[k];
+      if (d.painel === 'copia-geral'){
+        if (v == null) continue;
+        out[k] = typeof v === 'string' ? v : JSON.stringify(v);
+      } else {   // cópia de uma ferramenta (Sala.copia): valores já interpretados
+        if (v == null) continue;
+        out[k] = JSON.stringify(v);
+      }
+      n++;
+    }
+    return n ? {chaves: out, tipo: d.painel === 'copia-geral' ? 'geral' : 'ferramenta', criada: d.criada} : null;
+  }
+  function ler(){
+    var r = interpretar($('texto').value);
+    if (!r){ $('previa').innerHTML = '<p class="troca">Isso não parece uma cópia do painel. Confira o arquivo.</p>'; pendente = null; return; }
+    pendente = r.chaves;
+    var ks = [], k;
+    for (k in r.chaves) if (r.chaves.hasOwnProperty(k)) ks.push(k);
+    ks.sort();
+    var g = agrupar(ks), troca = 0, nova = 0;
+    var h = '<p><b>' + (r.tipo === 'geral' ? 'Cópia geral do painel' : 'Cópia de uma ferramenta') + '</b>' +
+      (r.criada ? ', feita em ' + esc(new Date(r.criada).toLocaleString('pt-BR')) : '') + '. Itens que serão gravados:</p><div class="previa">';
+    g.nomes.forEach(function(n){
+      h += '<div class="itm"><b>' + esc(n) + '</b></div>';
+      g.chaves[n].forEach(function(c){
+        var existe = valor(c) != null;
+        if (existe) troca++; else nova++;
+        h += '<div class="itm">&nbsp;&nbsp;<code>' + esc(c) + '</code> ' + (existe ? '<span class="troca">substitui o que está aqui</span>' : '<span class="nova">novo</span>') + '</div>';
+      });
+    });
+    h += '</div><p>' + troca + ' item(ns) serão substituídos e ' + nova + ' serão adicionados. Os outros dados deste navegador não mudam.</p>' +
+      '<button type="button" class="verde" id="btConfirmar">✅ Restaurar agora</button>';
+    $('previa').innerHTML = h;
+    $('btConfirmar').onclick = gravarPendente;
+  }
+  function gravarPendente(){
+    if (!pendente) return;
+    if (!confirm('Restaurar a cópia? Os itens marcados como "substitui" serão trocados pelos da cópia.')) return;
+    var ok = 0, erro = 0, k;
+    for (k in pendente) if (pendente.hasOwnProperty(k)){
+      try { localStorage.setItem(k, pendente[k]); ok++; } catch (e) { erro++; }
+    }
+    pendente = null;
+    $('previa').innerHTML = '<p class="nova">Pronto! ' + ok + ' item(ns) restaurados.' + (erro ? ' ' + erro + ' não couberam no navegador.' : '') + ' Abra as ferramentas de novo para ver os dados.</p>';
+    $('texto').value = '';
+    desenhar();
+    Sala.avisar('Cópia restaurada.');
+  }
+
+  // ---------- apagar ----------
+  $('btApagar').onclick = function(){
+    var gi = $('selApagar').value;
+    if (gi === ''){ Sala.avisar('Escolha a ferramenta.'); return; }
+    var nome = atual.nomes[+gi], ks = atual.chaves[nome] || [];
+    if (!ks.length) return;
+    if (!confirm('Apagar os dados de "' + nome + '" deste navegador?\n\n' + ks.join('\n') + '\n\nIsso não pode ser desfeito. Se quiser, baixe uma cópia antes.')) return;
+    ks.forEach(function(k){ try { localStorage.removeItem(k); } catch (e) {} });
+    desenhar();
+    Sala.avisar('Dados apagados.');
+  };
+
+  desenhar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usar o painel sem internet</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2b2550;background:#eefaf3}
+  .palco{min-height:100vh;padding:10px 12px 30px;background:#eefaf3;background-image:linear-gradient(160deg,#e9f9f0,#eef3ff)}
+  .miolo{max-width:900px;margin:0 auto}
+  h1{margin:4px 0 6px;font-size:30px;color:#13795b;text-shadow:0 3px 0 rgba(19,121,91,.13)}
+  h1 small{display:block;font-size:15px;font-weight:normal;color:#55706a;text-shadow:none}
+  h2{font-size:22px;color:#13795b;margin:0 0 8px}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:14px;color:#2b2550;background:#fff;padding:10px 14px;margin:3px;font-size:16px;box-shadow:0 3px 0 rgba(43,37,80,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(43,37,80,.15)}
+  button[disabled]{opacity:.45;cursor:default}
+  .verde{background:#22b573;color:#fff;box-shadow:0 3px 0 #168a56;font-size:20px;padding:12px 18px}
+  .vermelho{background:#e5484d;color:#fff;box-shadow:0 3px 0 #b3262b}
+  .cartao{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 12px rgba(43,37,80,.08)}
+  .explica{font-size:17px;line-height:1.45}
+  .explica ul{margin:6px 0;padding-left:22px}
+  .explica li{margin:4px 0}
+  .dica{font-size:14px;color:#55706a;margin:4px 0}
+  .barra{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}
+  .estado{font-size:19px;margin:10px 0 4px;min-height:26px}
+  .trilho{height:22px;border-radius:11px;background:#e3efe9;overflow:hidden;margin:8px 0}
+  .enche{height:100%;width:0;background:#22b573;-webkit-transition:width .3s;transition:width .3s}
+  .aviso{background:#fff4e0;border:2px solid #f5c26b;border-radius:14px;padding:10px 12px;font-size:16px;margin:10px 0}
+  .ok{color:#168a56;font-weight:bold}
+  .ruim{color:#b3262b;font-weight:bold}
+  .escondido{display:none}
+  @media (max-width:600px){ h1{font-size:24px} .explica{font-size:16px} .verde{font-size:18px} }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+</head>
+<body>
+<div class="palco"><div class="miolo">
+  <h1>📶 Usar o painel sem internet <small>Guarde o painel neste computador para as aulas em que a internet cair.</small></h1>
+
+  <div class="cartao explica">
+    <b>Como funciona:</b>
+    <ul>
+      <li>Toque em <b>Ativar/atualizar</b> com a internet funcionando. O navegador guarda as páginas e os arquivos das atividades (pode levar alguns minutos).</li>
+      <li><b>Com internet</b>, nada muda: o painel continua vindo sempre na versão mais nova do site.</li>
+      <li><b>Sem internet</b>, abra o painel no mesmo endereço de sempre: as páginas guardadas abrem assim mesmo.</li>
+      <li>Vale só para <b>este navegador, neste computador</b>. Em outro computador ou navegador, ative de novo lá.</li>
+      <li>Arquivos grandes (folhas em Word, .zip, vídeos) e conteúdos de outros sites (YouTube, Google Drive) não são guardados.</li>
+      <li>Depois de usar o botão <b>🔄 Atualizar</b> do painel, a cópia guardada é apagada. Volte aqui e toque em <b>Ativar/atualizar</b> de novo.</li>
+    </ul>
+    <div class="aviso">📱 <b>iPads antigos</b> (iOS anterior ao 11.3) e navegadores muito antigos não conseguem usar este recurso. Neles o painel continua funcionando normalmente com internet.</div>
+  </div>
+
+  <div class="cartao">
+    <h2>⚙️ Painel sem internet</h2>
+    <div id="semSuporte" class="aviso escondido"></div>
+    <div class="barra" id="botoes">
+      <button type="button" class="verde" id="btAtivar">✅ Ativar/atualizar</button>
+      <button type="button" id="btStatus">🔎 Ver status</button>
+      <button type="button" class="vermelho" id="btDesativar">⛔ Desativar</button>
+    </div>
+    <div class="estado" id="estado"></div>
+    <div class="trilho escondido" id="trilho"><div class="enche" id="enche"></div></div>
+    <div class="dica" id="detalhe"></div>
+  </div>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = Sala.esc;
+  var PREFIXO_CACHE = 'painel-offline-', CHAVE = 'offline_ultimo';
+  var EXT = /\.(js|css|json|png|svg|mp3|jpe?g|webp|ico|woff2?|ttf)$/i;
+  var temSW = !!(window.navigator && navigator.serviceWorker && window.caches && window.Promise && window.fetch);
+  var seguro = window.isSecureContext !== false && location.protocol !== 'file:';
+  var ocupado = false;
+
+  function estado(h){ $('estado').innerHTML = h; }
+  function detalhe(h){ $('detalhe').innerHTML = h || ''; }
+  function tamanho(b){
+    if (b < 1024 * 1024) return Math.round(b / 1024) + ' KB';
+    return (b / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+  }
+  function barra(feitos, total){
+    $('trilho').className = 'trilho';
+    $('enche').style.width = (total ? Math.round(feitos * 100 / total) : 0) + '%';
+  }
+  function travar(v){ ocupado = v; $('btAtivar').disabled = v; $('btDesativar').disabled = v; }
+
+  if (!temSW || !seguro){
+    $('semSuporte').className = 'aviso';
+    $('semSuporte').innerHTML = !temSW ? '😕 Este navegador não consegue guardar o painel para usar sem internet (é preciso um navegador mais novo: Chrome, Edge, Firefox ou Safari do iOS 11.3 em diante).' :
+      '😕 Abra o painel pelo endereço do site (https://…) para usar este recurso. Abrindo o arquivo direto do computador, ele não funciona.';
+    $('btAtivar').disabled = true; $('btDesativar').disabled = !temSW; $('btStatus').disabled = !temSW;
+  }
+
+  // ---------- lista de arquivos ----------
+  function absoluto(rel, base){
+    var a = document.createElement('a'); a.href = base; var b = semBusca(a.href);
+    a.href = rel.charAt(0) === '/' || /^[a-z]+:/i.test(rel) ? rel : b.replace(/[^\/]*$/, '') + rel;
+    return a.href;
+  }
+  function local(url){
+    var a = document.createElement('a'); a.href = url;
+    return a.protocol === location.protocol && a.host === location.host;
+  }
+  function semBusca(url){ return url.replace(/[?#].*$/, ''); }
+  function buscarTexto(url){
+    return fetch(url, {cache: 'no-cache'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); });
+  }
+  function recursos(html, base, junta){   // src="…" e href="…" de arquivos locais
+    var re = /(?:src|href)\s*=\s*["']([^"'#]+)["']/gi, m;
+    while ((m = re.exec(html))){
+      var v = m[1].replace(/^\s+|\s+$/g, '');
+      if (!v || /^(data|mailto|tel|javascript|blob):/i.test(v) || v.indexOf('//') === 0) continue;
+      var abs = absoluto(v, base);
+      if (!local(abs)) continue;
+      if (EXT.test(semBusca(abs))) junta(semBusca(abs));
+    }
+  }
+  function montarLista(){
+    var base = location.href, lista = [], visto = {};
+    function junta(u){ u = semBusca(u); if (!visto[u]){ visto[u] = 1; lista.push(u); } }
+    junta(absoluto('index.html', base));
+    junta(absoluto('sem-internet.html', base));
+    junta(absoluto('dados/indice.json', base));
+    estado('📖 Lendo o menu do painel…');
+    return buscarTexto(absoluto('index.html', base)).then(function(html){
+      recursos(html, absoluto('index.html', base), junta);
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var sel = doc.getElementById('tool-selector'), paginas = [], vistaPag = {};
+      var ops = sel ? sel.getElementsByTagName('option') : [];
+      for (var i = 0; i < ops.length; i++){
+        var v = ops[i].getAttribute('value');
+        if (!v || /^[a-z]+:/i.test(v)) continue;
+        var pag = absoluto(semBusca(v), base);
+        if (!local(pag)) continue;
+        if (!vistaPag[pag]){ vistaPag[pag] = 1; paginas.push(pag); }
+        junta(pag);
+        var re = /[?&](?:arquivo|lista)=([^&#]+)/g, m;   // arquivos de dados das atividades (pasta dados)
+        while ((m = re.exec(v))) junta(absoluto('dados/' + decodeURIComponent(m[1]), base));
+      }
+      var feitas = 0;
+      var fila = paginas.slice();
+      function proxima(){
+        if (!fila.length) return Promise.resolve();
+        var p = fila.shift();
+        return buscarTexto(p).then(function(h){ recursos(h, p, junta); }, function(){}).then(function(){
+          feitas++;
+          estado('📖 Lendo as páginas das atividades: ' + feitas + ' de ' + paginas.length);
+          barra(feitas, paginas.length);
+          return proxima();
+        });
+      }
+      return Promise.all([proxima(), proxima(), proxima(), proxima()]).then(function(){ return lista; });
+    });
+  }
+
+  // ---------- ativar ----------
+  function meuRegistro(){
+    return navigator.serviceWorker.getRegistrations().then(function(rs){
+      for (var i = 0; i < rs.length; i++){
+        var w = rs[i].active || rs[i].waiting || rs[i].installing;
+        if (w && /\/sw\.js(\?|$)/.test(w.scriptURL)) return rs[i];
+      }
+      return null;
+    });
+  }
+  function esperarAtivo(reg){
+    return new Promise(function(ok){
+      if (reg.active) return ok(reg.active);
+      var w = reg.installing || reg.waiting;
+      if (!w) return navigator.serviceWorker.ready.then(function(r){ ok(r.active); });
+      w.addEventListener('statechange', function(){ if (w.state === 'activated') ok(reg.active || w); });
+    });
+  }
+  $('btAtivar').onclick = function(){
+    if (ocupado || !temSW) return;
+    travar(true); detalhe(''); estado('⏳ Preparando…');
+    var reg;
+    navigator.serviceWorker.register('sw.js', {scope: './'}).then(function(r){
+      reg = r;
+      return r.update().catch(function(){}).then(function(){ return esperarAtivo(r); });
+    }).then(function(){
+      return montarLista();
+    }).then(function(lista){
+      return guardar(reg.active, lista);
+    }).then(function(res){
+      travar(false);
+      var dados = {quando: new Date().getTime(), arquivos: res.feitos - res.falhas.length, total: res.total, bytes: res.bytes, falhas: res.falhas.length, versao: res.versao};
+      Sala.gravar(CHAVE, dados);
+      estado('<span class="ok">✅ Pronto! ' + dados.arquivos + ' arquivos guardados (' + tamanho(res.bytes) + ').</span> O painel já pode ser aberto sem internet neste navegador.');
+      detalhe(res.falhas.length ? res.falhas.length + ' arquivo(s) não puderam ser guardados: ' + esc(res.falhas.slice(0, 8).map(function(u){ return u.replace(/^.*\//, ''); }).join(', ')) + (res.falhas.length > 8 ? '…' : '') : '');
+      Sala.plim();
+    }).catch(function(e){
+      travar(false);
+      estado('<span class="ruim">😕 Não foi possível ativar.</span> Confira se a internet está funcionando e tente de novo.');
+      detalhe(esc(e && e.message ? e.message : ''));
+    });
+  };
+  function guardar(sw, lista){
+    return new Promise(function(ok, falha){
+      if (!sw){ falha(new Error('O ajudante do navegador não ficou ativo.')); return; }
+      var canal = new MessageChannel();
+      canal.port1.onmessage = function(ev){
+        var d = ev.data || {};
+        if (d.tipo === 'progresso'){
+          estado('💾 Guardando: ' + d.feitos + ' de ' + d.total + ' arquivos (' + tamanho(d.bytes) + ')');
+          barra(d.feitos, d.total);
+        } else if (d.tipo === 'fim') ok(d);
+        else if (d.tipo === 'erro') falha(new Error('Erro ao guardar os arquivos.'));
+      };
+      estado('💾 Guardando: 0 de ' + lista.length + ' arquivos');
+      barra(0, lista.length);
+      sw.postMessage({tipo: 'guardar', lista: lista}, [canal.port2]);
+    });
+  }
+
+  // ---------- status ----------
+  function contarCache(){
+    return caches.keys().then(function(ks){
+      var meus = ks.filter(function(k){ return k.indexOf(PREFIXO_CACHE) === 0; });
+      return Promise.all(meus.map(function(k){ return caches.open(k).then(function(c){ return c.keys(); }).then(function(r){ return r.length; }); }))
+        .then(function(ns){ var t = 0; ns.forEach(function(n){ t += n; }); return {caches: meus, arquivos: t}; });
+    });
+  }
+  function status(){
+    if (!temSW) return;
+    detalhe('');
+    Promise.all([meuRegistro(), contarCache()]).then(function(r){
+      var reg = r[0], c = r[1], ult = Sala.ler(CHAVE);
+      $('trilho').className = 'trilho escondido';
+      if (!reg && !c.arquivos){ estado('⚪ Desativado. Toque em <b>Ativar/atualizar</b> para guardar o painel neste navegador.'); return; }
+      var h = reg ? '<span class="ok">✅ Ativado neste navegador.</span> ' : '<span class="ruim">⚪ O ajudante não está ativo.</span> ';
+      h += c.arquivos + ' arquivos guardados.';
+      if (reg && !c.arquivos) h += ' (A cópia foi apagada, talvez pelo botão Atualizar do painel. Toque em <b>Ativar/atualizar</b>.)';
+      estado(h);
+      if (ult && ult.quando) detalhe('Última vez que guardou tudo: ' + esc(new Date(ult.quando).toLocaleString('pt-BR')) + ' · ' + ult.arquivos + ' arquivos · ' + tamanho(ult.bytes || 0) +
+        (ult.falhas ? ' · ' + ult.falhas + ' falharam' : '') + '. Com internet, as páginas abertas também são atualizadas na cópia.');
+    }).catch(function(){ estado('Não foi possível ler o status.'); });
+  }
+  $('btStatus').onclick = status;
+
+  // ---------- desativar ----------
+  $('btDesativar').onclick = function(){
+    if (ocupado || !temSW) return;
+    if (!confirm('Desativar o painel sem internet neste navegador? A cópia guardada será apagada. (Com internet, tudo continua funcionando.)')) return;
+    travar(true);
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      return Promise.all(rs.filter(function(r){
+        var w = r.active || r.waiting || r.installing;
+        return w && /\/sw\.js(\?|$)/.test(w.scriptURL);
+      }).map(function(r){ return r.unregister(); }));
+    }).then(function(){
+      return caches.keys();
+    }).then(function(ks){
+      return Promise.all(ks.filter(function(k){ return k.indexOf(PREFIXO_CACHE) === 0; }).map(function(k){ return caches.delete(k); }));
+    }).then(function(){
+      try { localStorage.removeItem(CHAVE); } catch (e) {}
+      travar(false);
+      estado('⚪ Desativado. A cópia guardada foi apagada.');
+      detalhe(''); $('trilho').className = 'trilho escondido';
+    }).catch(function(){ travar(false); estado('<span class="ruim">Não foi possível desativar.</span>'); });
+  };
+
+  if (temSW && seguro) status();
+})();
+</script>
+</body>
+</html>
