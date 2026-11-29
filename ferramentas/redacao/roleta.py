@@ -131,7 +131,18 @@ for t in ejad:
     if t['tema'] in ('O trabalho informal e os direitos do trabalhador', 'A importância do SUS', 'Mulheres, trabalho e a dupla jornada', 'A aposentadoria e o futuro do trabalhador'):
         T.append(de_maos('ejam', 'enem', t, proposta=f'Redija um texto dissertativo-argumentativo, em norma-padrão, sobre o tema “{t["tema"]}”, apresentando proposta de intervenção que respeite os direitos humanos.'))
 
-for i, t in enumerate(T): t['id'] = f'{t["nivel"]}-{i + 1:02d}'
+# temas novos escritos para a roleta (um arquivo por nível; conferidos com validar_roleta.py)
+for nome in ('roleta_67.json', 'roleta_89.json', 'roleta_ejaf.json', 'roleta_ejam.json'):
+    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), nome)
+    if not os.path.exists(arq): continue
+    for t in json.load(open(arq, encoding='utf-8')):
+        if any(x['nivel'] == t['nivel'] and x['tema'].strip().lower() == t['tema'].strip().lower() for x in T): continue
+        T.append({k: v for k, v in t.items() if v})
+ORDEM = {'67': 0, '89': 1, 'ejaf': 2, 'ejam': 3}
+T.sort(key=lambda t: ORDEM[t['nivel']])
+import zlib
+for t in T: t['id'] = f"{t['nivel']}-{zlib.crc32(t['tema'].encode('utf-8')) & 0xffffff:06x}"   # id estável: não muda quando entram temas novos
+assert len({t['id'] for t in T}) == len(T), 'ids repetidos'
 for t in T:
     if t.get('pergunta'): t['pergunta'] = t['pergunta'][0].upper() + t['pergunta'][1:]
 dados = {'titulo': 'Roleta de temas de redação', 'niveis': NIVEIS, 'surpresas': maos.get('surpresas', []), 'temas': T}

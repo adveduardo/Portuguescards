@@ -7,81 +7,135 @@
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#f1f5ff;color:#1f2937}
-  .pag{max-width:1200px;margin:0 auto;padding:12px 16px 40px}
+  .pag{max-width:1240px;margin:0 auto;padding:10px 16px 40px}
   h1{text-align:center;color:#1f3a68;font-size:clamp(1.5rem,3.6vw,2.4rem);margin:4px 0}
-  .sub{text-align:center;color:#4b5563;margin:0 0 12px}
+  .sub{text-align:center;color:#4b5563;margin:0 0 10px}
   .tela{display:none}.tela.ativa{display:block}
-  .niveis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:10px}
-  .nivel{border:3px solid transparent;background:#fff;border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:#1f2937;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-  .nivel b{display:block;font-size:1.08rem;color:#1f3a68}.nivel small{color:#6b7280;display:block;margin-top:2px;line-height:1.3}
+  .niveis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:8px}
+  .nivel{border:3px solid transparent;background:#fff;border-radius:16px;padding:9px 12px;text-align:left;cursor:pointer;font:inherit;color:#1f2937;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .nivel b{display:block;font-size:1.06rem;color:#1f3a68}.nivel small{color:#6b7280;display:block;margin-top:2px;line-height:1.3}
   .nivel.sel{border-color:#1f3a68;background:#eaf1ff}
-  .opcoes{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-  .opcoes label{font-weight:bold;color:#374151}
-  select{font:inherit;font-size:16px;border:2px solid #cbd5e1;border-radius:10px;padding:5px 8px;background:#fff}
+  .opcoes{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .opcoes label{font-weight:bold;color:#374151;font-size:15px}
+  select,input[type=number]{font:inherit;font-size:16px;border:2px solid #cbd5e1;border-radius:10px;padding:5px 8px;background:#fff}
   .palco{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center}
-  .roda{position:relative;flex:0 0 auto}
-  #roda{display:block;border-radius:50%;box-shadow:0 10px 30px rgba(31,58,104,.25)}
-  .ponteiro{position:absolute;left:50%;top:-6px;width:0;height:0;margin-left:-18px;border-left:18px solid transparent;border-right:18px solid transparent;border-top:38px solid #e11d48;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));z-index:2}
-  .girar{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:6px solid #fff;background:#1f3a68;color:#fff;font-family:inherit;font-weight:bold;font-size:22px;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
-  .girar:disabled{background:#64748b;cursor:default}
-  .resultado{flex:1 1 360px;max-width:560px;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  /* o palco escuro com luzes chama a atenção da turma no projetor */
+  .show{background:radial-gradient(circle at 50% 35%,#24407a 0%,#13244a 55%,#0b1630 100%);border-radius:28px;padding:22px 22px 14px;box-shadow:0 12px 34px rgba(11,22,48,.45);text-align:center}
+  .roda{position:relative;display:inline-block}
+  #roda{display:block;border-radius:50%}
+  .ponteiro{position:absolute;left:50%;top:-10px;width:0;height:0;margin-left:-20px;border-left:20px solid transparent;border-right:20px solid transparent;border-top:44px solid #ff3b5c;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));z-index:3;-webkit-transform-origin:50% 0;transform-origin:50% 0;-webkit-transition:-webkit-transform .07s;transition:transform .07s}
+  .ponteiro.bate{-webkit-transform:rotate(-16deg);transform:rotate(-16deg)}
+  .girar{position:absolute;left:50%;top:50%;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:6px solid #ffd54a;background:radial-gradient(circle at 40% 35%,#ff6b81,#e11d48);color:#fff;font-family:inherit;font-weight:900;font-size:24px;letter-spacing:1px;cursor:pointer;box-shadow:0 0 0 6px rgba(255,213,74,.25),0 6px 16px rgba(0,0,0,.45);z-index:3;-webkit-animation:pulsa 1.6s ease-in-out infinite;animation:pulsa 1.6s ease-in-out infinite}
+  .girar:disabled{background:#64748b;border-color:#94a3b8;cursor:default;-webkit-animation:none;animation:none}
+  @-webkit-keyframes pulsa{50%{-webkit-transform:scale(1.07)}}@keyframes pulsa{50%{transform:scale(1.07)}}
+  .acoes-show{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .acoes-show .bt{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff}
+  .acoes-show .bt:hover{background:rgba(255,255,255,.22)}
+  .resultado{flex:1 1 340px;max-width:540px;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
   .resultado h2{margin:0 0 6px;color:#1f3a68}
   .resultado .tema{font-size:clamp(1.4rem,3vw,2rem);font-weight:bold;color:#111827;line-height:1.25;margin:6px 0}
   .etq{display:inline-block;border-radius:999px;padding:3px 11px;font-weight:bold;font-size:14px;margin:2px 4px 2px 0;background:#e0e7ff;color:#1f3a68}
   .etq.t-narrativa{background:#fde68a;color:#78350f}.etq.t-opiniao{background:#dcfce7;color:#14532d}.etq.t-artigo{background:#e0f2fe;color:#0c4a6e}.etq.t-enem{background:#ede9fe;color:#4c1d95}
   .proposta{background:#f8fafc;border-left:5px solid #1f3a68;border-radius:8px;padding:8px 12px;margin:10px 0;line-height:1.4}
-  .bt{border:none;border-radius:12px;padding:11px 18px;font:inherit;font-weight:bold;font-size:16px;cursor:pointer;background:#1f3a68;color:#fff;margin:4px 4px 0 0}
+  .bt{border:none;border-radius:12px;padding:11px 16px;font:inherit;font-weight:bold;font-size:16px;cursor:pointer;background:#1f3a68;color:#fff;margin:4px 4px 0 0;text-decoration:none;display:inline-block}
   .bt.ouro{background:#ffd54a;color:#1a1a1a}.bt.claro{background:#fff;color:#1f3a68;border:2px solid #cbd5e1}.bt.verde{background:#15803d}
   .bt:disabled{opacity:.5;cursor:default}
   details{margin-top:12px}details summary{cursor:pointer;color:#1f3a68;font-weight:bold}
-  .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .lista button{border:2px solid #dbe4f3;background:#fff;border-radius:10px;padding:5px 9px;font:inherit;font-size:14px;cursor:pointer;color:#1f2937}
+  .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:42vh;overflow:auto}
+  .lista button{border:2px solid #dbe4f3;background:#fff;border-radius:10px;padding:5px 9px;font:inherit;font-size:14px;cursor:pointer;color:#1f2937;text-align:left}
   .lista button.usado{opacity:.45;text-decoration:line-through}
+  /* camadas por cima da tela (contagem, revelação, votação, quem gira, desafio) */
+  .ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:rgba(9,17,38,.86);display:none;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;padding:16px;overflow:auto}
+  .ov.on{display:-webkit-box;display:flex}
+  .num-conta{font-family:"Segoe UI",system-ui,sans-serif;font-weight:900;line-height:1;font-size:28vw;font-size:min(40vw,40vh);color:#ffd54a;text-shadow:0 10px 40px rgba(255,213,74,.5)}
+  .num-conta.salta{-webkit-animation:salta .65s ease-out;animation:salta .65s ease-out}
+  @-webkit-keyframes salta{from{-webkit-transform:scale(2.2);opacity:0}to{-webkit-transform:none;opacity:1}}@keyframes salta{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
+  .painel-ov{background:#fff;border-radius:26px;padding:clamp(16px,3vw,32px);max-width:1100px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .painel-ov h2{margin:0 0 8px;color:#1f3a68;font-size:clamp(1.5rem,3.4vw,2.4rem)}
+  .rev-emo{font-size:clamp(4rem,12vw,8rem);line-height:1;display:inline-block}
+  .rev-emo.pula{-webkit-animation:pula 1s ease-in-out 3;animation:pula 1s ease-in-out 3}
+  @-webkit-keyframes pula{50%{-webkit-transform:translateY(-22px) rotate(-8deg)}}@keyframes pula{50%{transform:translateY(-22px) rotate(-8deg)}}
+  .rev-rot{font-size:clamp(1.2rem,2.6vw,1.8rem);color:#6b7280;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin:6px 0}
+  .rev-tema{font-size:clamp(1.9rem,5vw,3.6rem);font-weight:900;color:#111827;line-height:1.15;min-height:1.2em;margin:8px 0 12px}
+  .cards-voto{display:-webkit-box;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0}
+  .card-voto{-webkit-box-flex:1;flex:1 1 260px;max-width:340px;border:4px solid #dbe4f3;border-radius:20px;padding:14px;background:#f8fafc;-webkit-transition:all .2s;transition:all .2s}
+  .card-voto .e{font-size:3rem}.card-voto .t{font-weight:bold;font-size:1.25rem;min-height:3.2em;margin:6px 0}
+  .card-voto .v{font:900 3.2rem/1 "Segoe UI",system-ui,sans-serif;color:#1f3a68;margin:6px 0}
+  .card-voto .k{color:#6b7280;font-size:14px}
+  .card-voto button{font:inherit;font-weight:900;font-size:26px;width:64px;height:54px;border-radius:14px;border:none;margin:4px;cursor:pointer;background:#1f3a68;color:#fff}
+  .card-voto button.menos{background:#e2e8f0;color:#1f3a68}
+  .card-voto.lider{border-color:#ffd54a;background:#fffbea}
+  .card-voto.vence{border-color:#15803d;background:#ecfdf5;-webkit-transform:scale(1.06);transform:scale(1.06)}
+  .card-voto.pisca{border-color:#e11d48}
+  .sorteado{font:900 clamp(2.4rem,8vw,5.6rem)/1.1 "Segoe UI",system-ui,sans-serif;color:#e11d48;margin:16px 0;min-height:1.2em}
+  .ja{color:#6b7280;margin-top:8px;font-size:15px}
+  .selo{display:inline-block;background:#e11d48;color:#fff;font-weight:900;letter-spacing:2px;border-radius:999px;padding:6px 18px;font-size:clamp(1rem,2vw,1.4rem)}
+  .des-ic{font-size:clamp(3.4rem,9vw,6rem);line-height:1;margin-top:8px}
+  .des-txt{font-size:clamp(1.25rem,2.8vw,2rem);line-height:1.4;max-width:900px;margin:0 auto}
+  .crono-des{font:900 clamp(2.4rem,7vw,4.6rem)/1 "Segoe UI",system-ui,sans-serif;color:#1f3a68;margin:12px 0}
+  .crono-des.fim{color:#e11d48}
+  .resp-des{background:#fffbea;border:3px dashed #ffd54a;border-radius:16px;padding:10px 14px;font-size:clamp(1.15rem,2.4vw,1.7rem);font-weight:bold;margin:8px auto;max-width:900px}
+  #banner{position:fixed;left:50%;top:-130px;z-index:55;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#ffd54a;color:#1a1a1a;font:900 clamp(1.6rem,4vw,3rem)/1 "Segoe UI",system-ui,sans-serif;padding:16px 36px;border-radius:0 0 26px 26px;box-shadow:0 10px 30px rgba(0,0,0,.3);-webkit-transition:top .35s;transition:top .35s}
+  #banner.on{top:0}
   /* tela da escrita (projetor) */
-  #tEscrita{background:#f1f5ff}
-  #tEscrita:fullscreen{padding:2vh 2vw;overflow:auto}
-  #tEscrita:-webkit-full-screen{padding:2vh 2vw;overflow:auto;width:100%;height:100%}
   .topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#1f3a68;color:#fff;border-radius:18px;padding:10px 16px}
   .topo .tt{font-size:clamp(1.1rem,2.4vw,1.7rem);font-weight:bold;line-height:1.2;flex:1 1 420px}
   .relogio{font:bold clamp(2.2rem,6vw,4.2rem)/1 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#fff;color:#1f3a68;border-radius:14px;padding:6px 16px;min-width:180px;text-align:center}
   .relogio.fim{color:#b91c1c}
-  .barra{position:relative;height:16px;background:#dbe4f3;border-radius:999px;margin:12px 0 4px;overflow:hidden}
-  .barra .enche{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2f80ed,#15803d);width:0}
-  .barra .marca{position:absolute;top:0;bottom:0;width:3px;background:#fff;opacity:.9}
-  .proxima{text-align:right;color:#4b5563;font-weight:bold;min-height:22px}
-  .cartao-dica{background:#fff;border-radius:24px;padding:clamp(14px,3vw,30px);margin-top:8px;box-shadow:0 8px 26px rgba(31,58,104,.12);border-top:12px solid #ffd54a;min-height:44vh}
-  .cartao-dica.nova{animation:surge .6s ease}
-  @keyframes surge{from{transform:scale(.96);opacity:.2}to{transform:none;opacity:1}}
+  .trilha{position:relative;height:74px;margin:10px 6px 0}
+  .pista{position:absolute;left:0;right:0;top:42px;height:16px;background:#dbe4f3;border-radius:999px;overflow:hidden}
+  .pista .enche{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#2f80ed,#15803d)}
+  .marco{position:absolute;top:28px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;border:3px solid #cbd5e1;text-align:center;font-size:20px;line-height:34px;opacity:.55;-webkit-transition:all .3s;transition:all .3s}
+  .marco.ok{opacity:1;border-color:#ffd54a;-webkit-transform:scale(1.15);transform:scale(1.15);box-shadow:0 0 0 4px rgba(255,213,74,.35)}
+  .mascote{position:absolute;top:-2px;font-size:38px;margin-left:-19px;-webkit-transition:left .3s linear;transition:left .3s linear;z-index:2}
+  .mascote span{display:inline-block;-webkit-animation:anda .9s ease-in-out infinite;animation:anda .9s ease-in-out infinite}
+  @-webkit-keyframes anda{50%{-webkit-transform:translateY(-6px)}}@keyframes anda{50%{transform:translateY(-6px)}}
+  .estrela-voa{position:absolute;top:-8px;font-size:30px;font-weight:900;color:#f59e0b;-webkit-animation:voa 1.4s ease-out forwards;animation:voa 1.4s ease-out forwards;z-index:3;white-space:nowrap}
+  @-webkit-keyframes voa{to{-webkit-transform:translateY(-46px);opacity:0}}@keyframes voa{to{transform:translateY(-46px);opacity:0}}
+  .info-escrita{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#4b5563;font-weight:bold;min-height:22px;margin-top:2px}
+  .cartao-dica{background:#fff;border-radius:24px;padding:clamp(14px,3vw,30px);margin-top:8px;box-shadow:0 8px 26px rgba(31,58,104,.12);border-top:12px solid #ffd54a;min-height:42vh}
+  .cartao-dica.nova{-webkit-animation:surge .6s ease;animation:surge .6s ease}
+  @-webkit-keyframes surge{from{-webkit-transform:scale(.94);opacity:.2}to{-webkit-transform:none;opacity:1}}@keyframes surge{from{transform:scale(.94);opacity:.2}to{transform:none;opacity:1}}
   .cartao-dica .ic{font-size:clamp(2.6rem,6vw,4.2rem);line-height:1}
   .cartao-dica h2{margin:6px 0;color:#1f3a68;font-size:clamp(1.6rem,3.8vw,2.8rem)}
   .cartao-dica .txt{font-size:clamp(1.2rem,2.6vw,2rem);line-height:1.4}
   .cartao-dica ul{margin:12px 0 0;padding-left:1.1em;font-size:clamp(1.05rem,2.1vw,1.55rem);line-height:1.4;color:#374151}
   .cartao-dica li{margin:6px 0}
-  .pontos{display:flex;justify-content:center;gap:6px;margin:10px 0}
-  .pontos span{width:14px;height:14px;border-radius:50%;background:#cbd5e1;cursor:pointer}
-  .pontos span.feito{background:#2f80ed}.pontos span.atual{background:#ffd54a;outline:3px solid #1f3a68}
-  .controles{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
+  .controles{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
+  .fim-topo{text-align:center}.fim-topo .trofeu{font-size:clamp(4rem,12vw,7rem);display:inline-block}
   .fim-lista{max-width:900px;margin:0 auto;background:#fff;border-radius:20px;padding:16px 20px;font-size:1.25rem;line-height:1.5}
   .fim-lista li{margin:6px 0}
-  @media (max-width:700px){.girar{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:17px}}
+  html.visual-calmo .girar,html.visual-calmo .mascote span{-webkit-animation:none;animation:none}
+  @media (max-width:700px){.girar{width:86px;height:86px;margin:-43px 0 0 -43px;font-size:18px}.show{padding:16px 10px 10px}}
 </style>
 <script src="visual.js"></script>
+<script src="sala.js"></script>
 </head>
 <body>
 <div class="pag">
 <section class="tela ativa" id="tRoleta">
   <h1>🎡 Roleta de Temas de Redação</h1>
-  <p class="sub">Escolha a turma, gire a roleta e escrevam: durante o tempo, as dicas de cada etapa aparecem na tela, do jeito certo para cada ano.</p>
+  <p class="sub">Escolha a turma e chame alguém para girar! Durante o tempo da redação, as dicas de cada etapa e os desafios da turma aparecem na tela.</p>
   <div class="niveis" id="niveis"></div>
   <div class="opcoes">
     <label id="rotTipo">Tipo de texto: <select id="selTipo"></select></label>
     <label>Tempo: <select id="selTempo"><option value="0">sem cronômetro (dicas no clique)</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="50">50 min</option><option value="60">60 min</option><option value="75">75 min</option><option value="90">90 min</option></select></label>
     <label>Temas na roleta: <select id="selQtd"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option></select></label>
-    <label><input type="checkbox" id="chkRepetir" checked> Não repetir temas já sorteados</label>
+    <label><input type="checkbox" id="chkConta" checked> Contagem 3, 2, 1</label>
+    <label><input type="checkbox" id="chkVoz" checked> Ler o tema em voz alta</label>
+    <label><input type="checkbox" id="chkDesafios" checked> Desafios da turma</label>
+    <label><input type="checkbox" id="chkRepetir" checked> Não repetir temas</label>
     <label><input type="checkbox" id="chkSom" checked> Sons</label>
   </div>
   <div class="palco">
-    <div class="roda" id="caixaRoda"><div class="ponteiro"></div><canvas id="roda" width="520" height="520"></canvas><button type="button" class="girar" id="btGirar">GIRAR</button></div>
+    <div class="show">
+      <div class="roda" id="caixaRoda"><div class="ponteiro" id="ponteiro"></div><canvas id="roda" width="520" height="520"></canvas><button type="button" class="girar" id="btGirar">GIRAR</button></div>
+      <div class="acoes-show">
+        <button type="button" class="bt" id="btQuem">🙋 Quem gira?</button>
+        <button type="button" class="bt" id="btVotar">🗳️ A turma escolhe</button>
+        <button type="button" class="bt" id="btTelaShow">🖥️ Tela cheia</button>
+      </div>
+    </div>
     <div class="resultado" id="resultado"></div>
   </div>
 </section>
@@ -89,14 +143,14 @@
 <section class="tela" id="tEscrita">
   <div class="topo"><div class="tt" id="escTema"></div><div class="relogio" id="relogio">00:00</div></div>
   <div class="proposta" id="escProp" style="display:none;font-size:1.15rem"></div>
-  <div class="barra" id="barra"><div class="enche" id="enche"></div></div>
-  <div class="proxima" id="proxima"></div>
+  <div class="trilha" id="trilha"><div class="pista"><div class="enche" id="enche"></div></div><div id="marcos"></div><div class="mascote" id="mascote"><span>🚀</span></div></div>
+  <div class="info-escrita"><span id="estrelas"></span><span id="proxima"></span></div>
   <div class="cartao-dica" id="dica"></div>
-  <div class="pontos" id="pontos"></div>
   <div class="controles">
     <button type="button" class="bt claro" id="btAnt">⏮ Dica anterior</button>
     <button type="button" class="bt" id="btPausa">⏸ Pausar</button>
     <button type="button" class="bt claro" id="btProx">Próxima dica ⏭</button>
+    <button type="button" class="bt claro" id="btDesafio">⚡ Desafio agora</button>
     <button type="button" class="bt claro" id="btMais">➕ 5 min</button>
     <button type="button" class="bt claro" id="btTela">🖥️ Tela cheia</button>
     <button type="button" class="bt claro" id="btProposta">📋 Ver a proposta</button>
@@ -105,16 +159,49 @@
 </section>
 
 <section class="tela" id="tFim">
-  <h1>⏰ Tempo da redação terminado!</h1>
-  <p class="sub" id="fimTema"></p>
+  <div class="fim-topo"><div class="trofeu" id="trofeu">🏆</div><h1>Missão cumprida!</h1><p class="sub" id="fimTema"></p></div>
   <div class="fim-lista" id="fimLista"></div>
   <div style="text-align:center;margin-top:14px">
     <button type="button" class="bt ouro" id="btNovo">🎡 Girar outro tema</button>
     <button type="button" class="bt claro" id="btMesmo">🔁 Mesmo tema de novo</button>
-    <a class="bt claro" id="btFolha" href="encontros/folha-de-redacao.docx" download style="text-decoration:none;display:inline-block">✍️ Folha de redação (Word)</a>
+    <a class="bt claro" id="btFolha" href="encontros/folha-de-redacao.docx" download>✍️ Folha de redação (Word)</a>
   </div>
 </section>
 </div>
+
+<div class="ov" id="ovConta"><div class="num-conta" id="contaNum">3</div></div>
+<div class="ov" id="ovRevela"><div class="painel-ov">
+  <div class="rev-emo" id="revEmo">🎉</div>
+  <div class="rev-rot">O tema é…</div>
+  <div class="rev-tema" id="revTema"></div>
+  <div id="revEtq"></div>
+  <div style="margin-top:12px"><button type="button" class="bt verde" id="btRevComecar">▶️ Começar a escrever</button><button type="button" class="bt claro" id="btRevFechar">✖ Fechar</button></div>
+</div></div>
+<div class="ov" id="ovQuem"><div class="painel-ov">
+  <h2>🙋 Quem vai girar a roleta?</h2>
+  <div class="sorteado" id="quemNome">?</div>
+  <div class="sub" id="quemInfo"></div>
+  <label id="quemQtd" style="font-weight:bold">Alunos na turma: <input type="number" id="quemN" min="2" max="80" value="35" style="width:90px"></label>
+  <div><button type="button" class="bt ouro" id="btSortearQuem">🎲 Sortear</button><button type="button" class="bt claro" id="btFecharQuem">Fechar</button></div>
+  <div class="ja" id="quemJa"></div>
+</div></div>
+<div class="ov" id="ovVoto"><div class="painel-ov">
+  <h2>🗳️ A turma escolhe o tema!</h2>
+  <p class="sub" style="font-size:1.15rem;margin:0">Levantem a mão para o tema preferido. Conte os votos com + e − (ou com as teclas 1, 2 e 3).</p>
+  <div class="cards-voto" id="cardsVoto"></div>
+  <button type="button" class="bt ouro" id="btFimVoto">🏁 Encerrar a votação</button><button type="button" class="bt claro" id="btFecharVoto">Cancelar</button>
+</div></div>
+<div class="ov" id="ovDesafio"><div class="painel-ov">
+  <div class="selo">⚡ DESAFIO DA TURMA</div>
+  <div class="des-ic" id="desIc"></div>
+  <h2 id="desTit"></h2>
+  <div class="des-txt" id="desTxt"></div>
+  <div class="crono-des" id="desTempo"></div>
+  <div class="resp-des" id="desResp" style="display:none"></div>
+  <div class="sub" style="margin:4px 0 0">O cronômetro da redação fica pausado durante o desafio.</div>
+  <button type="button" class="bt verde" id="btDesOk">✅ Voltar a escrever</button><button type="button" class="bt claro" id="btDesPular">Pular</button>
+</div></div>
+<div id="banner">💡 NOVA DICA!</div>
 
 <script>
 (function(){
@@ -126,36 +213,45 @@
   function embaralhar(l){ l = l.slice(); for (var i = l.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
   function param(n){ var m = new RegExp('[?&]' + n + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : ''; }
   function perto(el, cls){ while (el && el !== document){ if ((' ' + el.className + ' ').indexOf(' ' + cls + ' ') >= 0) return el; el = el.parentNode; } return null; }
+  function mostrar(id, sim){ $(id).className = 'ov' + (sim ? ' on' : ''); }
+  var S = window.Sala || null;
   var CALMO = !!window.PAINEL_CALMO;
   var NOMES_TIPO = {narrativa: '📖 História (narrativa)', opiniao: '💬 Texto de opinião', artigo: '📰 Artigo de opinião', enem: '🎓 Dissertativo-argumentativo (ENEM)'};
+  var MASCOTE = {'67': '🐇', '89': '🚀', ejaf: '🚌', ejam: '🚀'};
   var CORES = ['#2f80ed', '#e11d48', '#15803d', '#f59e0b', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#0d9488', '#b45309'];
-  var D = null, nivel = null, naRoda = [], escolhido = null, angulo = 0, girando = false;
-  var cfg = {nivel: '89', tempo: '', qtd: '8', tipo: '', som: true, repetir: true};
+  var D = null, nivel = null, naRoda = [], escolhido = null, angulo = 0, girando = false, destaque = -1, fase = 0;
+  var cfg = {nivel: '89', tempo: '', qtd: '8', tipo: '', som: true, repetir: true, conta: true, voz: true, desafios: true, alunos: 35};
   try { var g = JSON.parse(localStorage.getItem('roleta_red_cfg') || '{}'); for (var k in g) cfg[k] = g[k]; } catch (e) {}
   if (param('nivel')) cfg.nivel = param('nivel');
   function salvar(){ try { localStorage.setItem('roleta_red_cfg', JSON.stringify(cfg)); } catch (e) {} }
   function usados(){ try { return JSON.parse(localStorage.getItem('roleta_red_usados') || '{}'); } catch (e) { return {}; } }
   function marcarUsado(id){ var u = usados(); u[nivel.id] = u[nivel.id] || []; if (u[nivel.id].indexOf(id) < 0) u[nivel.id].push(id); try { localStorage.setItem('roleta_red_usados', JSON.stringify(u)); } catch (e) {} }
 
-  // ---------- sons ----------
+  // ---------- sons, voz e festa (respeitam o botão de som desta página e o do Painel) ----------
   var ctxAudio = null;
-  function tom(freq, dur, vol){
-    if (!cfg.som) return;
+  function somOk(){ return cfg.som && (!S || S.somLigado()); }
+  function tom(freq, dur, vol, tipo){
+    if (!somOk()) return;
     try {
       ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxAudio.state === 'suspended' && ctxAudio.resume) ctxAudio.resume();
       var o = ctxAudio.createOscillator(), gn = ctxAudio.createGain();
-      o.frequency.value = freq; o.type = 'sine'; gn.gain.value = (vol || 0.12) * (CALMO ? 0.4 : 1);
+      o.frequency.value = freq; o.type = tipo || 'sine'; gn.gain.value = (vol || 0.12) * (CALMO ? 0.4 : 1);
       o.connect(gn); gn.connect(ctxAudio.destination); o.start();
-      gn.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + dur); o.stop(ctxAudio.currentTime + dur);
+      gn.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + dur); o.stop(ctxAudio.currentTime + dur + 0.02);
     } catch (e) {}
   }
   function sino(){ tom(660, 0.35); setTimeout(function(){ tom(880, 0.5); }, 160); }
+  function fanfarra(){ if (!somOk()) return; if (S && S.festa) S.festa(); else { tom(523, 0.2); setTimeout(function(){ tom(659, 0.2); }, 150); setTimeout(function(){ tom(784, 0.5); }, 300); } }
+  function confete(q){ if (S && S.confete && !CALMO) S.confete(q || 110); }
+  function falar(t){ if (cfg.voz && somOk() && S && S.falar) S.falar(t); }
 
   // ---------- níveis e opções ----------
   function temasDoNivel(){ return D.temas.filter(function(t){ return t.nivel === nivel.id && (!cfg.tipo || t.tipo === cfg.tipo); }); }
   function desenharNiveis(){
     $('niveis').innerHTML = D.niveis.map(function(n){
-      return '<button type="button" class="nivel' + (n.id === nivel.id ? ' sel' : '') + '" data-n="' + n.id + '"><b>' + n.emoji + ' ' + esc(n.nome) + '</b><small>' + esc(n.desc) + '</small></button>';
+      var q = D.temas.filter(function(t){ return t.nivel === n.id; }).length;
+      return '<button type="button" class="nivel' + (n.id === nivel.id ? ' sel' : '') + '" data-n="' + n.id + '"><b>' + n.emoji + ' ' + esc(n.nome) + '</b><small>' + esc(n.desc) + ' (' + q + ' temas)</small></button>';
     }).join('');
   }
   function prepararNivel(){
@@ -173,76 +269,201 @@
     cfg.nivel = nivel.id; cfg.tempo = ''; salvar(); desenharNiveis(); prepararNivel();
   };
   $('selTipo').onchange = function(){ cfg.tipo = this.value; salvar(); novaRoda(); resultadoInicial(); };
-  $('selTempo').onchange = function(){ cfg.tempo = this.value; cfg.nivelTempo = nivel.id; salvar(); };
+  $('selTempo').onchange = function(){ cfg.tempo = this.value; cfg.nivelTempo = nivel.id; salvar(); if (escolhido) mostrarResultado(); };
   $('selQtd').onchange = function(){ cfg.qtd = this.value; salvar(); novaRoda(); };
-  $('chkRepetir').onchange = function(){ cfg.repetir = this.checked; salvar(); novaRoda(); };
-  $('chkSom').onchange = function(){ cfg.som = this.checked; salvar(); };
+  [['chkRepetir', 'repetir'], ['chkSom', 'som'], ['chkConta', 'conta'], ['chkVoz', 'voz'], ['chkDesafios', 'desafios']].forEach(function(p){
+    $(p[0]).onchange = function(){ cfg[p[1]] = this.checked; salvar(); if (p[1] === 'repetir') novaRoda(); };
+  });
 
-  // ---------- roleta ----------
+  // ---------- roleta com luzes ----------
   function novaRoda(){
     var pool = temasDoNivel(), u = (usados()[nivel.id] || []);
     var livres = cfg.repetir ? pool.filter(function(t){ return u.indexOf(t.id) < 0; }) : pool;
     if (livres.length < 2){ var tudo = usados(); tudo[nivel.id] = []; try { localStorage.setItem('roleta_red_usados', JSON.stringify(tudo)); } catch (e) {} livres = pool; }
     naRoda = embaralhar(livres).slice(0, Math.min(+cfg.qtd, livres.length));
-    desenharRoda(-1);
+    destaque = -1; desenharRoda();
   }
-  function tamanho(){ var w = Math.min(560, Math.max(260, Math.min(window.innerWidth - 40, window.innerHeight - 200))); return w; }
-  function desenharRoda(destaque){
+  function tamanho(){ return Math.min(560, Math.max(260, Math.min(window.innerWidth - 60, window.innerHeight - 190))); }
+  // modo das luzes: 'pisca' (parada), 'corre' (girando), 'acesa'/'apagada' (festa do resultado)
+  var modoLuz = 'pisca';
+  function desenharRoda(){
     var cv = $('roda'), lado = tamanho(), dpr = window.devicePixelRatio || 1;
-    cv.style.width = lado + 'px'; cv.style.height = lado + 'px'; cv.width = lado * dpr; cv.height = lado * dpr;
+    if (cv.width !== Math.round(lado * dpr)){ cv.style.width = lado + 'px'; cv.style.height = lado + 'px'; cv.width = Math.round(lado * dpr); cv.height = Math.round(lado * dpr); }
     var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var r = lado / 2, n = naRoda.length, fatia = 2 * Math.PI / n;
+    var r = lado / 2, aro = Math.max(16, lado / 26), rf = r - aro, n = naRoda.length, fatia = 2 * Math.PI / n;
     c.clearRect(0, 0, lado, lado);
+    // aro com lâmpadas
+    c.beginPath(); c.arc(r, r, r - 1, 0, 2 * Math.PI); c.fillStyle = '#7a4b12'; c.fill();
+    c.beginPath(); c.arc(r, r, r - 4, 0, 2 * Math.PI); c.fillStyle = '#c98a1d'; c.fill();
+    var nl = 24;
+    for (var l = 0; l < nl; l++){
+      var al = l * 2 * Math.PI / nl, acesa = modoLuz === 'acesa' ? true : modoLuz === 'apagada' ? false : modoLuz === 'corre' ? (l + fase) % 4 === 0 : (l + fase) % 2 === 0;
+      c.beginPath(); c.arc(r + Math.cos(al) * (r - aro / 2 - 1), r + Math.sin(al) * (r - aro / 2 - 1), Math.max(3, aro / 3.4), 0, 2 * Math.PI);
+      c.fillStyle = acesa ? '#fff4b0' : '#8a6a22'; c.shadowColor = acesa ? '#ffe066' : 'transparent'; c.shadowBlur = acesa ? 12 : 0; c.fill();
+    }
+    c.shadowBlur = 0;
     for (var i = 0; i < n; i++){
       var a0 = angulo + i * fatia - Math.PI / 2;
-      c.beginPath(); c.moveTo(r, r); c.arc(r, r, r - 4, a0, a0 + fatia); c.closePath();
-      c.fillStyle = CORES[i % CORES.length]; c.globalAlpha = destaque >= 0 && destaque !== i ? 0.35 : 1; c.fill(); c.globalAlpha = 1;
+      c.beginPath(); c.moveTo(r, r); c.arc(r, r, rf, a0, a0 + fatia); c.closePath();
+      c.fillStyle = CORES[i % CORES.length]; c.globalAlpha = destaque >= 0 && destaque !== i ? 0.3 : 1; c.fill(); c.globalAlpha = 1;
       c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
-      // rótulo ao longo do raio
       c.save(); c.translate(r, r); c.rotate(a0 + fatia / 2);
-      var txt = (naRoda[i].emoji ? naRoda[i].emoji + ' ' : '') + naRoda[i].curto, fs = Math.max(11, Math.min(20, lado / 26)), maxW = r - 70;
+      var txt = (naRoda[i].emoji ? naRoda[i].emoji + ' ' : '') + naRoda[i].curto, fs = Math.max(11, Math.min(20, lado / 26)), maxW = rf - 66;
       c.font = 'bold ' + fs + 'px "Segoe UI", system-ui, sans-serif';
       while (c.measureText(txt).width > maxW && fs > 10){ fs -= 1; c.font = 'bold ' + fs + 'px "Segoe UI", system-ui, sans-serif'; }
-      c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 3;
-      if (Math.cos(a0 + fatia / 2) < 0){ c.rotate(Math.PI); c.textAlign = 'left'; c.fillText(txt, -(r - 18), 0); }   // metade esquerda: sem ficar de cabeça para baixo
-      else { c.textAlign = 'right'; c.fillText(txt, r - 18, 0); }
+      c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 3;
+      if (Math.cos(a0 + fatia / 2) < 0){ c.rotate(Math.PI); c.textAlign = 'left'; c.fillText(txt, -(rf - 12), 0); }   // metade esquerda: sem ficar de cabeça para baixo
+      else { c.textAlign = 'right'; c.fillText(txt, rf - 12, 0); }
       c.restore();
     }
-    c.beginPath(); c.arc(r, r, r - 2, 0, 2 * Math.PI); c.strokeStyle = '#1f3a68'; c.lineWidth = 4; c.stroke();
+    if (destaque >= 0){   // a fatia sorteada ganha contorno dourado
+      var d0 = angulo + destaque * fatia - Math.PI / 2;
+      c.beginPath(); c.moveTo(r, r); c.arc(r, r, rf, d0, d0 + fatia); c.closePath(); c.strokeStyle = '#ffd54a'; c.lineWidth = 7; c.stroke();
+    }
   }
+  setInterval(function(){   // luzes piscando enquanto a roleta espera
+    if (girando || modoLuz !== 'pisca' || CALMO || $('tRoleta').className.indexOf('ativa') < 0) return;
+    fase++; desenharRoda();
+  }, 450);
   function indiceNoPonteiro(){
     var n = naRoda.length, fatia = 2 * Math.PI / n;
     var a = ((-angulo) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);   // o ponteiro está no topo
     return Math.floor(a / fatia) % n;
   }
+  function contagem(depois){
+    if (!cfg.conta || CALMO) return depois();
+    var l = ['3', '2', '1', 'GIRA!'], k = 0; mostrar('ovConta', true);
+    (function prox(){
+      if (k >= l.length){ mostrar('ovConta', false); return depois(); }
+      var el = $('contaNum'); el.textContent = l[k]; el.className = 'num-conta'; void el.offsetWidth; el.className = 'num-conta salta';
+      tom(k < 3 ? 520 : 880, k < 3 ? 0.18 : 0.4, 0.16, 'triangle'); k++; setTimeout(prox, k < 4 ? 750 : 600);
+    })();
+  }
   function girar(){
     if (girando || naRoda.length < 2) return;
-    girando = true; $('btGirar').disabled = true;
+    girando = true; $('btGirar').disabled = true; destaque = -1; resultadoGirando();
+    contagem(girarAgora);
+  }
+  function girarAgora(){
     var n = naRoda.length, fatia = 2 * Math.PI / n, alvo = Math.floor(Math.random() * n);
     var inicio = angulo, voltas = CALMO ? 1 : 5 + Math.floor(Math.random() * 3);
-    var meio = alvo * fatia + fatia * (0.2 + Math.random() * 0.6);         // ponto dentro da fatia sorteada
+    var meio = alvo * fatia + fatia * (0.2 + Math.random() * 0.6);
     var destino = -meio - voltas * 2 * Math.PI;                          // o ponteiro (no topo) cai dentro da fatia sorteada
-    while (destino > inicio - voltas * 2 * Math.PI) destino -= 2 * Math.PI;   // gira sempre para o mesmo lado, com várias voltas
-    var dur = CALMO ? 800 : 4600, t0 = null, ultimo = -1;
+    while (destino > inicio - voltas * 2 * Math.PI) destino -= 2 * Math.PI;   // sempre para o mesmo lado, com várias voltas
+    var dur = CALMO ? 800 : 5200, t0 = null, ultimo = -1; modoLuz = 'corre';
     function passo(ts){
       if (t0 === null) t0 = ts;
       var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 4);
-      angulo = inicio + (destino - inicio) * e; desenharRoda(-1);
-      var i = indiceNoPonteiro(); if (i !== ultimo){ ultimo = i; if (p < 0.97) tom(420 + (i % 4) * 40, 0.05, 0.05); }
+      angulo = inicio + (destino - inicio) * e; fase = Math.floor(ts / 70); desenharRoda();
+      var i = indiceNoPonteiro();
+      if (i !== ultimo){ ultimo = i; tom(1200, 0.03, 0.06, 'square'); var pt = $('ponteiro'); pt.className = 'ponteiro bate'; setTimeout(function(){ pt.className = 'ponteiro'; }, 60); }
       if (p < 1) requestAnimationFrame(passo); else fimGiro();
     }
     requestAnimationFrame(passo);
   }
+  function piscarFesta(depois){
+    if (CALMO){ modoLuz = 'pisca'; desenharRoda(); return depois && depois(); }
+    var k = 0;
+    (function v(){ modoLuz = k % 2 ? 'apagada' : 'acesa'; desenharRoda(); k++; if (k < 9) setTimeout(v, 140); else { modoLuz = 'pisca'; desenharRoda(); if (depois) depois(); } })();
+  }
   function fimGiro(){
     girando = false; $('btGirar').disabled = false;
     angulo = ((angulo % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-    var i = indiceNoPonteiro(); escolhido = naRoda[i]; desenharRoda(i); sino();
+    destaque = indiceNoPonteiro(); escolhido = naRoda[destaque];
     if (cfg.repetir) marcarUsado(escolhido.id);
-    mostrarResultado();
+    piscarFesta(); mostrarResultado(); revelar();
   }
   $('btGirar').onclick = girar;
-  window.addEventListener('resize', function(){ if (!girando && $('tRoleta').className.indexOf('ativa') >= 0) desenharRoda(escolhido ? naRoda.indexOf(escolhido) : -1); });
+  window.addEventListener('resize', function(){ if (!girando && $('tRoleta').className.indexOf('ativa') >= 0) desenharRoda(); });
 
+  // ---------- revelação do tema ----------
+  var digitando = null;
+  function revelar(){
+    var t = escolhido; fanfarra(); confete();
+    $('revEmo').textContent = t.emoji || '🎉'; $('revEmo').className = 'rev-emo' + (CALMO ? '' : ' pula');
+    $('revEtq').innerHTML = '<span class="etq t-' + t.tipo + '">' + NOMES_TIPO[t.tipo] + '</span><span class="etq">' + esc(nivel.nome) + ' • ' + esc(nivel.linhas) + '</span>';
+    $('btRevComecar').textContent = '▶️ Começar a escrever' + (+cfg.tempo ? ' (' + cfg.tempo + ' min)' : '');
+    mostrar('ovRevela', true); clearInterval(digitando);
+    var alvo = $('revTema'), k = 0;
+    if (CALMO){ alvo.textContent = t.tema; } else { alvo.textContent = ''; digitando = setInterval(function(){ k++; alvo.textContent = t.tema.slice(0, k); if (k >= t.tema.length) clearInterval(digitando); }, 32); }
+    setTimeout(function(){ falar('O tema é: ' + t.tema); }, 600);
+  }
+  $('btRevComecar').onclick = function(){ mostrar('ovRevela', false); comecar(); };
+  $('btRevFechar').onclick = function(){ mostrar('ovRevela', false); };
+
+  // ---------- quem gira? (nome da lista da Chamada ou do Sorteador; sem lista, número) ----------
+  var jaSorteados = [];
+  function listaTurma(){
+    if (!S || !S.turma) return null;
+    var t = S.turma('auto'); if (!t.nomes.length) return null;
+    var presentes = t.nomes.filter(function(n){ return !t.ausentes[n]; });
+    return {t: t, nomes: presentes.length ? presentes : t.nomes};
+  }
+  function abrirQuem(){
+    var L = listaTurma();
+    $('quemNome').textContent = '?';
+    $('quemInfo').textContent = L ? 'Lista: ' + L.t.rotulo + ' (' + L.nomes.length + ' presentes)' : 'Sem lista da turma no painel: sorteio por número da chamada.';
+    $('quemQtd').style.display = L ? 'none' : ''; $('quemN').value = cfg.alunos || 35;
+    $('quemJa').textContent = jaSorteados.length ? 'Já giraram: ' + jaSorteados.join(', ') : '';
+    mostrar('ovQuem', true);
+  }
+  function sortearQuem(){
+    var L = listaTurma(), opcoes;
+    if (L) opcoes = L.nomes.map(function(n){ return L.t.bicho(n) + ' ' + L.t.curto(n); });
+    else { cfg.alunos = Math.max(2, Math.min(80, +$('quemN').value || 35)); salvar(); opcoes = []; for (var i = 1; i <= cfg.alunos; i++) opcoes.push('Nº ' + i); }
+    var livres = opcoes.filter(function(o){ return jaSorteados.indexOf(o) < 0; }); if (!livres.length){ jaSorteados = []; livres = opcoes; }
+    var final = livres[Math.floor(Math.random() * livres.length)], passos = CALMO ? 1 : 22, k = 0;
+    $('btSortearQuem').disabled = true;
+    (function roda(){
+      k++; $('quemNome').textContent = k < passos ? opcoes[Math.floor(Math.random() * opcoes.length)] : final;
+      if (k < passos){ tom(500 + (k % 5) * 60, 0.04, 0.06, 'square'); setTimeout(roda, 40 + k * 7); }
+      else { $('btSortearQuem').disabled = false; jaSorteados.push(final); fanfarra(); confete(50); $('quemJa').textContent = 'Já giraram: ' + jaSorteados.join(', ');
+        falar((final.indexOf('Nº ') === 0 ? 'Número ' + final.slice(3) : final.replace(/^\S+\s/, '')) + ', venha girar a roleta!'); }
+    })();
+  }
+  $('btQuem').onclick = abrirQuem; $('btSortearQuem').onclick = sortearQuem; $('btFecharQuem').onclick = function(){ mostrar('ovQuem', false); };
+
+  // ---------- a turma escolhe (votação entre 3 temas) ----------
+  var votacao = null;
+  function abrirVotacao(){
+    if (girando || naRoda.length < 2) return;
+    var ops = embaralhar(naRoda).slice(0, Math.min(3, naRoda.length));
+    votacao = {ops: ops, votos: ops.map(function(){ return 0; }), aberta: true};
+    desenharVotos(); mostrar('ovVoto', true); fanfarra();
+    if (!CALMO){   // os cartões "embaralham" antes de mostrar os temas
+      var k = 0, cards = document.querySelectorAll('#cardsVoto .card-voto .t');
+      (function mexe(){ k++; for (var i = 0; i < cards.length; i++) cards[i].textContent = k < 12 ? naRoda[Math.floor(Math.random() * naRoda.length)].tema : ops[i].tema; tom(700, 0.03, 0.05, 'square'); if (k < 12) setTimeout(mexe, 70); })();
+    }
+  }
+  function desenharVotos(){
+    var max = Math.max.apply(null, votacao.votos);
+    $('cardsVoto').innerHTML = votacao.ops.map(function(t, i){
+      return '<div class="card-voto' + (max > 0 && votacao.votos[i] === max ? ' lider' : '') + '" id="cv' + i + '"><div class="e">' + (t.emoji || '✍️') + '</div><div class="t">' + esc(t.tema) + '</div>' +
+        '<div class="v">✋ ' + votacao.votos[i] + '</div><div><button type="button" class="menos" data-v="' + i + '" data-d="-1">−</button><button type="button" data-v="' + i + '" data-d="1">+</button></div><div class="k">tecla ' + (i + 1) + '</div></div>';
+    }).join('');
+  }
+  function votar(i, d){ if (!votacao || !votacao.aberta || i >= votacao.ops.length) return; votacao.votos[i] = Math.max(0, votacao.votos[i] + d); if (d > 0) tom(880, 0.06, 0.08); desenharVotos(); }
+  $('cardsVoto').onclick = function(ev){ var b = ev.target; if (b.getAttribute && b.getAttribute('data-v') !== null) votar(+b.getAttribute('data-v'), +b.getAttribute('data-d')); };
+  function encerrarVotacao(){
+    if (!votacao || !votacao.aberta) return; votacao.aberta = false;
+    var max = Math.max.apply(null, votacao.votos), empatados = [];
+    votacao.votos.forEach(function(v, i){ if (v === max) empatados.push(i); });
+    var venc = empatados[Math.floor(Math.random() * empatados.length)];
+    function fim(){
+      var c = $('cv' + venc); if (c) c.className = 'card-voto vence';
+      escolhido = votacao.ops[venc]; if (cfg.repetir) marcarUsado(escolhido.id);
+      if (naRoda.indexOf(escolhido) < 0) naRoda[0] = escolhido; destaque = naRoda.indexOf(escolhido);
+      setTimeout(function(){ mostrar('ovVoto', false); desenharRoda(); piscarFesta(); mostrarResultado(); revelar(); }, CALMO ? 300 : 1100);
+    }
+    if (empatados.length > 1 && !CALMO){   // empate: desempate sorteado, piscando entre os empatados
+      var k = 0;
+      (function pisca(){ for (var j = 0; j < votacao.ops.length; j++){ var c = $('cv' + j); if (c) c.className = 'card-voto' + (empatados[k % empatados.length] === j ? ' pisca' : ''); } tom(600, 0.05, 0.06, 'square'); k++;
+        if (k < 14) setTimeout(pisca, 110); else fim(); })();
+    } else fim();
+  }
+  $('btVotar').onclick = abrirVotacao; $('btFimVoto').onclick = encerrarVotacao; $('btFecharVoto').onclick = function(){ votacao = null; mostrar('ovVoto', false); };
+
+  // ---------- painel do resultado ----------
   function listaTemas(){
     var u = usados()[nivel.id] || [];
     return '<details><summary>📋 Ver todos os temas deste nível (' + temasDoNivel().length + ') e escolher sem girar</summary><div class="lista">' +
@@ -252,9 +473,10 @@
   function resultadoInicial(){
     escolhido = null;
     $('resultado').innerHTML = '<h2>' + nivel.emoji + ' ' + esc(nivel.nome) + '</h2><p style="margin:0 0 6px">' + esc(nivel.desc) + '</p>' +
-      '<p style="font-size:1.15rem">Toque em <b>GIRAR</b> para sortear o tema. Depois, comece o cronômetro: as dicas de cada etapa aparecem sozinhas na tela.</p>' +
+      '<p style="font-size:1.1rem;margin:6px 0">1️⃣ <b>🙋 Quem gira?</b> sorteia o aluno que vai girar.<br>2️⃣ Toque em <b>GIRAR</b> (ou deixe a turma votar em <b>🗳️ A turma escolhe</b>).<br>3️⃣ Comece a escrever: dicas e desafios aparecem na tela.</p>' +
       '<button type="button" class="bt claro" id="btTrocar">🔀 Trocar os temas da roleta</button>' + listaTemas();
   }
+  function resultadoGirando(){ $('resultado').innerHTML = '<h2>🥁 Girando…</h2><p style="font-size:1.3rem">Qual será o tema? Todo mundo de olho no ponteiro!</p>'; }
   function mostrarResultado(){
     var t = escolhido, temp = +cfg.tempo;
     $('resultado').innerHTML = '<h2>🎉 Tema sorteado</h2><div class="tema">' + (t.emoji || '') + ' ' + esc(t.tema) + '</div>' +
@@ -268,7 +490,7 @@
     if (b.id === 'btComecar') return comecar();
     if (b.id === 'btTrocar'){ novaRoda(); resultadoInicial(); return; }
     var id = b.getAttribute && b.getAttribute('data-id');
-    if (id){ for (var i = 0; i < D.temas.length; i++) if (D.temas[i].id === id) escolhido = D.temas[i]; if (naRoda.indexOf(escolhido) < 0){ naRoda[0] = escolhido; } desenharRoda(naRoda.indexOf(escolhido)); if (cfg.repetir) marcarUsado(escolhido.id); mostrarResultado(); }
+    if (id){ for (var i = 0; i < D.temas.length; i++) if (D.temas[i].id === id) escolhido = D.temas[i]; if (naRoda.indexOf(escolhido) < 0){ naRoda[0] = escolhido; } destaque = naRoda.indexOf(escolhido); desenharRoda(); if (cfg.repetir) marcarUsado(escolhido.id); mostrarResultado(); revelar(); }
   };
 
   // ---------- dicas por etapa (cada tipo de texto tem a sua sequência) ----------
@@ -332,19 +554,61 @@
     return L;
   }
 
+  // ---------- desafios da turma durante a escrita (o cronômetro pausa enquanto acontecem) ----------
+  var DESAFIOS = {
+    enem: [
+      {em: 0.10, ic: '🗣️', tit: 'Rodada de ideias', txt: 'Em 1 minuto, quem quiser fala em voz alta uma CAUSA ou uma CONSEQUÊNCIA do problema do tema. Anotem as ideias boas!', seg: 60},
+      {em: 0.33, ic: '👫', tit: 'Tese para o colega', txt: 'Leia a sua tese para o colega do lado. Ele responde: a opinião ficou clara? Depois troquem.', seg: 60},
+      {em: 0.64, ic: '⚡', tit: 'Conectivo relâmpago', txt: 'A turma diz em voz alta conectivos para começar a conclusão!', seg: 30, resp: 'Portanto • Dessa forma • Diante disso • Em suma • Logo • Assim sendo'},
+      {em: 0.86, ic: '🔍', tit: 'Caça-erros em dupla', txt: 'Troque o texto com o colega e procure uma palavra repetida ou um acento esquecido. Avise com gentileza!', seg: 60}],
+    artigo: [
+      {em: 0.10, ic: '✋', tit: 'Mãos ao alto!', txt: 'Levante a mão quem é A FAVOR… agora quem é CONTRA! Um voluntário de cada lado diz o seu melhor argumento.', seg: 45},
+      {em: 0.30, ic: '👫', tit: 'Título que chama a atenção', txt: 'Leia o seu título para o colega. Ele dá uma nota de 1 a 5 para o quanto o título dá vontade de ler.', seg: 45},
+      {em: 0.52, ic: '⚡', tit: 'Conectivo relâmpago', txt: 'Digam em voz alta conectivos para acrescentar mais um argumento!', seg: 30, resp: 'Além disso • Ademais • Também • Não só… mas também • Outrossim • Somado a isso'},
+      {em: 0.85, ic: '🔍', tit: 'Caça-erros em dupla', txt: 'Troquem os textos e procurem juntos uma vírgula, um acento ou uma letra maiúscula esquecida.', seg: 60}],
+    opiniao: [
+      {em: 0.12, ic: '✋', tit: 'Mãos ao alto!', txt: 'Levante a mão quem concorda… agora quem discorda! Cada lado fala um motivo em voz alta.', seg: 45},
+      {em: 0.40, ic: '🗣️', tit: 'Conte para o colega', txt: 'Em 30 segundos, conte para o colega do lado o seu primeiro motivo. Depois troquem!', seg: 60},
+      {em: 0.60, ic: '⚡', tit: 'Palavras para terminar', txt: 'Que palavras usamos para começar o final do texto? Digam em voz alta!', seg: 30, resp: 'Por isso • Portanto • Então • Assim • Enfim'},
+      {em: 0.82, ic: '👀', tit: 'Olho de águia', txt: 'Confira: todas as frases começam com letra maiúscula e terminam com ponto? Quem achar um erro, levante o polegar!', seg: 45}],
+    opiniaoEja: [
+      {em: 0.12, ic: '✋', tit: 'Qual é a sua experiência?', txt: 'Quem já viveu uma situação ligada a este tema levanta a mão. Dois voluntários contam rapidinho o que aconteceu.', seg: 60},
+      {em: 0.40, ic: '🗣️', tit: 'Conversa com o colega', txt: 'Conte para o colega do lado o seu primeiro motivo. Ele ajuda a encontrar um bom exemplo.', seg: 60},
+      {em: 0.60, ic: '⚡', tit: 'Palavras para concluir', txt: 'Digam em voz alta palavras para começar a conclusão do texto!', seg: 30, resp: 'Por isso • Portanto • Dessa forma • Assim • Enfim'},
+      {em: 0.82, ic: '🔍', tit: 'Revisão em dupla', txt: 'Troque o texto com o colega: procurem juntos um acento ou uma letra maiúscula esquecida.', seg: 60}],
+    narrativa: [
+      {em: 0.12, ic: '🎭', tit: 'Mímica do personagem', txt: 'Mostre com o rosto como o seu personagem se sente no começo da história! A turma tenta adivinhar a emoção.', seg: 30},
+      {em: 0.33, ic: '🗣️', tit: 'Qual é o problema?', txt: 'Conte para o colega, em 30 segundos, qual é o conflito da sua história. Ele diz se ficou curioso!', seg: 60},
+      {em: 0.52, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram medo, alegria ou surpresa para usar no clímax!', seg: 30, resp: 'assustado • aliviado • eufórico • surpreso • nervoso • radiante • apavorado • emocionado'},
+      {em: 0.66, ic: '💬', tit: 'Diálogo relâmpago', txt: 'Dois voluntários leem em voz alta uma fala dos seus personagens, com emoção!', seg: 60}],
+    narrativaEja: [
+      {em: 0.12, ic: '💭', tit: 'Puxe pela memória', txt: 'Feche os olhos por 20 segundos e lembre de um lugar, um cheiro ou um som que combinam com esta história.', seg: 30},
+      {em: 0.33, ic: '🗣️', tit: 'Conte para o colega', txt: 'Conte para o colega, em 30 segundos, qual é o momento mais importante da sua história.', seg: 60},
+      {em: 0.52, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram o que o personagem sentiu!', seg: 30, resp: 'saudade • orgulho • medo • alívio • alegria • vergonha • esperança'},
+      {em: 0.66, ic: '💬', tit: 'Uma fala marcante', txt: 'Um voluntário lê uma fala da sua história, com travessão, do jeito que o personagem falaria.', seg: 60}]
+  };
+  function desafiosPara(t){
+    var chave = t.tipo === 'opiniao' && nivel.id === 'ejaf' ? 'opiniaoEja' : t.tipo === 'narrativa' && nivel.id === 'ejaf' ? 'narrativaEja' : t.tipo;
+    return (DESAFIOS[chave] || []).map(function(d){ var c = {}; for (var k in d) c[k] = d[k]; c.feito = false; return c; });
+  }
+
   // ---------- escrita com cronômetro ----------
-  var dicas = [], idx = 0, autoIdx = 0, total = 0, decorrido = 0, rodando = false, ultimoTick = 0, timer = null;
+  var dicas = [], desafios = [], idx = 0, autoIdx = 0, total = 0, decorrido = 0, rodando = false, ultimoTick = 0, timer = null, estrelas = 0;
+  var desafioAtual = null, desafioFim = 0, desafioTimer = null, pausadoPeloDesafio = false;
   function trocarTela(id){ var ts = document.querySelectorAll('.tela'); for (var i = 0; i < ts.length; i++) ts[i].className = 'tela' + (ts[i].id === id ? ' ativa' : ''); window.scrollTo(0, 0); }
   function comecar(){
     if (!escolhido) return;
-    dicas = dicasPara(escolhido); idx = 0; autoIdx = 0; total = (+cfg.tempo) * 60000; decorrido = 0;
-    dicas.forEach(function(d){ d.ms = d.em * total; });   // hora em que cada dica entra
+    dicas = dicasPara(escolhido); desafios = cfg.desafios ? desafiosPara(escolhido) : []; idx = 0; autoIdx = 0; estrelas = 0;
+    total = (+cfg.tempo) * 60000; decorrido = 0;
+    dicas.forEach(function(d){ d.ms = d.em * total; }); desafios.forEach(function(d){ d.ms = d.em * total; });
     $('escProp').style.display = 'none'; $('btProposta').textContent = '📋 Ver a proposta';
     $('escTema').innerHTML = (escolhido.emoji || '') + ' ' + esc(escolhido.tema) + '<br><span class="etq t-' + escolhido.tipo + '">' + NOMES_TIPO[escolhido.tipo] + '</span><span class="etq">' + esc(nivel.nome) + ' • ' + esc(nivel.linhas) + '</span>';
-    $('barra').style.display = total ? '' : 'none'; $('btPausa').style.display = total ? '' : 'none'; $('btMais').style.display = total ? '' : 'none';
-    $('barra').innerHTML = '<div class="enche" id="enche"></div>' + (total ? dicas.map(function(d){ return d.em > 0 ? '<div class="marca" style="left:' + (d.em * 100) + '%"></div>' : ''; }).join('') : '');
+    $('btPausa').style.display = total ? '' : 'none'; $('btMais').style.display = total ? '' : 'none'; $('btDesafio').style.display = cfg.desafios ? '' : 'none';
+    $('marcos').innerHTML = dicas.map(function(d, i){ return '<div class="marco" id="mc' + i + '" title="' + esc(d.tit) + '" style="left:' + (total ? d.em * 100 : (i / (dicas.length - 1)) * 100) + '%">' + d.ic + '</div>'; }).join('');
+    $('mascote').innerHTML = '<span>' + (MASCOTE[nivel.id] || '🚀') + '</span>';
     trocarTela('tEscrita'); mostrarDica(true);
-    if (total){ rodando = true; ultimoTick = Date.now(); clearInterval(timer); timer = setInterval(tick, 250); $('btPausa').textContent = '⏸ Pausar'; }
+    clearInterval(timer);
+    if (total){ rodando = true; ultimoTick = Date.now(); timer = setInterval(tick, 250); $('btPausa').textContent = '⏸ Pausar'; }
     atualizar();
   }
   function mostrarDica(nova){
@@ -352,29 +616,67 @@
     $('dica').className = 'cartao-dica' + (nova && !CALMO ? ' nova' : '');
     $('dica').innerHTML = '<div class="ic">' + d.ic + '</div><h2>' + esc(d.tit) + '</h2><div class="txt">' + esc(d.txt) + '</div>' +
       (d.ex.length ? '<ul>' + d.ex.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '');
-    $('pontos').innerHTML = dicas.map(function(x, i){ return '<span title="' + esc(x.tit) + '" data-i="' + i + '" class="' + (i < idx ? 'feito' : i === idx ? 'atual' : '') + '"></span>'; }).join('');
+    for (var i = 0; i < dicas.length; i++){ var m = $('mc' + i); if (m) m.className = 'marco' + (i <= Math.max(idx, autoIdx) ? ' ok' : ''); }
     $('btAnt').disabled = idx === 0; $('btProx').disabled = idx === dicas.length - 1;
   }
-  function irPara(i, som){ if (i < 0 || i >= dicas.length || i === idx) return; idx = i; if (som) sino(); mostrarDica(true); atualizar(); }
+  function banner(){ if (CALMO) return; var b = $('banner'); b.className = 'on'; setTimeout(function(){ b.className = ''; }, 1700); }
+  function ganharEstrela(q){
+    q = q || 1; estrelas += q; if (CALMO) return;
+    var s = document.createElement('div'); s.className = 'estrela-voa'; s.textContent = '+' + (q > 1 ? q : '') + '⭐'; s.style.left = $('mascote').style.left || '0%';
+    $('trilha').appendChild(s); setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 1500);
+  }
+  function irPara(i){ if (i < 0 || i >= dicas.length || i === idx) return; idx = i; mostrarDica(true); atualizar(); }
   function tick(){
     var agora = Date.now(); if (rodando){ decorrido += agora - ultimoTick; } ultimoTick = agora;
-    // a dica de cada etapa entra sozinha quando chega a hora dela
-    // (se o professor voltou para uma dica anterior, só avança de novo quando chegar a hora da próxima)
+    // a dica de cada etapa entra sozinha na hora dela (se o professor voltou, só avança na hora da próxima)
     var agoraIdx = 0; for (var i = 0; i < dicas.length; i++) if (decorrido >= dicas[i].ms) agoraIdx = i;
-    if (agoraIdx > autoIdx){ autoIdx = agoraIdx; if (agoraIdx > idx){ idx = agoraIdx; sino(); mostrarDica(true); } }
+    if (agoraIdx > autoIdx){ ganharEstrela(agoraIdx - autoIdx); autoIdx = agoraIdx; if (agoraIdx > idx){ idx = agoraIdx; sino(); banner(); mostrarDica(true); } }
+    for (var j = 0; j < desafios.length; j++) if (!desafios[j].feito && decorrido >= desafios[j].ms && !desafioAtual){ abrirDesafio(desafios[j]); break; }
     if (decorrido >= total){ terminar(); return; }
     atualizar();
   }
   function atualizar(){
-    if (!total){ $('relogio').textContent = (idx + 1) + '/' + dicas.length; $('relogio').className = 'relogio'; $('proxima').textContent = 'Sem cronômetro: avance as dicas no botão ou nas setas do teclado.'; return; }
+    var prog = total ? Math.min(1, decorrido / total) : idx / Math.max(1, dicas.length - 1);
+    $('enche').style.width = (prog * 100) + '%'; $('mascote').style.left = (prog * 100) + '%';
+    $('estrelas').textContent = '⭐ ' + estrelas + ' de ' + (dicas.length - 1) + ' etapas';
+    if (!total){ $('relogio').textContent = (idx + 1) + '/' + dicas.length; $('relogio').className = 'relogio'; $('proxima').textContent = 'Sem cronômetro: avance as dicas no botão ou nas setas.'; return; }
     var resta = total - decorrido; $('relogio').textContent = mmss(resta); $('relogio').className = 'relogio' + (resta < 60000 ? ' fim' : '');
-    $('enche').style.width = Math.min(100, decorrido / total * 100) + '%';
     var prox = dicas[Math.max(idx, autoIdx) + 1];
-    $('proxima').textContent = (rodando ? '' : '⏸ Pausado • ') + (prox ? 'Próxima dica em ' + mmss(prox.ms - decorrido) + ': ' + prox.tit : 'Última etapa: capriche no final!');
+    $('proxima').textContent = (desafioAtual ? '⚡ Desafio da turma • ' : rodando ? '' : '⏸ Pausado • ') + (prox ? 'Próxima dica em ' + mmss(prox.ms - decorrido) + ': ' + prox.tit : 'Última etapa: capriche no final!');
   }
+  // desafio relâmpago
+  function abrirDesafio(d){
+    desafioAtual = d; d.feito = true; pausadoPeloDesafio = rodando; rodando = false;
+    $('desIc').textContent = d.ic; $('desTit').textContent = d.tit; $('desTxt').textContent = d.txt;
+    $('desResp').style.display = 'none'; $('desResp').textContent = d.resp ? '💡 ' + d.resp : '';
+    mostrar('ovDesafio', true); fanfarra(); if (!CALMO) confete(40);
+    falar(d.tit + '! ' + d.txt);
+    desafioFim = Date.now() + d.seg * 1000; clearInterval(desafioTimer);
+    var ultimoSeg = -1;
+    desafioTimer = setInterval(function(){
+      var resta = desafioFim - Date.now(), s = Math.ceil(resta / 1000);
+      $('desTempo').textContent = resta > 0 ? mmss(resta) : 'Tempo!'; $('desTempo').className = 'crono-des' + (resta <= 5000 ? ' fim' : '');
+      if (s !== ultimoSeg && s <= 5 && s > 0){ ultimoSeg = s; tom(740, 0.08, 0.08, 'square'); }
+      if (resta <= 0){ clearInterval(desafioTimer); sino(); if (d.resp) $('desResp').style.display = ''; }
+    }, 200);
+    atualizar();
+  }
+  function fecharDesafio(){
+    clearInterval(desafioTimer); mostrar('ovDesafio', false); desafioAtual = null;
+    if (pausadoPeloDesafio){ rodando = true; ultimoTick = Date.now(); } pausadoPeloDesafio = false; atualizar();
+  }
+  $('btDesOk').onclick = fecharDesafio; $('btDesPular').onclick = fecharDesafio;
+  $('btDesafio').onclick = function(){
+    var d = null; for (var i = 0; i < desafios.length; i++) if (!desafios[i].feito){ d = desafios[i]; break; }
+    if (!d && desafios.length){ desafios.forEach(function(x){ x.feito = false; }); d = desafios[Math.floor(Math.random() * desafios.length)]; }
+    if (!d){ desafios = desafiosPara(escolhido); d = desafios[0]; }
+    if (d) abrirDesafio(d);
+  };
   function terminar(){
-    clearInterval(timer); rodando = false; sino(); setTimeout(sino, 500);
-    $('fimTema').textContent = (escolhido.emoji || '') + ' ' + escolhido.tema;
+    clearInterval(timer); clearInterval(desafioTimer); mostrar('ovDesafio', false); desafioAtual = null; rodando = false;
+    fanfarra(); confete(140);
+    $('fimTema').textContent = (escolhido.emoji || '') + ' ' + escolhido.tema + ' • ⭐ ' + estrelas + ' etapas cumpridas';
+    $('trofeu').className = 'trofeu' + (CALMO ? '' : ' rev-emo pula');
     var rev = dicas.filter(function(d){ return d.ic === '🔍'; })[0];
     var check = {enem: ['A tese aparece clara na introdução?', 'Cada desenvolvimento tem tópico frasal, explicação e repertório?', 'Os conectivos estão variados?', 'A proposta tem agente, ação, meio, finalidade e detalhamento?', 'O texto tem de 20 a 30 linhas?'],
       artigo: ['O título combina com o texto?', 'A sua opinião está clara no começo?', 'Os dois argumentos têm exemplos?', 'A conclusão propõe uma solução?', 'Usei conectivos como além disso, porém e portanto?'],
@@ -382,24 +684,32 @@
       narrativa: ['A história tem começo, conflito, clímax e final?', 'Usei travessão nas falas?', 'Os verbos estão no passado?', 'Separei os parágrafos?', 'O título combina com a história?']}[escolhido.tipo];
     $('fimLista').innerHTML = '<b>✅ Antes de entregar, confira:</b><ul>' + check.map(function(c){ return '<li>☐ ' + esc(c) + '</li>'; }).join('') + '</ul>' + (rev ? '<p style="margin:8px 0 0;color:#4b5563">' + esc(rev.txt) + '</p>' : '');
     $('btFolha').style.display = escolhido.tipo === 'enem' || escolhido.tipo === 'artigo' ? 'inline-block' : 'none';
-    sairTela(); trocarTela('tFim');
+    trocarTela('tFim'); falar('Tempo! Missão cumprida. Agora revisem o texto antes de entregar.');
   }
-  $('btPausa').onclick = function(){ rodando = !rodando; ultimoTick = Date.now(); this.textContent = rodando ? '⏸ Pausar' : '▶️ Continuar'; atualizar(); };
+  $('btPausa').onclick = function(){ if (desafioAtual) return; rodando = !rodando; ultimoTick = Date.now(); this.textContent = rodando ? '⏸ Pausar' : '▶️ Continuar'; atualizar(); };
   $('btAnt').onclick = function(){ irPara(idx - 1); };
   $('btProx').onclick = function(){ irPara(idx + 1); };
   $('btMais').onclick = function(){ if (!total) return; total += 5 * 60000; atualizar(); };   // mais 5 minutos no fim (as dicas mantêm a hora)
-  $('pontos').onclick = function(ev){ var i = ev.target.getAttribute && ev.target.getAttribute('data-i'); if (i !== null && i !== undefined) irPara(+i); };
   $('btProposta').onclick = function(){ var p = $('escProp'), ver = p.style.display === 'none'; p.style.display = ver ? '' : 'none'; p.textContent = '📋 ' + escolhido.proposta; this.textContent = ver ? '📋 Esconder a proposta' : '📋 Ver a proposta'; };
   $('btEncerrar').onclick = function(){ if (!total || confirm('Encerrar o tempo da redação agora?')) terminar(); };
-  function sairTela(){ try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {} }
-  $('btTela').onclick = function(){ var el = $('tEscrita'); if (document.fullscreenElement || document.webkitFullscreenElement) return sairTela(); var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) f.call(el); };
+  function telaCheia(){   // a página inteira: assim as camadas (desafios, avisos) também aparecem
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement){ try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return; }
+    var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) try { f.call(el); } catch (e) {}
+  }
+  $('btTela').onclick = telaCheia; $('btTelaShow').onclick = telaCheia;
   $('btNovo').onclick = function(){ trocarTela('tRoleta'); novaRoda(); resultadoInicial(); };
   $('btMesmo').onclick = function(){ comecar(); };
   document.addEventListener('keydown', function(ev){
+    var tag = ev.target && ev.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT') return;
+    if ($('ovVoto').className.indexOf('on') >= 0){ if (ev.key === '1' || ev.key === '2' || ev.key === '3'){ votar(+ev.key - 1, 1); ev.preventDefault(); } return; }
+    if ($('ovDesafio').className.indexOf('on') >= 0){ if (ev.key === 'Enter' || ev.key === 'Escape'){ fecharDesafio(); ev.preventDefault(); } return; }
+    if ($('ovRevela').className.indexOf('on') >= 0){ if (ev.key === 'Escape') mostrar('ovRevela', false); return; }
     if ($('tEscrita').className.indexOf('ativa') >= 0){
       if (ev.key === 'ArrowRight') irPara(idx + 1); else if (ev.key === 'ArrowLeft') irPara(idx - 1);
       else if (ev.key === ' ' && total){ ev.preventDefault(); $('btPausa').onclick.call($('btPausa')); }
-    } else if ($('tRoleta').className.indexOf('ativa') >= 0 && ev.key === 'Enter' && ev.target.tagName !== 'BUTTON') girar();
+    } else if ($('tRoleta').className.indexOf('ativa') >= 0 && (ev.key === 'Enter' || ev.key === ' ') && tag !== 'BUTTON'){ ev.preventDefault(); girar(); }
   });
 
   // ---------- início ----------
@@ -410,11 +720,12 @@
     try { D = JSON.parse(x.responseText); } catch (e) { $('resultado').innerHTML = '<p>Não consegui abrir os temas.</p>'; return; }
     nivel = D.niveis[0]; for (var i = 0; i < D.niveis.length; i++) if (D.niveis[i].id === cfg.nivel) nivel = D.niveis[i];
     $('selQtd').value = cfg.qtd; $('chkRepetir').checked = cfg.repetir !== false; $('chkSom').checked = cfg.som !== false;
+    $('chkConta').checked = cfg.conta !== false; $('chkVoz').checked = cfg.voz !== false; $('chkDesafios').checked = cfg.desafios !== false;
     desenharNiveis(); prepararNivel();
   };
   x.send();
   window.ROLETA = {dados: function(){ return D; }, escolhido: function(){ return escolhido; }, dicas: function(){ return dicas; }, idx: function(){ return idx; }, girar: girar,
-    avancarTempo: function(ms){ decorrido += ms; tick(); }};
+    avancarTempo: function(ms){ decorrido += ms; tick(); }, estado: function(){ return {rodando: rodando, decorrido: decorrido, desafio: desafioAtual && desafioAtual.tit, estrelas: estrelas}; }};
 })();
 </script>
 </body>
