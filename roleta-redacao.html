@@ -313,12 +313,19 @@
   function chaveDicas(tipo){ return ano.id + '|' + (tipo || cfg.tipo); }
   function prefDicas(tipo){ return cfg.dicas[chaveDicas(tipo)] || {modo: 'todas', off: []}; }
   function dicaLigada(tipo, d){ var p = prefDicas(tipo); return p.modo === 'nenhuma' ? false : p.modo === 'principais' ? !!d.p : p.off.indexOf(d.id) < 0; }
-  function exemploTema(tipo){ var l = temasDe(grupo(), tipo); return l[0] || {tipo: tipo, genero: ''}; }
+  function dicasDoTipo(tipo){   // junta as dicas de cada gênero do tipo (ex.: conto, crônica e relato), sem repetir o código
+    var vistos = {}, exemplos = [], u = [], l = temasDe(grupo(), tipo);
+    for (var i = 0; i < l.length; i++){ var g = l[i].genero || ''; if (!vistos[g]){ vistos[g] = 1; exemplos.push(l[i]); } }
+    if (!exemplos.length) exemplos.push({tipo: tipo, genero: ''});
+    vistos = {};
+    exemplos.forEach(function(t){ dicasPara(t, ano).forEach(function(d){ if (!vistos[d.id]){ vistos[d.id] = 1; u.push(d); } }); });
+    return u.sort(function(a, b){ return a.em - b.em; });
+  }
   function desenharDicas(){
     var p = prefDicas(cfg.tipo === 'todos' ? 'narrativo' : cfg.tipo), btns = document.querySelectorAll('#presets button');
     for (var i = 0; i < btns.length; i++) btns[i].className = btns[i].getAttribute('data-p') === p.modo ? 'sel' : '';
     if (cfg.tipo === 'todos'){ $('chipsDicas').innerHTML = ''; $('notaDicas').textContent = 'Com os três tipos misturados, escolha só o conjunto (todas, principais ou nenhuma). Para escolher dica por dica, escolha um tipo de texto.'; return; }
-    var lista = dicasPara(exemploTema(cfg.tipo), ano), tempo = +cfg.tempos[ano.id] || 0;
+    var lista = dicasDoTipo(cfg.tipo), tempo = +cfg.tempos[ano.id] || 0;
     $('chipsDicas').innerHTML = lista.map(function(d){
       return '<button type="button" class="chip' + (dicaLigada(cfg.tipo, d) ? ' on' : '') + (d.p ? ' princ' : '') + '" data-d="' + d.id + '">' + d.ic + ' ' + esc(d.tit) + '<span class="q">' + (tempo ? 'aos ' + Math.round(d.em * tempo) + ' min' : 'no clique') + '</span></button>';
     }).join('');
@@ -340,7 +347,7 @@
   $('chipsDicas').onclick = function(ev){
     var b = perto(ev.target, 'chip'); if (!b) return;
     var id = b.getAttribute('data-d'), off = [];
-    dicasPara(exemploTema(cfg.tipo), ano).forEach(function(d){ if (!dicaLigada(cfg.tipo, d)) off.push(d.id); });   // parte do que está na tela
+    dicasDoTipo(cfg.tipo).forEach(function(d){ if (!dicaLigada(cfg.tipo, d)) off.push(d.id); });   // parte do que está na tela
     var k = off.indexOf(id); if (k >= 0) off.splice(k, 1); else off.push(id);
     cfg.dicas[chaveDicas()] = {modo: off.length ? 'personalizado' : 'todas', off: off}; salvar(); desenharDicas();
   };
@@ -570,32 +577,36 @@
       add('ler', 0, '📖', 'Leia o título e imagine a cena', cronica ? 'A crônica parte de um fato do dia a dia e o conta com humor, emoção ou reflexão. Que cena você vai contar?' : relato ? 'O relato conta algo que aconteceu (ou poderia ter acontecido) na vida de alguém. Puxe pela memória!' : 'Feche os olhos por um instante: o que acontece nessa história?',
         [t.inicio ? '✨ Sugestão de começo: ' + t.inicio : '']);
       add('quem', 0.08, '👥', 'Quem? Onde? Quando?', 'Escolha os personagens, o lugar e a época da história.', [t.personagens ? '👥 Personagens: ' + t.personagens : '', t.lugar ? '📍 Lugar: ' + t.lugar : '']);
-      if (!crianca) add('narrador', 0.13, '🎙️', 'Quem conta a história?', 'Narrador-personagem (“eu”) ou narrador-observador (“ele”, “ela”)? Escolha e mantenha até o fim.', relato ? ['No relato, é comum o narrador ser quem viveu os fatos (“eu”).'] : []);
-      add('inicio', 0.18, '🌅', 'Situação inicial', 'Apresente os personagens e o lugar. Como era tudo antes de o problema aparecer?',
-        [adulto ? 'Comece com: “Naquele dia…”, “Eu nunca vou esquecer…”, “Tudo começou quando…”' : 'Comece com: “Era uma vez…”, “Naquela manhã…”, “Tudo começou quando…”'], true);
-      var surpresa = crianca && D.surpresas && D.surpresas.length ? D.surpresas[Math.floor(Math.random() * D.surpresas.length)] : '';
-      add('conflito', 0.32, '⚡', 'O conflito', 'Algo inesperado acontece e muda tudo! Que problema os personagens precisam resolver?', [surpresa ? '🎁 Desafio surpresa: coloque na história ' + surpresa + '.' : ''], true);
+      if (!crianca) add('narrador', 0.13, '🎙️', 'Quem conta a história?', 'Narrador-personagem (“eu”) ou narrador-observador (“ele”, “ela”)? Escolha e mantenha até o fim.', relato ? ['No relato, é comum o narrador ser quem viveu os fatos (“eu”).'] : cronica ? ['Na crônica, o narrador costuma observar o dia a dia e comentar o que vê.'] : []);
+      add('inicio', 0.18, '🌅', cronica ? 'Comece pela cena' : 'Situação inicial', cronica ? 'Apresente o fato do dia a dia: onde e quando ele acontece e quem está lá.' : relato ? 'Conte onde e quando tudo aconteceu e quem estava lá.' : 'Apresente os personagens e o lugar. Como era tudo antes de o problema aparecer?',
+        [cronica ? 'Comece com: “Todo dia…”, “Outro dia…”, “Quem nunca…?”' : adulto || relato ? 'Comece com: “Naquele dia…”, “Eu nunca vou esquecer…”, “Tudo começou quando…”' : 'Comece com: “Era uma vez…”, “Naquela manhã…”, “Tudo começou quando…”'], true);
+      var surpresa = crianca && !cronica && !relato && D.surpresas && D.surpresas.length ? D.surpresas[Math.floor(Math.random() * D.surpresas.length)] : '';
+      if (cronica) add('conflito', 0.32, '⚡', 'O olhar de cronista', 'O que esse fato comum tem de curioso, engraçado ou comovente? Mostre o que só você percebeu.', [], true);
+      else if (relato) add('conflito', 0.32, '⚡', 'O acontecimento marcante', 'O que aconteceu de especial, difícil ou inesperado? Conte na ordem em que tudo aconteceu.', [], true);
+      else add('conflito', 0.32, '⚡', 'O conflito', 'Algo inesperado acontece e muda tudo! Que problema os personagens precisam resolver?', [surpresa ? '🎁 Desafio surpresa: coloque na história ' + surpresa + '.' : ''], true);
       if (!crianca) add('descricao', 0.42, '👀', 'Descreva com os cinco sentidos', 'Mostre o que se vê, se ouve, se sente, o cheiro e o gosto do lugar. A descrição faz o leitor “entrar” na história.');
-      add('climax', 0.52, '🎢', 'O clímax', 'É o momento de maior tensão ou emoção. Use verbos de ação e conte o que os personagens sentem.', id === '9' || gr === 'ejam' ? ['Se quiser, use uma volta ao passado (flashback) ou o pensamento do personagem.'] : [], true);
+      if (cronica) add('climax', 0.52, '🎢', 'Humor ou emoção', 'Exagere um detalhe para fazer rir ou conte o que você sentiu. Comparações ajudam: “parecia…”, “como se…”.', [], true);
+      else add('climax', 0.52, '🎢', relato ? 'O momento mais forte' : 'O clímax', relato ? 'Conte o que você sentiu e pensou naquele momento, com detalhes: o que viu, ouviu e disse.' : 'É o momento de maior tensão ou emoção. Use verbos de ação e conte o que os personagens sentem.', id === '9' || gr === 'ejam' ? ['Se quiser, use uma volta ao passado (flashback) ou o pensamento do personagem.'] : [], true);
       add('dialogo', 0.62, '💬', 'Coloque um diálogo', 'Use o travessão na fala dos personagens.', ['— Você viu aquilo? — perguntou ' + (adulto ? 'a vizinha' : 'a menina') + '.', '— Vi! — respondeu ' + (adulto ? 'o rapaz' : 'o amigo') + ', assustado.']);
-      add('desfecho', 0.72, '🏁', 'O desfecho', cronica ? 'Feche a crônica com uma reflexão, uma surpresa ou uma frase de humor.' : 'Como o problema se resolve? O final pode ser feliz, surpreendente ou engraçado.', [], true);
-      add('revisao', 0.84, '🔍', 'Revise', 'Parágrafos, travessão nas falas, pontuação e verbos no passado (aconteceu, correu, disse).', [], true);
+      add('desfecho', 0.72, '🏁', 'O desfecho', cronica ? 'Feche a crônica com uma reflexão, uma surpresa ou uma frase de humor.' : relato ? 'Como tudo terminou? Conte o que mudou depois disso e o que ficou de lição.' : 'Como o problema se resolve? O final pode ser feliz, surpreendente ou engraçado.', [], true);
+      add('revisao', 0.84, '🔍', 'Revise', cronica ? 'Parágrafos, travessão nas falas, pontuação e verbos no mesmo tempo do começo ao fim (presente ou passado).' : 'Parágrafos, travessão nas falas, pontuação e verbos no passado (aconteceu, correu, disse).', [], true);
       add('final', 0.94, '🏷️', 'Título e capricho', 'Confira o título, a letra e se o texto tem ' + linhas + '. Passe a limpo.');
     } else if (t.tipo === 'argumentativo' && (gr === '67' || gr === 'ejaf')){
+      var cartaS = genero === 'carta aberta';
       add('ler', 0, '📖', 'Leia o tema e pense na sua resposta', adulto ? 'Qual é a sua opinião sobre o tema? Pense no que você já viveu: no trabalho, na família, no bairro.' : 'Você concorda ou discorda? A sua resposta é a sua opinião!', itens('📰 ', t.motivadores, 3));
       add('motivos', 0.10, '💭', 'Pense em dois motivos', 'Escreva dois motivos para a sua opinião. Um exemplo de verdade deixa o texto mais forte.', itens('💡 ', arg, 3));
-      add('comeco', 0.20, '✍️', 'Começo: diga a sua opinião', 'No primeiro parágrafo, apresente o tema e a sua opinião.', [adulto ? 'Ex.: “Na minha opinião, ____, pois ____.”' : 'Ex.: “Eu acho que ____, porque ____.”'], true);
+      add('comeco', 0.20, '✍️', cartaS ? 'Começo da carta' : 'Começo: diga a sua opinião', cartaS ? 'Escreva o local e a data e o vocativo (“Prezada diretora,”). Depois diga quem você é, qual é o problema e a sua opinião.' : 'No primeiro parágrafo, apresente o tema e a sua opinião.', [adulto ? 'Ex.: “Na minha opinião, ____, pois ____.”' : 'Ex.: “Eu acho que ____, porque ____.”'], true);
       add('motivo1', 0.35, '👉', 'Primeiro motivo', 'No segundo parágrafo, explique o primeiro motivo e dê um exemplo.', [arg[0] ? '💡 ' + arg[0] : ''], true);
       add('motivo2', 0.50, '👉', 'Segundo motivo', 'Comece com “Além disso,” e explique o segundo motivo com outro exemplo.', [arg[1] ? '💡 ' + arg[1] : ''], true);
-      add('final', 0.65, '🏁', 'Final', 'Comece com “Por isso,” ou “Portanto,”, repita a sua opinião com outras palavras e diga o que poderia melhorar.', [ag.length ? '👥 Quem pode ajudar: ' + ag.join(', ') + '.' : ''], true);
+      add('final', 0.65, '🏁', cartaS ? 'Pedido e despedida' : 'Final', cartaS ? 'Diga o que você pede (quem deve fazer o quê) e termine com “Atenciosamente,” e o seu nome.' : 'Comece com “Por isso,” ou “Portanto,”, repita a sua opinião com outras palavras e diga o que poderia melhorar.', [ag.length ? '👥 Quem pode ajudar: ' + ag.join(', ') + '.' : ''], true);
       add('revisao', 0.80, '🔍', 'Revise', 'Letra maiúscula no começo das frases, ponto final, acentos e parágrafos.', [], true);
-      add('titulo', 0.92, '🏷️', 'Dê um título', 'Um título curto e criativo, que combine com a sua opinião. Confira se o texto tem ' + linhas + '.');
+      add('titulo', 0.92, '🏷️', cartaS ? 'Confira a carta' : 'Dê um título', cartaS ? 'A carta tem local e data, vocativo, pedido e assinatura? Confira se o texto tem ' + linhas + '.' : 'Um título curto e criativo, que combine com a sua opinião. Confira se o texto tem ' + linhas + '.');
     } else if (t.tipo === 'argumentativo'){
       var carta = genero === 'carta aberta';
       add('ler', 0, '📖', 'Entenda o tema', 'Qual é a polêmica? Quem pensa diferente e por quê?', itens('📰 ', t.motivadores, 3));
       add('opiniao', 0.08, '🤔', 'Qual é a sua opinião?', 'Escolha um lado (ou um meio-termo) e escreva a sua opinião em uma frase. Modelo: “Na minha opinião, ____, porque ____.”', [], true);
       add('argumentos', 0.15, '💭', 'Argumentos fortes', 'Pense em dois motivos para defender a sua opinião e em um exemplo para cada um.', itens('💡 ', arg, 3));
-      if (carta) add('carta', 0.22, '✉️', 'Formato de carta aberta', 'Local e data, vocativo (“Prezado(a) senhor(a) …,” ou “À comunidade …,”) e, no primeiro parágrafo, quem escreve e qual é o problema.', ['Linguagem formal: use “Vossa Senhoria” ou “o(a) senhor(a)”.'], true);
+      if (carta) add('carta', 0.22, '✉️', 'Formato de carta aberta', 'Local e data, vocativo (“Prezado(a) senhor(a) …,” ou “À comunidade …,”) e, no primeiro parágrafo, quem escreve e qual é o problema.', ['Linguagem formal: trate o destinatário por “o(a) senhor(a)”; para prefeitos, governadores e deputados, use “Vossa Excelência”.'], true);
       else add('titulo', 0.22, '🏷️', 'Crie um título', 'O artigo de opinião tem título! Pode ser uma pergunta ou uma frase de impacto.', ['Ex.: “Celular na aula: inimigo ou aliado?”', 'Ex.: “Menos lixo, mais futuro”']);
       add('p1', 0.28, '✍️', '1º parágrafo: o assunto e a sua opinião', 'Apresente o tema em uma ou duas frases e deixe a sua opinião bem clara.', [r[0] ? '📚 Você pode citar: ' + r[0] : ''], true);
       add('arg1', 0.42, '💪', '2º parágrafo: primeiro argumento', 'Comece com “Em primeiro lugar,” e explique com um exemplo, um fato ou uma comparação.', [arg[0] ? '💡 ' + arg[0] : '', r[1] ? '📚 ' + r[1] : ''], true);
@@ -674,6 +685,11 @@
       {em: 0.36, ic: '🗣️', tit: 'Qual é o conflito?', txt: 'Conte para o colega, em 30 segundos, qual é o conflito da sua história. Ele diz se ficou curioso!', seg: 60},
       {em: 0.56, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram o que o personagem sente no clímax!', seg: 30, resp: 'apreensivo • aliviado • eufórico • perplexo • ansioso • radiante • desesperado • comovido'},
       {em: 0.66, ic: '💬', tit: 'Diálogo relâmpago', txt: 'Dois voluntários leem em voz alta uma fala dos seus personagens, com a entonação certa!', seg: 60}],
+    cronica: [
+      {em: 0.15, ic: '👀', tit: 'Olhar de cronista', txt: 'Olhe ao redor por 20 segundos: que detalhe do dia a dia daria uma crônica? Dois voluntários contam!', seg: 45},
+      {em: 0.36, ic: '🗣️', tit: 'Qual é o fato?', txt: 'Conte para o colega, em 30 segundos, qual fato do dia a dia a sua crônica comenta. Ele diz se ficou curioso!', seg: 60},
+      {em: 0.56, ic: '⚡', tit: 'Comparação relâmpago', txt: 'Completem em voz alta: “Segunda-feira de manhã parece…”, “O ônibus lotado é como…”. Vale exagerar com humor!', seg: 30, resp: 'uma lata de sardinha • um formigueiro • uma maratona • um filme de suspense'},
+      {em: 0.68, ic: '🏷️', tit: 'Título que dá vontade de ler', txt: 'Dois voluntários dizem o título da sua crônica. A turma mostra com os dedos, de 1 a 5, a curiosidade que ele desperta.', seg: 45}],
     narrativaEja: [
       {em: 0.15, ic: '💭', tit: 'Puxe pela memória', txt: 'Feche os olhos por 20 segundos e lembre de um lugar, um cheiro ou um som que combinam com esta história.', seg: 30},
       {em: 0.36, ic: '🗣️', tit: 'Conte para o colega', txt: 'Conte para o colega, em 30 segundos, qual é o momento mais importante da sua história.', seg: 60},
@@ -682,7 +698,7 @@
   };
   function desafiosPara(t){
     var gr = ano.grupo, chave;
-    if (t.tipo === 'narrativo') chave = gr === '67' ? 'narrativa' : gr === '89' ? 'narrativa89' : 'narrativaEja';
+    if (t.tipo === 'narrativo') chave = t.genero === 'crônica' ? 'cronica' : gr === '67' ? 'narrativa' : gr === '89' ? 'narrativa89' : 'narrativaEja';
     else if (t.tipo === 'argumentativo') chave = gr === '67' ? 'opiniao' : gr === 'ejaf' ? 'opiniaoEja' : 'artigo';
     else chave = gr === '67' ? 'explica' : gr === 'ejaf' ? 'explicaEja' : 'enem';
     return (DESAFIOS[chave] || []).map(function(d){ var c = {}; for (var k in d) c[k] = d[k]; c.feito = false; return c; });
