@@ -132,7 +132,9 @@ for t in ejad:
         T.append(de_maos('ejam', 'enem', t, proposta=f'Redija um texto dissertativo-argumentativo, em norma-padrão, sobre o tema “{t["tema"]}”, apresentando proposta de intervenção que respeite os direitos humanos.'))
 
 # temas novos escritos para a roleta (um arquivo por nível; conferidos com validar_roleta.py)
-for nome in ('roleta_67.json', 'roleta_89.json', 'roleta_ejaf.json', 'roleta_ejam.json'):
+import sys
+EXTRAS = [a for a in sys.argv[1:] if a.endswith('.json')] or ['roleta_67.json', 'roleta_89.json', 'roleta_ejaf.json', 'roleta_ejam.json']   # sem argumentos: todos
+for nome in EXTRAS:
     arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), nome)
     if not os.path.exists(arq): continue
     for t in json.load(open(arq, encoding='utf-8')):
