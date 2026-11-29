@@ -138,6 +138,7 @@
 </style>
 <script src="visual.js"></script>
 <script src="sala.js"></script>
+<script src="rede.js"></script>
 </head>
 <body>
 <div class="pag">
@@ -258,6 +259,8 @@
   <h2>🗳️ A turma escolhe o tema!</h2>
   <p class="sub" style="font-size:1.15rem;margin:0">Levantem a mão para o tema preferido. Conte os votos com + e − (ou com as teclas 1, 2 e 3).</p>
   <div class="cards-voto" id="cardsVoto"></div>
+  <div id="votoIpad" class="sub" style="font-size:1.1rem;margin:6px 0"></div>
+  <button type="button" class="bt" id="btVotoIpad">📱 Votar também pelos iPads</button>
   <button type="button" class="bt ouro" id="btFimVoto">🏁 Encerrar a votação</button><button type="button" class="bt claro" id="btFecharVoto">Cancelar</button>
 </div></div>
 <div class="ov" id="ovDesafio"><div class="painel-ov">
@@ -566,27 +569,31 @@
     if (girando || naRoda.length < 2) return;
     var ops = embaralhar(naRoda).slice(0, Math.min(3, naRoda.length));
     votacao = {ops: ops, votos: ops.map(function(){ return 0; }), aberta: true};
+    $('votoIpad').textContent = ''; if (salaVoto){ mostrarSalaVoto(); abrirRodadaIpad(); }
     desenharVotos(); mostrar('ovVoto', true); fanfarra();
     if (!CALMO){ var k = 0, cards = document.querySelectorAll('#cardsVoto .card-voto .t');
       (function mexe(){ k++; for (var i = 0; i < cards.length; i++) cards[i].textContent = k < 12 ? naRoda[Math.floor(Math.random() * naRoda.length)].tema : ops[i].tema; tom(700, 0.03, 0.05, 'square'); if (k < 12) setTimeout(mexe, 70); })(); }
   }
+  function totalVotos(i){ return votacao.votos[i] + ((votacao.ipad || [])[i] || 0); }
   function desenharVotos(){
-    var max = Math.max.apply(null, votacao.votos);
+    var tot = votacao.ops.map(function(t, i){ return totalVotos(i); }), max = Math.max.apply(null, tot);
     $('cardsVoto').innerHTML = votacao.ops.map(function(t, i){
-      return '<div class="card-voto' + (max > 0 && votacao.votos[i] === max ? ' lider' : '') + '" id="cv' + i + '"><div class="e">' + (t.emoji || '✍️') + '</div><div class="t">' + esc(t.tema) + '</div>' +
-        '<div class="v">✋ ' + votacao.votos[i] + '</div><div><button type="button" class="menos" data-v="' + i + '" data-d="-1">−</button><button type="button" data-v="' + i + '" data-d="1">+</button></div><div class="k">tecla ' + (i + 1) + '</div></div>';
+      return '<div class="card-voto' + (max > 0 && tot[i] === max ? ' lider' : '') + '" id="cv' + i + '"><div class="e">' + (t.emoji || '✍️') + '</div><div class="t">' + esc(t.tema) + '</div>' +
+        '<div class="v">✋ ' + votacao.votos[i] + (votacao.ipad ? ' • 📱 ' + (votacao.ipad[i] || 0) : '') + '</div><div><button type="button" class="menos" data-v="' + i + '" data-d="-1">−</button><button type="button" data-v="' + i + '" data-d="1">+</button></div><div class="k">tecla ' + (i + 1) + '</div></div>';
     }).join('');
   }
   function votar(i, d){ if (!votacao || !votacao.aberta || i >= votacao.ops.length) return; votacao.votos[i] = Math.max(0, votacao.votos[i] + d); if (d > 0) tom(880, 0.06, 0.08); desenharVotos(); }
   $('cardsVoto').onclick = function(ev){ var b = ev.target; if (b.getAttribute && b.getAttribute('data-v') !== null) votar(+b.getAttribute('data-v'), +b.getAttribute('data-d')); };
   function encerrarVotacao(){
     if (!votacao || !votacao.aberta) return; votacao.aberta = false;
-    var max = Math.max.apply(null, votacao.votos), empatados = [];
-    votacao.votos.forEach(function(v, i){ if (v === max) empatados.push(i); });
+    var tot = votacao.ops.map(function(t, i){ return totalVotos(i); }), max = Math.max.apply(null, tot), empatados = [];
+    tot.forEach(function(v, i){ if (v === max) empatados.push(i); });
+    pararVotoIpad();
     var venc = empatados[Math.floor(Math.random() * empatados.length)];
     function fim(){
       var c = $('cv' + venc); if (c) c.className = 'card-voto vence';
       escolhido = votacao.ops[venc]; if (cfg.repetir) marcarUsado(escolhido.id);
+      if (salaVoto && window.Rede) Rede.gravar('salas/' + salaVoto + '/estado', {fase: 'resultado', rodada: rodadaVoto, escolhida: venc, textoEscolhido: escolhido.tema, rotulo: '🎡 O tema escolhido foi:', empate: empatados.length > 1, msgAcerto: 'Foi o tema que vocês votaram! 🎉', msgErro: 'Não foi o voto de vocês, mas vai ser uma ótima redação! ✍️'});
       if (naRoda.indexOf(escolhido) < 0) naRoda[0] = escolhido; destaque = naRoda.indexOf(escolhido);
       setTimeout(function(){ mostrar('ovVoto', false); desenharRoda(); piscarFesta(); mostrarResultado(); revelar(); }, CALMO ? 300 : 1100);
     }
@@ -595,7 +602,35 @@
         if (k < 14) setTimeout(pisca, 110); else fim(); })();
     } else fim();
   }
-  $('btVotar').onclick = abrirVotacao; $('btFimVoto').onclick = encerrarVotacao; $('btFecharVoto').onclick = function(){ votacao = null; mostrar('ovVoto', false); };
+  // ---------- votação pelos iPads (mesma sala do Debate e das Histórias com caminhos: cada iPad é uma equipe) ----------
+  var salaVoto = null, rodadaVoto = 0, ouvVoto = null;
+  function pararVotoIpad(){ if (ouvVoto){ try { ouvVoto.fechar(); } catch (e) {} ouvVoto = null; } }
+  function abrirRodadaIpad(){
+    if (!votacao || !salaVoto) return;
+    rodadaVoto++; votacao.ipad = votacao.ops.map(function(){ return 0; });
+    Rede.gravar('salas/' + salaVoto + '/estado', {fase: 'votacao', rodada: rodadaVoto, imagem: '🎡', texto: 'Roleta de redação: escolham o tema!', pergunta: 'Qual tema a sua equipe quer escrever?', opcoes: votacao.ops.map(function(t){ return t.tema; })});
+    pararVotoIpad(); var r = rodadaVoto;
+    ouvVoto = Rede.ouvir('salas/' + salaVoto + '/votos/r' + r, function(v){
+      if (!votacao || r !== rodadaVoto) return;
+      var c = votacao.ops.map(function(){ return 0; }); for (var k in (v || {})) if (typeof v[k] === 'number' && v[k] < c.length) c[v[k]]++;
+      votacao.ipad = c; desenharVotos();
+    });
+    desenharVotos();
+  }
+  function mostrarSalaVoto(){ var url = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, 'jogar.html'); $('votoIpad').innerHTML = '📱 Nos iPads, abram <b>' + esc(url) + '</b> e digitem o código <b style="font-size:1.6rem;color:#1f3a68">' + esc(salaVoto) + '</b> (cada iPad é uma equipe).'; }
+  $('btVotoIpad').onclick = function(){
+    if (!votacao || !window.Rede) return;
+    if (salaVoto){ mostrarSalaVoto(); abrirRodadaIpad(); return; }
+    var bt = this; bt.disabled = true; $('votoIpad').textContent = 'Criando a sala…';
+    Rede.iniciar(function(){
+      Rede.novaSala({jogo: 'caminho', estado: {fase: 'espera', titulo: 'Roleta de redação'}}, function(err, codigo){
+        bt.disabled = false;
+        if (err){ $('votoIpad').textContent = 'Não foi possível criar a sala (confira a internet).'; return; }
+        salaVoto = codigo; mostrarSalaVoto(); abrirRodadaIpad();
+      });
+    });
+  };
+  $('btVotar').onclick = abrirVotacao; $('btFimVoto').onclick = encerrarVotacao; $('btFecharVoto').onclick = function(){ pararVotoIpad(); if (salaVoto && window.Rede) Rede.gravar('salas/' + salaVoto + '/estado', {fase: 'espera', titulo: 'Roleta de redação'}); votacao = null; mostrar('ovVoto', false); };
 
   // ---------- painel do resultado ----------
   function listaTemas(){
