@@ -34,6 +34,8 @@ s = re.sub(r'                <option value="encontros\.html\?bloco=redacao">[^\n
 if N > 60:
     m = re.search(r'            <optgroup label="📘 Português › Redação">\n', s)
     assert m, 'grupo Português › Redação não encontrado'
-    s = s[:m.end()] + atalho + s[m.end():]
+    roleta = '                <option value="roleta-redacao.html">'
+    fim = s.index('\n', s.index(roleta)) + 1 if roleta in s else m.end()   # o atalho fica logo depois da roleta
+    s = s[:fim] + atalho + s[fim:]
 open(p, 'w', encoding='utf-8').write(s)
 print('menu:', N, 'encontros')

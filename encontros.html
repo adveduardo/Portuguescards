@@ -102,7 +102,7 @@
   function visaoGeral(parte, soRedacao){
     var h = '<h1>📘 Português em ' + total() + ' encontros</h1><p class="sub">Da ortografia à redação. Cada encontro tem 2 aulas de 50 minutos: o que passar no quadro e uma folha em Word com cara de prova (15 a 20 questões, texto-base, frente e verso). A cada bloco há uma prova com versões A e B.</p>';
     h += botoesGerais() + abas(parte ? String(parte) : soRedacao ? 'x' : '');
-    if (soRedacao) h += '<p class="sub">✍️ Encontros de redação: a estrutura do texto dissertativo-argumentativo e um tema por encontro, com textos motivadores, repertório, planejamento e Folha de redação.</p>';
+    if (soRedacao) h += '<p class="sub">✍️ Encontros de redação: a estrutura do texto dissertativo-argumentativo e um tema por encontro, com textos motivadores, repertório, planejamento e Folha de redação.</p><div class="barra"><a class="bt ouro" href="roleta-redacao.html?nivel=ejam">🎡 Roleta de temas com dicas no tempo</a></div>';
     var bloco = '', parteAtual = 0;
     D.encontros.forEach(function(e){
       if (parte && e.parte !== parte) return;
