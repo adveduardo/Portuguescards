@@ -1,5 +1,93 @@
 {
  "titulo": "Roleta de temas de redação",
+ "anos": [
+  {
+   "id": "6",
+   "nome": "6º ano",
+   "emoji": "🎒",
+   "grupo": "67",
+   "tempo": 40,
+   "linhas": "12 a 15 linhas",
+   "mascote": "🐇"
+  },
+  {
+   "id": "7",
+   "nome": "7º ano",
+   "emoji": "🎒",
+   "grupo": "67",
+   "tempo": 45,
+   "linhas": "15 a 20 linhas",
+   "mascote": "🐇"
+  },
+  {
+   "id": "8",
+   "nome": "8º ano",
+   "emoji": "📝",
+   "grupo": "89",
+   "tempo": 50,
+   "linhas": "20 a 25 linhas",
+   "mascote": "🚀"
+  },
+  {
+   "id": "9",
+   "nome": "9º ano",
+   "emoji": "📝",
+   "grupo": "89",
+   "tempo": 50,
+   "linhas": "25 a 30 linhas",
+   "mascote": "🚀"
+  },
+  {
+   "id": "ejaf",
+   "nome": "EJA – Ensino Fundamental",
+   "emoji": "📒",
+   "grupo": "ejaf",
+   "tempo": 40,
+   "linhas": "15 a 20 linhas",
+   "mascote": "🚌"
+  },
+  {
+   "id": "ejam",
+   "nome": "EJA – Ensino Médio / ENEM",
+   "emoji": "🎓",
+   "grupo": "ejam",
+   "tempo": 60,
+   "linhas": "20 a 30 linhas",
+   "mascote": "🚀"
+  }
+ ],
+ "tipos": {
+  "narrativo": {
+   "nome": "Narrativo",
+   "emoji": "📖",
+   "desc": {
+    "67": "Contar uma história: personagens, conflito, clímax e desfecho.",
+    "89": "Conto ou crônica, com narrador, conflito e desfecho.",
+    "ejaf": "Relato ou história da vida, com começo, meio e fim.",
+    "ejam": "Crônica, conto ou relato, com linguagem expressiva."
+   }
+  },
+  "argumentativo": {
+   "nome": "Argumentativo",
+   "emoji": "💬",
+   "desc": {
+    "67": "Texto de opinião: dizer o que pensa e explicar dois motivos.",
+    "89": "Artigo de opinião: título, opinião clara, argumentos e solução.",
+    "ejaf": "Texto de opinião com exemplos da vida.",
+    "ejam": "Artigo de opinião ou carta aberta, com repertório e contra-argumento."
+   }
+  },
+  "dissertativo": {
+   "nome": "Dissertativo",
+   "emoji": "📝",
+   "desc": {
+    "67": "Explicar um assunto: introdução, desenvolvimento e conclusão.",
+    "89": "Dissertativo-argumentativo: tese, dois argumentos e proposta.",
+    "ejaf": "Explicar um assunto do dia a dia, com introdução, desenvolvimento e conclusão.",
+    "ejam": "Dissertativo-argumentativo do ENEM, com proposta de intervenção."
+   }
+  }
+ },
  "niveis": [
   {
    "id": "67",
@@ -67,7 +155,7 @@
  "temas": [
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O mapa encontrado no livro da biblioteca",
    "curto": "O mapa da biblioteca",
    "emoji": "📖",
@@ -75,11 +163,12 @@
    "inicio": "Ao devolver um livro velho, um aluno encontra um mapa desenhado à mão…",
    "personagens": "um aluno curioso, a bibliotecária, um gato da escola",
    "lugar": "a escola e o bairro",
+   "genero": "conto",
    "id": "67-f3e4b9"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O dia em que a internet acabou",
    "curto": "O dia sem internet",
    "emoji": "📖",
@@ -87,11 +176,12 @@
    "inicio": "Numa segunda-feira, todos os celulares da cidade ficam sem internet por uma semana…",
    "personagens": "uma família, um vizinho idoso, uma youtuber",
    "lugar": "uma cidade pequena",
+   "genero": "conto",
    "id": "67-0ea2a2"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "A porta que não existia ontem",
    "curto": "A porta misteriosa",
    "emoji": "📖",
@@ -99,11 +189,12 @@
    "inicio": "No corredor da escola aparece uma porta azul que ninguém tinha visto antes…",
    "personagens": "três amigos, o porteiro, uma voz misteriosa",
    "lugar": "a escola",
+   "genero": "conto",
    "id": "67-26fbfe"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O robô que queria ser gente",
    "curto": "Robô quer ser gente",
    "emoji": "📖",
@@ -111,11 +202,12 @@
    "inicio": "Um robô de limpeza começa a escrever poemas nas paredes…",
    "personagens": "o robô, uma cientista, uma criança",
    "lugar": "um laboratório",
+   "genero": "conto",
    "id": "67-b3a68d"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "A viagem no ônibus errado",
    "curto": "O ônibus errado",
    "emoji": "📖",
@@ -123,11 +215,12 @@
    "inicio": "Distraída com a música, uma menina pega o ônibus errado e desce num lugar desconhecido…",
    "personagens": "a menina, o motorista, uma vendedora de pastel",
    "lugar": "uma estrada no interior",
+   "genero": "conto",
    "id": "67-603544"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O cachorro que sabia demais",
    "curto": "O cachorro esperto",
    "emoji": "📖",
@@ -135,11 +228,12 @@
    "inicio": "O cachorro da rua começa a latir sempre que alguém mente…",
    "personagens": "o cachorro, a dona da padaria, um menino",
    "lugar": "uma rua movimentada",
+   "genero": "conto",
    "id": "67-37149b"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "A carta do futuro",
    "curto": "A carta do futuro",
    "emoji": "📖",
@@ -147,11 +241,12 @@
    "inicio": "Chega pelo correio uma carta escrita por você mesmo, daqui a 20 anos…",
    "personagens": "você, sua família, um carteiro",
    "lugar": "sua casa",
+   "genero": "conto",
    "id": "67-477ec8"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O campeonato da última chance",
    "curto": "A última chance",
    "emoji": "📖",
@@ -159,11 +254,12 @@
    "inicio": "O time da escola precisa vencer o último jogo para não acabar…",
    "personagens": "a capitã, o técnico, um rival",
    "lugar": "a quadra da escola",
+   "genero": "conto",
    "id": "67-60c68c"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O segredo da avó",
    "curto": "O segredo da avó",
    "emoji": "📖",
@@ -171,11 +267,12 @@
    "inicio": "Arrumando o sótão, os netos acham uma caixa trancada com o nome da avó…",
    "personagens": "dois netos, a avó, um antigo amigo dela",
    "lugar": "uma casa antiga",
+   "genero": "conto",
    "id": "67-50857c"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "A ilha que aparecia de madrugada",
    "curto": "A ilha da madrugada",
    "emoji": "📖",
@@ -183,11 +280,12 @@
    "inicio": "Pescadores contam que uma ilha surge no mar só às três da manhã…",
    "personagens": "uma pescadora, seu filho, um turista",
    "lugar": "uma vila de pescadores",
+   "genero": "conto",
    "id": "67-2c4774"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O aluno novo que não falava",
    "curto": "O aluno novo",
    "emoji": "📖",
@@ -195,11 +293,12 @@
    "inicio": "Chega à turma um aluno que se comunica só por desenhos…",
    "personagens": "o aluno novo, a professora, uma colega",
    "lugar": "a sala de aula",
+   "genero": "conto",
    "id": "67-e02f9a"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "A tempestade na festa junina",
    "curto": "Tempestade na festa",
    "emoji": "📖",
@@ -207,11 +306,12 @@
    "inicio": "Tudo pronto para a festa junina quando o céu fica preto…",
    "personagens": "a comissão da festa, o sanfoneiro, uma criança perdida",
    "lugar": "a quadra enfeitada",
+   "genero": "conto",
    "id": "67-a28ff7"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O celular que trocava de dono",
    "curto": "O celular trocado",
    "emoji": "📖",
@@ -219,11 +319,12 @@
    "inicio": "Um celular achado na praça mostra mensagens de pessoas diferentes a cada hora…",
    "personagens": "dois amigos, uma policial, o verdadeiro dono",
    "lugar": "a praça da cidade",
+   "genero": "conto",
    "id": "67-f30fce"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "A horta que cresceu em uma noite",
    "curto": "A horta mágica",
    "emoji": "📖",
@@ -231,11 +332,12 @@
    "inicio": "A turma planta sementes na escola e, no dia seguinte, a horta está gigante…",
    "personagens": "a turma, o diretor, um jardineiro",
    "lugar": "o pátio da escola",
+   "genero": "conto",
    "id": "67-77d618"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "O último dia de férias",
    "curto": "O último dia de férias",
    "emoji": "📖",
@@ -243,11 +345,12 @@
    "inicio": "No último dia das férias, um grupo de primos decide fazer algo inesquecível…",
    "personagens": "quatro primos, um tio atrapalhado, um vizinho bravo",
    "lugar": "um sítio",
+   "genero": "conto",
    "id": "67-f3bcc9"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
+   "tipo": "narrativo",
    "tema": "A estrela que caiu no quintal",
    "curto": "A estrela no quintal",
    "emoji": "📖",
@@ -255,11 +358,194 @@
    "inicio": "Uma luz cai no quintal durante a noite e começa a falar…",
    "personagens": "uma criança, a estrela, o irmão mais velho",
    "lugar": "um quintal no interior",
+   "genero": "conto",
    "id": "67-e402a0"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "narrativo",
+   "tema": "Professores por um dia",
+   "curto": "Os alunos dão aula",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “Professores por um dia”.",
+   "inicio": "Para comemorar o Dia do Professor, a diretora anuncia uma surpresa: hoje os alunos vão dar as aulas, e os professores vão ocupar as carteiras…",
+   "personagens": "a sua turma, a diretora, um professor que vira o aluno mais bagunceiro",
+   "lugar": "a escola",
+   "genero": "conto",
+   "id": "67-b0cb9e"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "O mistério dos lanches sumidos",
+   "curto": "Os lanches sumidos",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “O mistério dos lanches sumidos”.",
+   "inicio": "Toda sexta-feira, um lanche some de alguma mochila antes do recreio, e ninguém da turma consegue descobrir quem é o culpado…",
+   "personagens": "duas amigas detetives, o inspetor de alunos, um suspeito bem inesperado",
+   "lugar": "a sala de aula e o pátio da escola",
+   "genero": "conto",
+   "id": "67-5405d1"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A noite do acampamento na escola",
+   "curto": "Acampar na escola",
+   "emoji": "🌙",
+   "proposta": "Escreva uma história com o título “A noite do acampamento na escola”.",
+   "inicio": "A turma ganha permissão para acampar na quadra da escola, mas, às duas da manhã, alguém ouve passos no corredor escuro…",
+   "personagens": "a turma, o professor de Educação Física, o vigia noturno",
+   "lugar": "a escola, à noite",
+   "genero": "conto",
+   "id": "67-164425"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A festa que era para ser surpresa",
+   "curto": "A festa do vovô",
+   "emoji": "🎉",
+   "proposta": "Escreva uma história com o título “A festa que era para ser surpresa”.",
+   "inicio": "A família inteira prepara em segredo uma festa para os 80 anos do vovô, mas ele aparece uma hora antes do combinado…",
+   "personagens": "você, uma prima que não sabe guardar segredo, o vovô aniversariante",
+   "lugar": "a casa dos avós",
+   "genero": "conto",
+   "id": "67-a1c260"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A mudança para outra cidade",
+   "curto": "A mudança de cidade",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “A mudança para outra cidade”.",
+   "inicio": "A notícia chega durante o jantar: sua família vai se mudar para bem longe, e você tem só um mês para se despedir do bairro e dos amigos…",
+   "personagens": "você, seu melhor amigo, uma vizinha nova",
+   "lugar": "a cidade antiga e a cidade nova",
+   "genero": "conto",
+   "id": "67-c9c333"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A luz na casa vazia",
+   "curto": "A luz na casa vazia",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “A luz na casa vazia”.",
+   "inicio": "Dizem que a casa da esquina está vazia há anos, mas, toda noite, uma luz se acende na janela de cima…",
+   "personagens": "três amigos do bairro, uma senhora misteriosa, o dono da mercearia",
+   "lugar": "uma rua tranquila do bairro",
+   "genero": "conto",
+   "id": "67-b1fd6c"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A corrida de carrinhos de rolimã",
+   "curto": "A corrida de rolimã",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “A corrida de carrinhos de rolimã”.",
+   "inicio": "Todo ano, a ladeira do bairro vira pista para a grande corrida de carrinhos de rolimã, e desta vez você decide construir o seu…",
+   "personagens": "você, sua avó mecânica, o campeão do ano passado",
+   "lugar": "a ladeira do bairro",
+   "genero": "conto",
+   "id": "67-fc7620"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "O rio que amanheceu cor-de-rosa",
+   "curto": "O rio cor-de-rosa",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “O rio que amanheceu cor-de-rosa”.",
+   "inicio": "Num sábado, o rio que atravessa a cidade amanhece cor-de-rosa, e os pescadores dizem que os peixes sumiram…",
+   "personagens": "dois irmãos curiosos, uma bióloga, o pescador mais velho da cidade",
+   "lugar": "uma cidade pequena à beira do rio",
+   "genero": "conto",
+   "id": "67-e4d1ad"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A capivara que foi ao supermercado",
+   "curto": "Capivara no mercado",
+   "emoji": "🐾",
+   "proposta": "Escreva uma história com o título “A capivara que foi ao supermercado”.",
+   "inicio": "Bem na hora de maior movimento, uma capivara entra pela porta automática do supermercado e vai direto para a seção de frutas…",
+   "personagens": "você, o gerente do supermercado, uma bombeira",
+   "lugar": "o supermercado do bairro",
+   "genero": "conto",
+   "id": "67-90f5fd"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A língua secreta dos bichos",
+   "curto": "A língua dos bichos",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “A língua secreta dos bichos”.",
+   "inicio": "Depois de uma noite de lua cheia, você acorda entendendo tudo o que os animais dizem, até as reclamações do gato da vizinha…",
+   "personagens": "você, o gato da vizinha, um bem-te-vi fofoqueiro",
+   "lugar": "o quintal e a rua de casa",
+   "genero": "conto",
+   "id": "67-2d5f5e"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "O lápis que dava vida aos desenhos",
+   "curto": "O lápis mágico",
+   "emoji": "🎨",
+   "proposta": "Escreva uma história com o título “O lápis que dava vida aos desenhos”.",
+   "inicio": "Você compra, numa papelaria antiga, um lápis que parece comum, mas tudo o que desenha com ele ganha vida…",
+   "personagens": "você, seu irmão mais novo, o dono da papelaria",
+   "lugar": "a papelaria do bairro e a sua casa",
+   "genero": "conto",
+   "id": "67-c08d0f"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "O dia em que a gravidade tirou folga",
+   "curto": "A gravidade de folga",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “O dia em que a gravidade tirou folga”.",
+   "inicio": "Numa quarta-feira comum, tudo o que não está preso começa a flutuar: mochilas, merendas e até o diretor da escola…",
+   "personagens": "você, a professora de Ciências, o diretor flutuante",
+   "lugar": "a escola e a cidade",
+   "genero": "conto",
+   "id": "67-0abb5b"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A máquina do tempo do vizinho",
+   "curto": "A máquina do tempo",
+   "emoji": "📖",
+   "proposta": "Escreva uma história com o título “A máquina do tempo do vizinho”.",
+   "inicio": "O vizinho inventor viaja e pede que você regue as plantas da garagem, mas lá dentro há uma máquina cheia de botões piscando…",
+   "personagens": "você, um primo medroso, o vizinho inventor",
+   "lugar": "a garagem do vizinho e a época que você escolher",
+   "genero": "conto",
+   "id": "67-4b285c"
+  },
+  {
+   "nivel": "67",
+   "tipo": "narrativo",
+   "tema": "A primeira escola na Lua",
+   "curto": "A escola na Lua",
+   "emoji": "🚀",
+   "proposta": "Escreva uma história com o título “A primeira escola na Lua”.",
+   "inicio": "No ano de 2080, a sua turma é sorteada para passar uma semana estudando na primeira escola construída na Lua…",
+   "personagens": "a sua turma, uma professora astronauta, o piloto da nave",
+   "lugar": "uma base na Lua",
+   "genero": "conto",
+   "id": "67-728d44"
+  },
+  {
+   "nivel": "67",
+   "tipo": "argumentativo",
    "tema": "Celular na sala de aula: vilão ou aliado?",
    "curto": "Celular na aula",
    "emoji": "🏫",
@@ -285,11 +571,12 @@
     "alunos",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "67-7184df"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "O recreio deveria ser maior?",
    "curto": "Recreio maior?",
    "emoji": "🏫",
@@ -315,11 +602,12 @@
     "professores",
     "secretaria de educação"
    ],
+   "genero": "texto de opinião",
    "id": "67-219220"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Videogame: faz bem ou faz mal?",
    "curto": "Videogame",
    "emoji": "🎮",
@@ -345,11 +633,12 @@
     "criadores de jogos",
     "os próprios jogadores"
    ],
+   "genero": "texto de opinião",
    "id": "67-5ed798"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Animais de estimação: amor e responsabilidade",
    "curto": "Animais de estimação",
    "emoji": "♻️",
@@ -376,11 +665,12 @@
     "escolas",
     "veterinários"
    ],
+   "genero": "texto de opinião",
    "id": "67-355411"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Os super-heróis são bons exemplos?",
    "curto": "Super-heróis",
    "emoji": "🎭",
@@ -406,11 +696,12 @@
     "estúdios de cinema",
     "os próprios jovens"
    ],
+   "genero": "texto de opinião",
    "id": "67-16620a"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Uniforme escolar: sim ou não?",
    "curto": "Uniforme escolar",
    "emoji": "🏫",
@@ -435,11 +726,12 @@
     "famílias",
     "grêmio estudantil"
    ],
+   "genero": "texto de opinião",
    "id": "67-083c05"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Lanche saudável na cantina",
    "curto": "Lanche saudável",
    "emoji": "🏥",
@@ -465,11 +757,12 @@
     "escola",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "67-d0db5e"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Zoológicos devem continuar existindo?",
    "curto": "Zoológicos",
    "emoji": "🌳",
@@ -495,11 +788,12 @@
     "cientistas",
     "visitantes"
    ],
+   "genero": "texto de opinião",
    "id": "67-a77bce"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Lição de casa: ajuda ou atrapalha?",
    "curto": "Lição de casa",
    "emoji": "🏫",
@@ -524,11 +818,12 @@
     "famílias",
     "alunos"
    ],
+   "genero": "texto de opinião",
    "id": "67-f26cfd"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "O lixo da escola tem solução?",
    "curto": "Lixo da escola",
    "emoji": "🌳",
@@ -554,11 +849,12 @@
     "prefeitura",
     "merendeiras"
    ],
+   "genero": "texto de opinião",
    "id": "67-ae3280"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Amizade na era das redes",
    "curto": "Amizade e redes",
    "emoji": "👫",
@@ -583,11 +879,12 @@
     "os próprios jovens",
     "plataformas"
    ],
+   "genero": "texto de opinião",
    "id": "67-4d7843"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Esporte na escola: para todos ou só para os bons?",
    "curto": "Esporte para todos",
    "emoji": "⚽",
@@ -612,179 +909,12 @@
     "alunos",
     "prefeitura"
    ],
+   "genero": "texto de opinião",
    "id": "67-dee43a"
   },
   {
    "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "Professores por um dia",
-   "curto": "Os alunos dão aula",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “Professores por um dia”.",
-   "inicio": "Para comemorar o Dia do Professor, a diretora anuncia uma surpresa: hoje os alunos vão dar as aulas, e os professores vão ocupar as carteiras…",
-   "personagens": "a sua turma, a diretora, um professor que vira o aluno mais bagunceiro",
-   "lugar": "a escola",
-   "id": "67-b0cb9e"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "O mistério dos lanches sumidos",
-   "curto": "Os lanches sumidos",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “O mistério dos lanches sumidos”.",
-   "inicio": "Toda sexta-feira, um lanche some de alguma mochila antes do recreio, e ninguém da turma consegue descobrir quem é o culpado…",
-   "personagens": "duas amigas detetives, o inspetor de alunos, um suspeito bem inesperado",
-   "lugar": "a sala de aula e o pátio da escola",
-   "id": "67-5405d1"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A noite do acampamento na escola",
-   "curto": "Acampar na escola",
-   "emoji": "🌙",
-   "proposta": "Escreva uma história com o título “A noite do acampamento na escola”.",
-   "inicio": "A turma ganha permissão para acampar na quadra da escola, mas, às duas da manhã, alguém ouve passos no corredor escuro…",
-   "personagens": "a turma, o professor de Educação Física, o vigia noturno",
-   "lugar": "a escola, à noite",
-   "id": "67-164425"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A festa que era para ser surpresa",
-   "curto": "A festa do vovô",
-   "emoji": "🎉",
-   "proposta": "Escreva uma história com o título “A festa que era para ser surpresa”.",
-   "inicio": "A família inteira prepara em segredo uma festa para os 80 anos do vovô, mas ele aparece uma hora antes do combinado…",
-   "personagens": "você, uma prima que não sabe guardar segredo, o vovô aniversariante",
-   "lugar": "a casa dos avós",
-   "id": "67-a1c260"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A mudança para outra cidade",
-   "curto": "A mudança de cidade",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “A mudança para outra cidade”.",
-   "inicio": "A notícia chega durante o jantar: sua família vai se mudar para bem longe, e você tem só um mês para se despedir do bairro e dos amigos…",
-   "personagens": "você, seu melhor amigo, uma vizinha nova",
-   "lugar": "a cidade antiga e a cidade nova",
-   "id": "67-c9c333"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A luz na casa vazia",
-   "curto": "A luz na casa vazia",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “A luz na casa vazia”.",
-   "inicio": "Dizem que a casa da esquina está vazia há anos, mas, toda noite, uma luz se acende na janela de cima…",
-   "personagens": "três amigos do bairro, uma senhora misteriosa, o dono da mercearia",
-   "lugar": "uma rua tranquila do bairro",
-   "id": "67-b1fd6c"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A corrida de carrinhos de rolimã",
-   "curto": "A corrida de rolimã",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “A corrida de carrinhos de rolimã”.",
-   "inicio": "Todo ano, a ladeira do bairro vira pista para a grande corrida de carrinhos de rolimã, e desta vez você decide construir o seu…",
-   "personagens": "você, sua avó mecânica, o campeão do ano passado",
-   "lugar": "a ladeira do bairro",
-   "id": "67-fc7620"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "O rio que amanheceu cor-de-rosa",
-   "curto": "O rio cor-de-rosa",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “O rio que amanheceu cor-de-rosa”.",
-   "inicio": "Num sábado, o rio que atravessa a cidade amanhece cor-de-rosa, e os pescadores dizem que os peixes sumiram…",
-   "personagens": "dois irmãos curiosos, uma bióloga, o pescador mais velho da cidade",
-   "lugar": "uma cidade pequena à beira do rio",
-   "id": "67-e4d1ad"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A capivara que foi ao supermercado",
-   "curto": "Capivara no mercado",
-   "emoji": "🐾",
-   "proposta": "Escreva uma história com o título “A capivara que foi ao supermercado”.",
-   "inicio": "Bem na hora de maior movimento, uma capivara entra pela porta automática do supermercado e vai direto para a seção de frutas…",
-   "personagens": "você, o gerente do supermercado, uma bombeira",
-   "lugar": "o supermercado do bairro",
-   "id": "67-90f5fd"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A língua secreta dos bichos",
-   "curto": "A língua dos bichos",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “A língua secreta dos bichos”.",
-   "inicio": "Depois de uma noite de lua cheia, você acorda entendendo tudo o que os animais dizem, até as reclamações do gato da vizinha…",
-   "personagens": "você, o gato da vizinha, um bem-te-vi fofoqueiro",
-   "lugar": "o quintal e a rua de casa",
-   "id": "67-2d5f5e"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "O lápis que dava vida aos desenhos",
-   "curto": "O lápis mágico",
-   "emoji": "🎨",
-   "proposta": "Escreva uma história com o título “O lápis que dava vida aos desenhos”.",
-   "inicio": "Você compra, numa papelaria antiga, um lápis que parece comum, mas tudo o que desenha com ele ganha vida…",
-   "personagens": "você, seu irmão mais novo, o dono da papelaria",
-   "lugar": "a papelaria do bairro e a sua casa",
-   "id": "67-c08d0f"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "O dia em que a gravidade tirou folga",
-   "curto": "A gravidade de folga",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “O dia em que a gravidade tirou folga”.",
-   "inicio": "Numa quarta-feira comum, tudo o que não está preso começa a flutuar: mochilas, merendas e até o diretor da escola…",
-   "personagens": "você, a professora de Ciências, o diretor flutuante",
-   "lugar": "a escola e a cidade",
-   "id": "67-0abb5b"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A máquina do tempo do vizinho",
-   "curto": "A máquina do tempo",
-   "emoji": "📖",
-   "proposta": "Escreva uma história com o título “A máquina do tempo do vizinho”.",
-   "inicio": "O vizinho inventor viaja e pede que você regue as plantas da garagem, mas lá dentro há uma máquina cheia de botões piscando…",
-   "personagens": "você, um primo medroso, o vizinho inventor",
-   "lugar": "a garagem do vizinho e a época que você escolher",
-   "id": "67-4b285c"
-  },
-  {
-   "nivel": "67",
-   "tipo": "narrativa",
-   "tema": "A primeira escola na Lua",
-   "curto": "A escola na Lua",
-   "emoji": "🚀",
-   "proposta": "Escreva uma história com o título “A primeira escola na Lua”.",
-   "inicio": "No ano de 2080, a sua turma é sorteada para passar uma semana estudando na primeira escola construída na Lua…",
-   "personagens": "a sua turma, uma professora astronauta, o piloto da nave",
-   "lugar": "uma base na Lua",
-   "id": "67-728d44"
-  },
-  {
-   "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Os alunos deveriam ajudar a criar as regras da escola?",
    "curto": "Regras da escola",
    "emoji": "🗳️",
@@ -811,11 +941,12 @@
     "grêmio estudantil",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "67-ac7f12"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "O que a escola poderia melhorar para todos se sentirem bem?",
    "curto": "Melhorar a escola",
    "emoji": "🏫",
@@ -843,11 +974,12 @@
     "alunos",
     "secretaria de educação"
    ],
+   "genero": "texto de opinião",
    "id": "67-0b4e15"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Contar a um adulto é ser dedo-duro?",
    "curto": "Dedo-duro ou ajuda?",
    "emoji": "🤔",
@@ -873,11 +1005,12 @@
     "coordenação da escola",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "67-40fea5"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Qual é a idade certa para ter o primeiro celular?",
    "curto": "O primeiro celular",
    "emoji": "📱",
@@ -903,11 +1036,12 @@
     "empresas de tecnologia",
     "os próprios jovens"
    ],
+   "genero": "texto de opinião",
    "id": "67-5ae93a"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Os pais devem obrigar os filhos a provar comidas novas?",
    "curto": "Provar comidas novas",
    "emoji": "🍎",
@@ -933,11 +1067,12 @@
     "nutricionistas",
     "pediatras"
    ],
+   "genero": "texto de opinião",
    "id": "67-c139dc"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Árvores nas ruas: benefício ou problema?",
    "curto": "Árvores nas ruas",
    "emoji": "🌳",
@@ -964,11 +1099,12 @@
     "companhia de energia",
     "escolas"
    ],
+   "genero": "texto de opinião",
    "id": "67-d20977"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Fogos de artifício barulhentos deveriam ser proibidos?",
    "curto": "Fogos barulhentos",
    "emoji": "🐶",
@@ -994,11 +1130,12 @@
     "organizadores de festas",
     "moradores"
    ],
+   "genero": "texto de opinião",
    "id": "67-9c1fea"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "O futebol feminino deveria ter o mesmo espaço que o masculino?",
    "curto": "Futebol feminino",
    "emoji": "⚽",
@@ -1025,11 +1162,12 @@
     "escolas",
     "professores de Educação Física"
    ],
+   "genero": "texto de opinião",
    "id": "67-422d14"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Precisamos ter tudo o que está na moda?",
    "curto": "Seguir a moda?",
    "emoji": "🎁",
@@ -1055,11 +1193,12 @@
     "os próprios jovens",
     "empresas e anunciantes"
    ],
+   "genero": "texto de opinião",
    "id": "67-42b2dc"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "O livro é sempre melhor que o filme?",
    "curto": "Livro ou filme?",
    "emoji": "📚",
@@ -1085,11 +1224,12 @@
     "famílias",
     "cinemas"
    ],
+   "genero": "texto de opinião",
    "id": "67-826320"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Vale a pena explorar o espaço?",
    "curto": "Explorar o espaço",
    "emoji": "🌎",
@@ -1116,11 +1256,12 @@
     "universidades",
     "agências espaciais"
    ],
+   "genero": "texto de opinião",
    "id": "67-2231ad"
   },
   {
    "nivel": "67",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Os filhos devem ajudar nas tarefas domésticas?",
    "curto": "Ajudar em casa",
    "emoji": "🏠",
@@ -1145,11 +1286,12 @@
     "os próprios filhos",
     "escola"
    ],
+   "genero": "texto de opinião",
    "id": "67-9ee7aa"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Celular na sala de aula: vilão ou aliado?",
    "curto": "Celular na aula",
    "emoji": "🏫",
@@ -1175,11 +1317,12 @@
     "alunos",
     "famílias"
    ],
+   "genero": "artigo de opinião",
    "id": "89-7184df"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Videogame: faz bem ou faz mal?",
    "curto": "Videogame",
    "emoji": "🎮",
@@ -1205,11 +1348,12 @@
     "criadores de jogos",
     "os próprios jogadores"
    ],
+   "genero": "artigo de opinião",
    "id": "89-5ed798"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Uniforme escolar: sim ou não?",
    "curto": "Uniforme escolar",
    "emoji": "🏫",
@@ -1234,11 +1378,12 @@
     "famílias",
     "grêmio estudantil"
    ],
+   "genero": "artigo de opinião",
    "id": "89-083c05"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Lanche saudável na cantina",
    "curto": "Lanche saudável",
    "emoji": "🏥",
@@ -1264,11 +1409,12 @@
     "escola",
     "famílias"
    ],
+   "genero": "artigo de opinião",
    "id": "89-d0db5e"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Influenciadores mirins: brincadeira ou trabalho?",
    "curto": "Influenciadores mirins",
    "emoji": "📱",
@@ -1294,11 +1440,12 @@
     "Conselho Tutelar",
     "escola"
    ],
+   "genero": "artigo de opinião",
    "id": "89-062f17"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Zoológicos devem continuar existindo?",
    "curto": "Zoológicos",
    "emoji": "🌳",
@@ -1324,11 +1471,12 @@
     "cientistas",
     "visitantes"
    ],
+   "genero": "artigo de opinião",
    "id": "89-a77bce"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Lição de casa: ajuda ou atrapalha?",
    "curto": "Lição de casa",
    "emoji": "🏫",
@@ -1353,11 +1501,12 @@
     "famílias",
     "alunos"
    ],
+   "genero": "artigo de opinião",
    "id": "89-f26cfd"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O lixo da escola tem solução?",
    "curto": "Lixo da escola",
    "emoji": "🌳",
@@ -1383,11 +1532,12 @@
     "prefeitura",
     "merendeiras"
    ],
+   "genero": "artigo de opinião",
    "id": "89-ae3280"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Robôs e inteligência artificial na escola",
    "curto": "Robôs e IA na escola",
    "emoji": "📱",
@@ -1413,11 +1563,12 @@
     "Ministério da Educação",
     "alunos"
    ],
+   "genero": "artigo de opinião",
    "id": "89-39d39c"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Amizade na era das redes",
    "curto": "Amizade e redes",
    "emoji": "👫",
@@ -1442,11 +1593,12 @@
     "os próprios jovens",
     "plataformas"
    ],
+   "genero": "artigo de opinião",
    "id": "89-4d7843"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Esporte na escola: para todos ou só para os bons?",
    "curto": "Esporte para todos",
    "emoji": "⚽",
@@ -1471,11 +1623,12 @@
     "alunos",
     "prefeitura"
    ],
+   "genero": "artigo de opinião",
    "id": "89-dee43a"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Os desafios do uso consciente das redes sociais pelos jovens",
    "curto": "Redes sociais",
    "emoji": "📱",
@@ -1502,11 +1655,12 @@
     "plataformas digitais",
     "mídia"
    ],
+   "genero": "artigo de opinião",
    "id": "89-d53692"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A valorização da leitura na formação dos estudantes",
    "curto": "Leitura",
    "emoji": "📚",
@@ -1533,11 +1687,12 @@
     "famílias",
     "bibliotecas públicas"
    ],
+   "genero": "artigo de opinião",
    "id": "89-ec1e8c"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O combate ao desperdício de alimentos no Brasil",
    "curto": "Desperdício de comida",
    "emoji": "🌎",
@@ -1564,11 +1719,12 @@
     "ONGs e bancos de alimentos",
     "mídia"
    ],
+   "genero": "artigo de opinião",
    "id": "89-7f21c5"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A inclusão das pessoas com deficiência na escola",
    "curto": "Inclusão na escola",
    "emoji": "🗳️",
@@ -1595,11 +1751,12 @@
     "famílias",
     "mídia"
    ],
+   "genero": "artigo de opinião",
    "id": "89-d2c88a"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A importância da vacinação para a saúde coletiva",
    "curto": "Vacinação",
    "emoji": "🏥",
@@ -1626,11 +1783,12 @@
     "agentes comunitários de saúde",
     "famílias"
    ],
+   "genero": "artigo de opinião",
    "id": "89-44d926"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O lixo e a reciclagem nas cidades",
    "curto": "Lixo e reciclagem",
    "emoji": "🌳",
@@ -1657,11 +1815,12 @@
     "cooperativas de catadores",
     "população"
    ],
+   "genero": "artigo de opinião",
    "id": "89-8962cd"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O bullying nas escolas",
    "curto": "Bullying",
    "emoji": "📚",
@@ -1688,11 +1847,12 @@
     "grêmios estudantis",
     "plataformas digitais"
    ],
+   "genero": "artigo de opinião",
    "id": "89-c5484c"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A preservação da Amazônia",
    "curto": "Amazônia",
    "emoji": "🌳",
@@ -1719,11 +1879,12 @@
     "consumidores",
     "comunidades tradicionais"
    ],
+   "genero": "artigo de opinião",
    "id": "89-e73862"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Os golpes digitais e a segurança na internet",
    "curto": "Golpes digitais",
    "emoji": "📱",
@@ -1750,11 +1911,12 @@
     "mídia",
     "famílias"
    ],
+   "genero": "artigo de opinião",
    "id": "89-f85066"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O esporte como ferramenta de transformação social",
    "curto": "Esporte e sociedade",
    "emoji": "👥",
@@ -1781,11 +1943,12 @@
     "empresas",
     "ONGs"
    ],
+   "genero": "artigo de opinião",
    "id": "89-fc2901"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A falta de água e o uso consciente",
    "curto": "Falta de água",
    "emoji": "🌳",
@@ -1812,11 +1975,12 @@
     "agricultores",
     "população"
    ],
+   "genero": "artigo de opinião",
    "id": "89-2e94f5"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Artes e música na escola: tão importantes quanto Matemática e Português?",
    "curto": "Artes na escola",
    "emoji": "🎨",
@@ -1844,11 +2008,12 @@
     "famílias",
     "artistas da comunidade"
    ],
+   "genero": "artigo de opinião",
    "id": "89-1a592b"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Provas: a melhor forma de avaliar a aprendizagem?",
    "curto": "Provas e avaliação",
    "emoji": "📝",
@@ -1876,11 +2041,12 @@
     "famílias",
     "secretaria de educação"
    ],
+   "genero": "artigo de opinião",
    "id": "89-4e14ee"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Escola em tempo integral: mais aprendizagem ou mais cansaço?",
    "curto": "Tempo integral",
    "emoji": "🎒",
@@ -1908,11 +2074,12 @@
     "famílias",
     "alunos"
    ],
+   "genero": "artigo de opinião",
    "id": "89-22cf8c"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Redes sociais só a partir dos 16 anos: proteção ou exagero?",
    "curto": "Redes só aos 16?",
    "emoji": "🔒",
@@ -1940,11 +2107,12 @@
     "governo",
     "os próprios adolescentes"
    ],
+   "genero": "artigo de opinião",
    "id": "89-4e09cd"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Notícias falsas: a responsabilidade é das plataformas ou de quem compartilha?",
    "curto": "Notícias falsas",
    "emoji": "📰",
@@ -1972,11 +2140,12 @@
     "imprensa",
     "agências de checagem"
    ],
+   "genero": "artigo de opinião",
    "id": "89-05b9f6"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Desafios virais na internet: diversão ou perigo?",
    "curto": "Desafios virais",
    "emoji": "📷",
@@ -2004,11 +2173,12 @@
     "influenciadores",
     "os próprios jovens"
    ],
+   "genero": "artigo de opinião",
    "id": "89-978cf9"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Sonho de ser atleta: dá para conciliar treinos e estudos?",
    "curto": "Treinos e estudos",
    "emoji": "🏆",
@@ -2036,11 +2206,12 @@
     "federações esportivas",
     "os próprios atletas"
    ],
+   "genero": "artigo de opinião",
    "id": "89-93c197"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Racismo no futebol: só punir resolve?",
    "curto": "Racismo no futebol",
    "emoji": "✊",
@@ -2068,11 +2239,12 @@
     "escolas",
     "Justiça"
    ],
+   "genero": "artigo de opinião",
    "id": "89-cd6259"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A propaganda de apostas on-line deveria ser proibida?",
    "curto": "Propaganda de apostas",
    "emoji": "📱",
@@ -2100,11 +2272,12 @@
     "famílias",
     "escola"
    ],
+   "genero": "artigo de opinião",
    "id": "89-63bf6f"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A saúde mental dos adolescentes e o papel da escola",
    "curto": "Saúde mental na escola",
    "emoji": "💙",
@@ -2132,11 +2305,12 @@
     "rede de saúde (SUS)",
     "os próprios alunos"
    ],
+   "genero": "artigo de opinião",
    "id": "89-9c6ae9"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "As aulas deveriam começar mais tarde para os adolescentes?",
    "curto": "Aulas mais tarde",
    "emoji": "😴",
@@ -2164,11 +2338,12 @@
     "prefeituras",
     "os próprios alunos"
    ],
+   "genero": "artigo de opinião",
    "id": "89-8e212a"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Padrões de beleza nas redes sociais: inspiração ou pressão?",
    "curto": "Padrões de beleza",
    "emoji": "🙂",
@@ -2196,11 +2371,12 @@
     "escola",
     "famílias"
    ],
+   "genero": "artigo de opinião",
    "id": "89-4b0ca0"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Moda rápida e barata: quem paga a conta?",
    "curto": "Moda rápida",
    "emoji": "♻️",
@@ -2228,11 +2404,12 @@
     "escola",
     "brechós e costureiras"
    ],
+   "genero": "artigo de opinião",
    "id": "89-c7e49d"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O papel dos jovens no combate à crise climática",
    "curto": "Jovens e o clima",
    "emoji": "🌎",
@@ -2260,11 +2437,12 @@
     "jovens e grêmios estudantis",
     "famílias"
    ],
+   "genero": "artigo de opinião",
    "id": "89-ab1a7e"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Testes em animais: a ciência ainda precisa deles?",
    "curto": "Testes em animais",
    "emoji": "🐾",
@@ -2292,11 +2470,12 @@
     "órgãos de fiscalização",
     "consumidores"
    ],
+   "genero": "artigo de opinião",
    "id": "89-d895da"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Educação financeira: a escola deve ensinar a lidar com dinheiro?",
    "curto": "Educação financeira",
    "emoji": "💰",
@@ -2324,11 +2503,12 @@
     "famílias",
     "bancos"
    ],
+   "genero": "artigo de opinião",
    "id": "89-e8b83c"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Existe profissão de homem e profissão de mulher?",
    "curto": "Profissão tem gênero?",
    "emoji": "👫",
@@ -2356,11 +2536,12 @@
     "meios de comunicação",
     "os próprios jovens"
    ],
+   "genero": "artigo de opinião",
    "id": "89-662140"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Ciclovias: a cidade deve dar mais espaço às bicicletas?",
    "curto": "Ciclovias",
    "emoji": "🚲",
@@ -2388,11 +2569,12 @@
     "ciclistas",
     "escolas"
    ],
+   "genero": "artigo de opinião",
    "id": "89-224378"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O transporte público deveria ser gratuito para estudantes?",
    "curto": "Passe livre estudantil",
    "emoji": "🚌",
@@ -2420,11 +2602,12 @@
     "escolas",
     "grêmios estudantis"
    ],
+   "genero": "artigo de opinião",
    "id": "89-6bcc05"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Do funk à música clássica: todo estilo musical merece respeito?",
    "curto": "Gosto musical",
    "emoji": "🎧",
@@ -2452,11 +2635,12 @@
     "famílias",
     "os próprios jovens"
    ],
+   "genero": "artigo de opinião",
    "id": "89-0a4e06"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Cientistas deveriam ser tão admirados quanto atletas e influenciadores?",
    "curto": "Valorizar cientistas",
    "emoji": "🔬",
@@ -2484,11 +2668,12 @@
     "escolas",
     "os próprios jovens"
    ],
+   "genero": "artigo de opinião",
    "id": "89-667754"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Votar aos 16 anos: os jovens estão preparados?",
    "curto": "Voto aos 16",
    "emoji": "🗳️",
@@ -2516,11 +2701,12 @@
     "grêmios estudantis",
     "os próprios jovens"
    ],
+   "genero": "artigo de opinião",
    "id": "89-9823dc"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Ser jovem aprendiz a partir dos 14 anos: vale a pena?",
    "curto": "Jovem aprendiz",
    "emoji": "💼",
@@ -2548,11 +2734,12 @@
     "Ministério do Trabalho e Emprego",
     "Conselho Tutelar"
    ],
+   "genero": "artigo de opinião",
    "id": "89-f613f9"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "O trabalho voluntário deveria ser obrigatório na escola?",
    "curto": "Voluntariado",
    "emoji": "❤️",
@@ -2580,11 +2767,12 @@
     "famílias",
     "comunidade do bairro"
    ],
+   "genero": "artigo de opinião",
    "id": "89-da1143"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "Escolher a profissão no fim do 9º ano: cedo demais?",
    "curto": "Escolha da profissão",
    "emoji": "🎓",
@@ -2612,11 +2800,12 @@
     "empresas e universidades",
     "os próprios alunos"
    ],
+   "genero": "artigo de opinião",
    "id": "89-0afd87"
   },
   {
    "nivel": "89",
-   "tipo": "artigo",
+   "tipo": "argumentativo",
    "tema": "A venda de energéticos a adolescentes deveria ser proibida?",
    "curto": "Energéticos",
    "emoji": "⚡",
@@ -2644,11 +2833,207 @@
     "famílias",
     "escola"
    ],
+   "genero": "artigo de opinião",
    "id": "89-94bc7c"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "narrativo",
+   "tema": "O primeiro dia de aula aos 50 anos",
+   "curto": "Aula aos 50 anos",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “O primeiro dia de aula aos 50 anos”.",
+   "inicio": "Depois de 35 anos longe da escola, alguém entra na sala com o caderno novo e as mãos tremendo…",
+   "personagens": "a estudante, a professora, um colega mais jovem",
+   "lugar": "uma escola à noite",
+   "genero": "relato",
+   "id": "ejaf-1774b2"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A marmita trocada",
+   "curto": "A marmita trocada",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A marmita trocada”.",
+   "inicio": "No refeitório da fábrica, duas marmitas iguais são trocadas por engano…",
+   "personagens": "dois operários, a cozinheira, o chefe",
+   "lugar": "uma fábrica",
+   "genero": "relato",
+   "id": "ejaf-df1df9"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "O ônibus que quebrou na chuva",
+   "curto": "Ônibus na chuva",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “O ônibus que quebrou na chuva”.",
+   "inicio": "Às 6 da manhã, o ônibus lotado para no meio da estrada debaixo de um temporal…",
+   "personagens": "o motorista, uma enfermeira, um vendedor ambulante",
+   "lugar": "uma estrada da periferia",
+   "genero": "relato",
+   "id": "ejaf-375034"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A carta que nunca foi enviada",
+   "curto": "A carta não enviada",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A carta que nunca foi enviada”.",
+   "inicio": "Arrumando uma gaveta, alguém encontra uma carta escrita há 30 anos e nunca enviada…",
+   "personagens": "quem escreveu, o destinatário, um neto curioso",
+   "lugar": "uma casa simples",
+   "genero": "relato",
+   "id": "ejaf-c5e7c9"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A receita da mãe",
+   "curto": "A receita da mãe",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A receita da mãe”.",
+   "inicio": "A receita de bolo da família se perdeu e a festa é amanhã…",
+   "personagens": "três irmãos, uma vizinha antiga, a padeira do bairro",
+   "lugar": "uma cozinha e o bairro",
+   "genero": "relato",
+   "id": "ejaf-ce9f5f"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A entrevista de emprego",
+   "curto": "A entrevista de emprego",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A entrevista de emprego”.",
+   "inicio": "No dia da entrevista mais importante da vida, tudo começa a dar errado…",
+   "personagens": "o candidato, a recrutadora, um desconhecido que ajuda",
+   "lugar": "o centro da cidade",
+   "genero": "relato",
+   "id": "ejaf-91230e"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "O vizinho da feira",
+   "curto": "O vizinho da feira",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “O vizinho da feira”.",
+   "inicio": "Toda sexta, o feirante guarda a melhor fruta para uma cliente que, um dia, não aparece…",
+   "personagens": "o feirante, a cliente, a filha dela",
+   "lugar": "uma feira livre",
+   "genero": "relato",
+   "id": "ejaf-5ade7c"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A chegada à cidade grande",
+   "curto": "A chegada à cidade",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A chegada à cidade grande”.",
+   "inicio": "Desci do ônibus na rodoviária com uma mala, um endereço anotado num papel e o coração apertado de saudade…",
+   "personagens": "o recém-chegado, um primo que já morava na cidade, um desconhecido prestativo",
+   "lugar": "a rodoviária e um bairro da cidade grande",
+   "genero": "relato",
+   "id": "ejaf-6b872a"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "O primeiro salário",
+   "curto": "O primeiro salário",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “O primeiro salário”.",
+   "inicio": "Quando recebi o meu primeiro salário, contei o dinheiro três vezes e já sabia exatamente o que ia fazer com ele…",
+   "personagens": "o jovem trabalhador, a mãe, um colega de trabalho",
+   "lugar": "o local de trabalho e a casa da família",
+   "genero": "relato",
+   "id": "ejaf-b91587"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A chave da casa nova",
+   "curto": "A chave da casa nova",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A chave da casa nova”.",
+   "inicio": "Depois de muitos anos pagando aluguel, a família finalmente recebeu a chave da casa própria, mas ainda não tinha nem um sofá…",
+   "personagens": "o casal, os filhos, os novos vizinhos",
+   "lugar": "uma casa nova em um bairro desconhecido",
+   "genero": "relato",
+   "id": "ejaf-4e7957"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "O mutirão da pracinha",
+   "curto": "O mutirão da pracinha",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “O mutirão da pracinha”.",
+   "inicio": "Cansados de ver a pracinha abandonada, os moradores marcaram um mutirão para domingo de manhã, mas, na hora combinada, só três pessoas apareceram…",
+   "personagens": "uma moradora animada, um senhor desconfiado, as crianças da rua",
+   "lugar": "uma praça do bairro",
+   "genero": "relato",
+   "id": "ejaf-0693cc"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "O professor de dez anos",
+   "curto": "Aulas com o neto",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “O professor de dez anos”.",
+   "inicio": "O meu neto de dez anos virou meu professor de celular: todos os dias, depois do almoço, ele me ensinava um botão novo…",
+   "personagens": "o avô (ou a avó), o neto, a vizinha curiosa",
+   "lugar": "a sala de uma casa",
+   "genero": "relato",
+   "id": "ejaf-5b3b12"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A rua onde eu cresci",
+   "curto": "A rua onde eu cresci",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A rua onde eu cresci”.",
+   "inicio": "Voltei à rua onde passei a infância e quase nada estava igual, mas o cheiro de pão da padaria da esquina continuava o mesmo…",
+   "personagens": "quem voltou, um amigo de infância, o dono da padaria",
+   "lugar": "a rua de um bairro antigo",
+   "genero": "relato",
+   "id": "ejaf-2896e1"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "Quem me ensinou o ofício",
+   "curto": "Aprendendo o ofício",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “Quem me ensinou o ofício”.",
+   "inicio": "No primeiro dia na obra, eu não sabia nem segurar a colher de pedreiro, até que um senhor de mãos calejadas resolveu me ensinar…",
+   "personagens": "o aprendiz, o mestre de obras, os colegas da obra",
+   "lugar": "uma construção na cidade",
+   "genero": "relato",
+   "id": "ejaf-cb4e68"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "narrativo",
+   "tema": "A festa surpresa da avó",
+   "curto": "A festa surpresa",
+   "emoji": "📖",
+   "proposta": "Escreva uma história (ou um relato) com o título “A festa surpresa da avó”.",
+   "inicio": "A família passou um mês inteiro preparando em segredo a festa de 70 anos da avó, mas, no grande dia, ela resolveu sair de casa bem na hora errada…",
+   "personagens": "a avó, os filhos e os netos, uma vizinha que não guarda segredo",
+   "lugar": "a casa da família",
+   "genero": "relato",
+   "id": "ejaf-ab5666"
+  },
+  {
+   "nivel": "ejaf",
+   "tipo": "argumentativo",
    "tema": "Voltar a estudar depois de adulto",
    "curto": "Voltar a estudar",
    "emoji": "📚",
@@ -2674,11 +3059,12 @@
     "empresas",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-47b846"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "O trabalho informal e os direitos do trabalhador",
    "curto": "Trabalho informal",
    "emoji": "💼",
@@ -2704,11 +3090,12 @@
     "sindicatos",
     "trabalhadores"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-37e746"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "O preço dos alimentos e o orçamento da família",
    "curto": "Preço dos alimentos",
    "emoji": "💰",
@@ -2734,11 +3121,12 @@
     "famílias",
     "escolas"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-9790a2"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "A importância do SUS",
    "curto": "O SUS",
    "emoji": "🏥",
@@ -2764,11 +3152,12 @@
     "população",
     "conselhos de saúde"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-a54dbe"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Golpes pelo celular contra adultos e idosos",
    "curto": "Golpes pelo celular",
    "emoji": "📱",
@@ -2794,11 +3183,12 @@
     "famílias",
     "mídia"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-ef0648"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Transporte público para quem trabalha",
    "curto": "Transporte público",
    "emoji": "🚌",
@@ -2824,11 +3214,12 @@
     "governo",
     "população"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-343e9d"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Mulheres, trabalho e a dupla jornada",
    "curto": "Dupla jornada",
    "emoji": "👥",
@@ -2854,11 +3245,12 @@
     "empresas",
     "escolas"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-95edde"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Ler e escrever para exercer a cidadania",
    "curto": "Ler e escrever",
    "emoji": "🗳️",
@@ -2884,11 +3276,12 @@
     "bibliotecas",
     "empresas"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-78936f"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "A violência no bairro e a segurança das famílias",
    "curto": "Segurança no bairro",
    "emoji": "🚌",
@@ -2913,11 +3306,12 @@
     "associações de moradores",
     "escolas"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-d5f7f4"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "A aposentadoria e o futuro do trabalhador",
    "curto": "Aposentadoria",
    "emoji": "💼",
@@ -2943,95 +3337,12 @@
     "empresas",
     "trabalhadores"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-1774e0"
   },
   {
    "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "O primeiro dia de aula aos 50 anos",
-   "curto": "Aula aos 50 anos",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “O primeiro dia de aula aos 50 anos”.",
-   "inicio": "Depois de 35 anos longe da escola, alguém entra na sala com o caderno novo e as mãos tremendo…",
-   "personagens": "a estudante, a professora, um colega mais jovem",
-   "lugar": "uma escola à noite",
-   "id": "ejaf-1774b2"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A marmita trocada",
-   "curto": "A marmita trocada",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A marmita trocada”.",
-   "inicio": "No refeitório da fábrica, duas marmitas iguais são trocadas por engano…",
-   "personagens": "dois operários, a cozinheira, o chefe",
-   "lugar": "uma fábrica",
-   "id": "ejaf-df1df9"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "O ônibus que quebrou na chuva",
-   "curto": "Ônibus na chuva",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “O ônibus que quebrou na chuva”.",
-   "inicio": "Às 6 da manhã, o ônibus lotado para no meio da estrada debaixo de um temporal…",
-   "personagens": "o motorista, uma enfermeira, um vendedor ambulante",
-   "lugar": "uma estrada da periferia",
-   "id": "ejaf-375034"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A carta que nunca foi enviada",
-   "curto": "A carta não enviada",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A carta que nunca foi enviada”.",
-   "inicio": "Arrumando uma gaveta, alguém encontra uma carta escrita há 30 anos e nunca enviada…",
-   "personagens": "quem escreveu, o destinatário, um neto curioso",
-   "lugar": "uma casa simples",
-   "id": "ejaf-c5e7c9"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A receita da mãe",
-   "curto": "A receita da mãe",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A receita da mãe”.",
-   "inicio": "A receita de bolo da família se perdeu e a festa é amanhã…",
-   "personagens": "três irmãos, uma vizinha antiga, a padeira do bairro",
-   "lugar": "uma cozinha e o bairro",
-   "id": "ejaf-ce9f5f"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A entrevista de emprego",
-   "curto": "A entrevista de emprego",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A entrevista de emprego”.",
-   "inicio": "No dia da entrevista mais importante da vida, tudo começa a dar errado…",
-   "personagens": "o candidato, a recrutadora, um desconhecido que ajuda",
-   "lugar": "o centro da cidade",
-   "id": "ejaf-91230e"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "O vizinho da feira",
-   "curto": "O vizinho da feira",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “O vizinho da feira”.",
-   "inicio": "Toda sexta, o feirante guarda a melhor fruta para uma cliente que, um dia, não aparece…",
-   "personagens": "o feirante, a cliente, a filha dela",
-   "lugar": "uma feira livre",
-   "id": "ejaf-5ade7c"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Vale a pena abrir o próprio negócio?",
    "curto": "O próprio negócio",
    "emoji": "💰",
@@ -3058,11 +3369,12 @@
     "prefeituras",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-c65c30"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Produto com defeito: reclamar ou deixar para lá?",
    "curto": "Direito do consumidor",
    "emoji": "📦",
@@ -3089,11 +3401,12 @@
     "Procon",
     "Juizado Especial (pequenas causas)"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-953976"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Saúde mental: por que ainda é difícil pedir ajuda?",
    "curto": "Saúde mental",
    "emoji": "💙",
@@ -3121,11 +3434,12 @@
     "escolas",
     "governo"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-ef0d24"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Educar os filhos: tarefa da família ou da escola?",
    "curto": "Família e escola",
    "emoji": "👪",
@@ -3152,11 +3466,12 @@
     "empresas",
     "governo"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-fa71f7"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Moradia digna é só ter um teto?",
    "curto": "Moradia digna",
    "emoji": "🏠",
@@ -3183,11 +3498,12 @@
     "companhias de água e esgoto",
     "associações de moradores"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-8c3fcf"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Ir de bicicleta para o trabalho: boa ideia ou perigo?",
    "curto": "Bicicleta na cidade",
    "emoji": "🚲",
@@ -3215,11 +3531,12 @@
     "empresas",
     "agentes de trânsito"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-19d288"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Comer bem custa caro?",
    "curto": "Comer bem custa caro?",
    "emoji": "🍎",
@@ -3247,11 +3564,12 @@
     "feiras e mercados",
     "governo"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-189f5e"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Violência contra a mulher: devemos “meter a colher”?",
    "curto": "Violência doméstica",
    "emoji": "🛡️",
@@ -3279,11 +3597,12 @@
     "centros de referência da mulher",
     "escolas"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-6a759d"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Viver sem documentos é viver sem direitos?",
    "curto": "Documentos e direitos",
    "emoji": "📝",
@@ -3311,11 +3630,12 @@
     "escolas da EJA",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-039cdf"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Tudo pelo aplicativo: a tecnologia facilita ou exclui?",
    "curto": "Tudo pelo aplicativo",
    "emoji": "📱",
@@ -3343,11 +3663,12 @@
     "bibliotecas e centros comunitários",
     "famílias"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-bff8cb"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Cuidar dos pais idosos é dever só da família?",
    "curto": "Cuidar dos idosos",
    "emoji": "👵",
@@ -3375,11 +3696,12 @@
     "centros de convivência",
     "vizinhos"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-fae528"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Lazer é luxo ou direito?",
    "curto": "Lazer: luxo ou direito",
    "emoji": "🎭",
@@ -3407,11 +3729,12 @@
     "associações de moradores",
     "artistas do bairro"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-85b920"
   },
   {
    "nivel": "ejaf",
-   "tipo": "opiniao",
+   "tipo": "argumentativo",
    "tema": "Árvore na calçada: sombra boa ou dor de cabeça?",
    "curto": "Árvores no bairro",
    "emoji": "🌳",
@@ -3439,107 +3762,77 @@
     "companhia de energia",
     "associações de moradores"
    ],
+   "genero": "texto de opinião",
    "id": "ejaf-60dbfb"
   },
   {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A chegada à cidade grande",
-   "curto": "A chegada à cidade",
+   "nivel": "ejam",
+   "tipo": "narrativo",
+   "tema": "O apagão digital de 2040",
+   "curto": "O apagão digital de 2040",
    "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A chegada à cidade grande”.",
-   "inicio": "Desci do ônibus na rodoviária com uma mala, um endereço anotado num papel e o coração apertado de saudade…",
-   "personagens": "o recém-chegado, um primo que já morava na cidade, um desconhecido prestativo",
-   "lugar": "a rodoviária e um bairro da cidade grande",
-   "id": "ejaf-6b872a"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "O primeiro salário",
-   "curto": "O primeiro salário",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “O primeiro salário”.",
-   "inicio": "Quando recebi o meu primeiro salário, contei o dinheiro três vezes e já sabia exatamente o que ia fazer com ele…",
-   "personagens": "o jovem trabalhador, a mãe, um colega de trabalho",
-   "lugar": "o local de trabalho e a casa da família",
-   "id": "ejaf-b91587"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A chave da casa nova",
-   "curto": "A chave da casa nova",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A chave da casa nova”.",
-   "inicio": "Depois de muitos anos pagando aluguel, a família finalmente recebeu a chave da casa própria, mas ainda não tinha nem um sofá…",
-   "personagens": "o casal, os filhos, os novos vizinhos",
-   "lugar": "uma casa nova em um bairro desconhecido",
-   "id": "ejaf-4e7957"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "O mutirão da pracinha",
-   "curto": "O mutirão da pracinha",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “O mutirão da pracinha”.",
-   "inicio": "Cansados de ver a pracinha abandonada, os moradores marcaram um mutirão para domingo de manhã, mas, na hora combinada, só três pessoas apareceram…",
-   "personagens": "uma moradora animada, um senhor desconfiado, as crianças da rua",
-   "lugar": "uma praça do bairro",
-   "id": "ejaf-0693cc"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "O professor de dez anos",
-   "curto": "Aulas com o neto",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “O professor de dez anos”.",
-   "inicio": "O meu neto de dez anos virou meu professor de celular: todos os dias, depois do almoço, ele me ensinava um botão novo…",
-   "personagens": "o avô (ou a avó), o neto, a vizinha curiosa",
-   "lugar": "a sala de uma casa",
-   "id": "ejaf-5b3b12"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A rua onde eu cresci",
-   "curto": "A rua onde eu cresci",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A rua onde eu cresci”.",
-   "inicio": "Voltei à rua onde passei a infância e quase nada estava igual, mas o cheiro de pão da padaria da esquina continuava o mesmo…",
-   "personagens": "quem voltou, um amigo de infância, o dono da padaria",
-   "lugar": "a rua de um bairro antigo",
-   "id": "ejaf-2896e1"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "Quem me ensinou o ofício",
-   "curto": "Aprendendo o ofício",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “Quem me ensinou o ofício”.",
-   "inicio": "No primeiro dia na obra, eu não sabia nem segurar a colher de pedreiro, até que um senhor de mãos calejadas resolveu me ensinar…",
-   "personagens": "o aprendiz, o mestre de obras, os colegas da obra",
-   "lugar": "uma construção na cidade",
-   "id": "ejaf-cb4e68"
-  },
-  {
-   "nivel": "ejaf",
-   "tipo": "narrativa",
-   "tema": "A festa surpresa da avó",
-   "curto": "A festa surpresa",
-   "emoji": "📖",
-   "proposta": "Escreva uma história (ou um relato) com o título “A festa surpresa da avó”.",
-   "inicio": "A família passou um mês inteiro preparando em segredo a festa de 70 anos da avó, mas, no grande dia, ela resolveu sair de casa bem na hora errada…",
-   "personagens": "a avó, os filhos e os netos, uma vizinha que não guarda segredo",
-   "lugar": "a casa da família",
-   "id": "ejaf-ab5666"
+   "genero": "conto",
+   "proposta": "Escreva um conto com o título “O apagão digital de 2040”.",
+   "inicio": "Em 2040, toda a internet do planeta desliga por três dias…",
+   "personagens": "uma estudante, um avô, uma programadora",
+   "lugar": "uma grande cidade",
+   "id": "ejam-ecd8e2"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "narrativo",
+   "tema": "O voto decisivo",
+   "curto": "O voto decisivo",
+   "emoji": "📖",
+   "genero": "conto",
+   "proposta": "Escreva um conto com o título “O voto decisivo”.",
+   "inicio": "A eleição da cidade termina empatada e um único voto, contado por último, vai decidir tudo…",
+   "personagens": "uma mesária, dois candidatos, um eleitor de 16 anos",
+   "lugar": "uma seção eleitoral",
+   "id": "ejam-7c977f"
+  },
+  {
+   "nivel": "ejam",
+   "tipo": "narrativo",
+   "tema": "A cidade sem plástico",
+   "curto": "A cidade sem plástico",
+   "emoji": "📖",
+   "genero": "conto",
+   "proposta": "Escreva um conto com o título “A cidade sem plástico”.",
+   "inicio": "Uma lei proíbe todo o plástico da cidade a partir da meia-noite…",
+   "personagens": "uma comerciante, um catador, uma vereadora",
+   "lugar": "uma cidade litorânea",
+   "id": "ejam-1c53b5"
+  },
+  {
+   "nivel": "ejam",
+   "tipo": "narrativo",
+   "tema": "A inteligência artificial que pediu férias",
+   "curto": "A inteligência…",
+   "emoji": "📖",
+   "genero": "conto",
+   "proposta": "Escreva um conto com o título “A inteligência artificial que pediu férias”.",
+   "inicio": "A assistente virtual mais usada do país anuncia que não vai trabalhar na semana que vem…",
+   "personagens": "a IA, uma engenheira, uma família dependente da tecnologia",
+   "lugar": "o Brasil do futuro",
+   "id": "ejam-ecd5ff"
+  },
+  {
+   "nivel": "ejam",
+   "tipo": "narrativo",
+   "tema": "O último dia da escola antiga",
+   "curto": "O último dia da…",
+   "emoji": "📖",
+   "genero": "conto",
+   "proposta": "Escreva um conto com o título “O último dia da escola antiga”.",
+   "inicio": "A escola vai ser demolida, e os ex-alunos de várias gerações se encontram no pátio…",
+   "personagens": "uma ex-aluna idosa, o diretor, uma aluna atual",
+   "lugar": "uma escola centenária",
+   "id": "ejam-508f16"
+  },
+  {
+   "nivel": "ejam",
+   "tipo": "dissertativo",
    "tema": "Desafios para o cuidado com a saúde mental dos jovens no Brasil",
    "curto": "Saúde mental dos jovens",
    "emoji": "💙",
@@ -3578,11 +3871,12 @@
     "Fuga ao tema: tratar de outro assunto (por exemplo, a qualidade da merenda escolar) sem abordar a saúde mental dos jovens.",
     "Tema sensível: evite termos como “louco” ou “fraco”, não exponha casos pessoais e não descreva formas de autolesão; a proposta deve respeitar os direitos humanos."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-09aa63"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para o uso consciente da internet e das redes sociais",
    "curto": "Internet consciente",
    "emoji": "📱",
@@ -3621,11 +3915,12 @@
     "Fuga ao tema: falar de outro assunto, como o hábito de leitura de livros impressos, sem relacioná-lo à internet e às redes sociais.",
     "Evite propostas vagas ou extremas, como “proibir a internet” ou “acabar com as redes”; prefira caminhos possíveis: educar, proteger dados e responsabilizar."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-5ba17f"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "O combate à desinformação e às fake news no Brasil",
    "curto": "Fake news",
    "emoji": "📰",
@@ -3664,11 +3959,12 @@
     "Fuga ao tema: escrever, por exemplo, sobre a falta de acesso à internet no campo, sem tratar de notícias falsas.",
     "Não use exemplos partidários nem proponha censura ou punição a quem pensa diferente: o combate deve respeitar a liberdade de expressão e os direitos humanos."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-26a103"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desperdício de alimentos e insegurança alimentar no Brasil",
    "curto": "Desperdício e fome",
    "emoji": "🍽️",
@@ -3707,11 +4003,12 @@
     "Fuga ao tema: escrever sobre outro assunto, como a poluição dos rios, sem tratar de desperdício de alimentos nem de fome.",
     "Respeite quem passa fome: não culpe os pobres nem proponha doar comida estragada; doação exige alimento seguro e tratamento digno."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-1659cc"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para enfrentar a violência contra a mulher no Brasil",
    "curto": "Violência contra a mulher",
    "emoji": "⚖️",
@@ -3750,11 +4047,12 @@
     "Fuga ao tema: escrever sobre outro assunto, como o trânsito nas grandes cidades, sem tratar da violência contra a mulher.",
     "Tema sensível: não culpe a vítima (“ela provocou”, “por que não saiu?”), evite descrições violentas e não proponha justiça com as próprias mãos."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-b8f9cf"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a inclusão de pessoas com deficiência no Brasil",
    "curto": "Inclusão de PcD",
    "emoji": "♿",
@@ -3793,11 +4091,12 @@
     "Fuga ao tema: escrever sobre outro assunto, como o preço das passagens de ônibus, sem relacioná-lo às pessoas com deficiência.",
     "Use “pessoa com deficiência”. Evite “portador de deficiência”, “deficiente”, “especial” ou “doente”, e não trate a pessoa como “coitada” nem como “super-herói”."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-84541c"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para combater o racismo no Brasil",
    "curto": "Combate ao racismo",
    "emoji": "✊",
@@ -3836,11 +4135,12 @@
     "Fuga ao tema: escrever sobre outro assunto, como o desperdício de água, sem tratar do racismo.",
     "Não use as ideias de “racismo reverso” e de “democracia racial” (criticada como mito), nem termos como “de cor” ou “mulato”; prefira “pessoas negras”."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-0576db"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Consumo consciente e o problema do lixo no Brasil",
    "curto": "Consumo e lixo",
    "emoji": "♻️",
@@ -3879,11 +4179,12 @@
     "Fuga ao tema: escrever sobre outro assunto, como a violência nas escolas, sem tratar de consumo nem de lixo.",
     "Respeite os catadores: não os trate como “problema” nem proponha retirá-los à força; valorize o seu trabalho e proponha inclusão."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-64b306"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Mobilidade urbana e segurança no trânsito nas cidades brasileiras",
    "curto": "Trânsito e mobilidade",
    "emoji": "🚌",
@@ -3922,11 +4223,12 @@
     "Fuga ao tema: escrever sobre outro assunto, como a falta de leitos nos hospitais, sem tratar de mobilidade nem de trânsito.",
     "Muitos especialistas preferem “sinistro de trânsito” a “acidente”, pois esses casos podem ser evitados; não culpe só os motoristas: há falhas de planejamento."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-e0e70d"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para combater a evasão escolar no Brasil",
    "curto": "Evasão escolar",
    "emoji": "🏫",
@@ -3962,11 +4264,12 @@
     "Tangenciar: falar da educação brasileira em geral (qualidade do ensino, salário dos professores) sem tratar do abandono escolar.",
     "Fugir: escrever sobre outro assunto (ex.: o trânsito). Não culpe só o aluno: mostre as causas sociais e o papel do Estado."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-6162bb"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A persistência do trabalho infantil no Brasil",
    "curto": "Trabalho infantil",
    "emoji": "👦",
@@ -4002,11 +4305,12 @@
     "Tangenciar: falar do mercado de trabalho em geral ou dos direitos da criança sem tratar do trabalho infantil e de sua persistência.",
     "Fugir: outro assunto. Não confunda o aprendiz legal (a partir dos 14, estudando) com trabalho infantil e não culpe as famílias pobres."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-e8eda8"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "O envelhecimento da população e o respeito à pessoa idosa",
    "curto": "Respeito ao idoso",
    "emoji": "👵",
@@ -4042,11 +4346,12 @@
     "Tangenciar: falar só de previdência ou só de dados sobre o envelhecimento, sem discutir o respeito e a dignidade da pessoa idosa.",
     "Fugir: outro tema. Evite estereótipos (“o idoso é frágil e inútil”) e termos pejorativos; prefira “pessoa idosa”."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-1caaa1"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Bullying e cyberbullying nas escolas brasileiras",
    "curto": "Bullying",
    "emoji": "👫",
@@ -4082,11 +4387,12 @@
     "Tangenciar: falar da violência em geral ou da violência nas escolas sem tratar da intimidação repetida entre estudantes.",
     "Fugir: outro assunto. Tratar só do bullying presencial deixa o texto incompleto; propor humilhar ou expor o agressor fere os direitos humanos."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-6a4743"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Democratização do acesso à cultura e à leitura no Brasil",
    "curto": "Cultura e leitura",
    "emoji": "📚",
@@ -4122,11 +4428,12 @@
     "Tangenciar: falar só da importância da leitura ou da riqueza da cultura brasileira, sem discutir o acesso desigual a elas.",
     "Fugir: outro assunto. Não trate a cultura da periferia (rap, slam, grafite) como “não cultura”: democratizar também é valorizá-la."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-497482"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Inteligência artificial e os desafios para o mundo do trabalho",
    "curto": "IA e trabalho",
    "emoji": "🤖",
@@ -4162,11 +4469,12 @@
     "Tangenciar: falar de tecnologia em geral, de redes sociais ou do uso da IA para “colar” em trabalhos escolares, sem relacionar ao trabalho.",
     "Fugir: outro assunto. Evite o tom de ficção (“os robôs vão dominar o mundo”) e não demonize a tecnologia: discuta riscos e oportunidades."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-e89a35"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a valorização dos povos indígenas no Brasil",
    "curto": "Povos indígenas",
    "emoji": "🌳",
@@ -4202,11 +4510,12 @@
     "Tangenciar: falar só da Amazônia e do meio ambiente, ou da diversidade cultural em geral, sem tratar dos povos indígenas.",
     "Fugir: outro assunto. Evite termos genéricos ou pejorativos (“tribo primitiva”, “selvagem”); prefira “povos indígenas” e mostre a diversidade."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-14f912"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A importância da doação de sangue e de órgãos no Brasil",
    "curto": "Doação de sangue e órgãos",
    "emoji": "❤️",
@@ -4242,11 +4551,12 @@
     "Tangenciar: falar só das filas do SUS ou da falta de médicos, sem tratar da doação. Tratar de um só tipo de doação deixa o texto incompleto.",
     "Fugir: outro assunto. Proposta que obrigue alguém a doar ou que permita vender órgãos fere a lei e os direitos humanos."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-113aec"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A importância da vacinação para a saúde coletiva",
    "curto": "Vacinação",
    "emoji": "🏥",
@@ -4275,11 +4585,12 @@
     "agentes comunitários de saúde",
     "famílias"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-44d926"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A gravidez na adolescência",
    "curto": "Gravidez na adolescência",
    "emoji": "🏥",
@@ -4308,11 +4619,12 @@
     "unidades básicas de saúde",
     "mídia"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-7acb56"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A preservação da Amazônia",
    "curto": "Amazônia",
    "emoji": "🌳",
@@ -4342,11 +4654,12 @@
     "consumidores",
     "comunidades tradicionais"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-e73862"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Os golpes digitais e a segurança na internet",
    "curto": "Golpes digitais",
    "emoji": "📱",
@@ -4375,11 +4688,12 @@
     "mídia",
     "famílias"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-f85066"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "O esporte como ferramenta de transformação social",
    "curto": "Esporte e sociedade",
    "emoji": "👥",
@@ -4408,11 +4722,12 @@
     "empresas",
     "ONGs"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-fc2901"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A importância do voto consciente",
    "curto": "Voto consciente",
    "emoji": "🗳️",
@@ -4442,11 +4757,12 @@
     "partidos",
     "famílias"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-dfe0dc"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A falta de água e o uso consciente",
    "curto": "Falta de água",
    "emoji": "🌳",
@@ -4476,11 +4792,12 @@
     "agricultores",
     "população"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-2e94f5"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "O trabalho informal e os direitos do trabalhador",
    "curto": "Trabalho informal",
    "emoji": "💼",
@@ -4506,11 +4823,12 @@
     "sindicatos",
     "trabalhadores"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-37e746"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A importância do SUS",
    "curto": "O SUS",
    "emoji": "🏥",
@@ -4536,11 +4854,12 @@
     "população",
     "conselhos de saúde"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-a54dbe"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Mulheres, trabalho e a dupla jornada",
    "curto": "Dupla jornada",
    "emoji": "👥",
@@ -4566,11 +4885,12 @@
     "empresas",
     "escolas"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-95edde"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A aposentadoria e o futuro do trabalhador",
    "curto": "Aposentadoria",
    "emoji": "💼",
@@ -4596,11 +4916,12 @@
     "empresas",
     "trabalhadores"
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-1774e0"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a universalização do saneamento básico no Brasil",
    "curto": "Saneamento básico",
    "emoji": "💧",
@@ -4641,11 +4962,12 @@
     "Tangenciar: falar só da falta de água ou da economia de água em casa, sem tratar de esgoto, coleta e da universalização do saneamento.",
     "Fuga ao tema: escrever sobre outro problema urbano, como o trânsito, sem relacioná-lo ao saneamento básico."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-1a6f11"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para garantir o direito à moradia digna no Brasil",
    "curto": "Moradia digna",
    "emoji": "🏠",
@@ -4686,11 +5008,12 @@
     "Tangenciar: falar de moradia de forma genérica (“todos precisam de uma casa”), sem discutir as causas da falta de moradia digna e os caminhos para garanti-la.",
     "Fuga ao tema: discutir outro problema urbano, como a poluição sonora, sem relacioná-lo à moradia."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-b04259"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A invisibilidade da população em situação de rua no Brasil",
    "curto": "População de rua",
    "emoji": "🏙️",
@@ -4731,11 +5054,12 @@
     "Tangenciar: falar da pobreza ou da falta de moradia em geral, sem discutir a invisibilidade das pessoas em situação de rua.",
     "Fuga ao tema: discutir a violência urbana ou o trânsito das grandes cidades sem abordar a população em situação de rua."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-6347a9"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para combater a intolerância religiosa no Brasil",
    "curto": "Intolerância religiosa",
    "emoji": "⚖️",
@@ -4776,11 +5100,12 @@
     "Tangenciar: falar de religião de modo geral ou defender uma crença, sem discutir a intolerância religiosa e os caminhos para combatê-la.",
     "Fuga ao tema: escrever sobre outro tipo de preconceito, como o regional, sem relacioná-lo à religião."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-8c7d61"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para o diagnóstico e o acolhimento de pessoas com transtorno do espectro autista no Brasil",
    "curto": "Autismo e acolhimento",
    "emoji": "💙",
@@ -4821,11 +5146,12 @@
     "Tangenciar: falar da inclusão das pessoas com deficiência de modo geral, sem tratar especificamente do diagnóstico e do acolhimento das pessoas autistas.",
     "Fuga ao tema: escrever sobre outra questão de saúde, como a depressão, sem relação com o transtorno do espectro autista."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-1e9fda"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para o enfrentamento da exclusão digital no Brasil",
    "curto": "Exclusão digital",
    "emoji": "💻",
@@ -4865,11 +5191,12 @@
     "Tangenciar: falar dos benefícios ou dos perigos da internet em geral, sem discutir a desigualdade no acesso à conexão e aos equipamentos.",
     "Fuga ao tema: escrever sobre o uso excessivo das redes sociais ou sobre fake news, sem tratar da exclusão digital."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-f72d8a"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a proteção de dados pessoais e da privacidade no Brasil",
    "curto": "Privacidade e dados",
    "emoji": "🔒",
@@ -4910,11 +5237,12 @@
     "Tangenciar: falar apenas de golpes digitais ou do uso excessivo das redes, sem discutir a coleta e a proteção dos dados pessoais e da privacidade.",
     "Fuga ao tema: escrever sobre a falta de acesso à internet sem relacioná-la à privacidade e aos dados pessoais."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-d60427"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Os impactos das apostas on-line na saúde e no orçamento das famílias brasileiras",
    "curto": "Apostas on-line",
    "emoji": "📱",
@@ -4955,11 +5283,12 @@
     "Tangenciar: falar de jogos eletrônicos ou de esporte em geral, sem discutir os impactos das apostas on-line na saúde e nas finanças das famílias.",
     "Fuga ao tema: discutir a violência nos estádios ou a corrupção no futebol sem tratar das apostas on-line."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-6a5d5d"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para o combate à obesidade e à má alimentação no Brasil",
    "curto": "Obesidade",
    "emoji": "🍎",
@@ -5000,11 +5329,12 @@
     "Tangenciar: falar só de dietas, de estética ou de “força de vontade”, sem discutir as causas sociais da obesidade e da má alimentação no Brasil.",
     "Fuga ao tema: escrever sobre a fome e o desperdício de alimentos sem relacioná-los à obesidade e à qualidade da alimentação."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-eec1ed"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Os riscos da automedicação e os caminhos para o uso racional de medicamentos no Brasil",
    "curto": "Automedicação",
    "emoji": "💊",
@@ -5045,11 +5375,12 @@
     "Tangenciar: falar da saúde pública ou do SUS em geral, sem discutir a automedicação e o uso racional de medicamentos.",
     "Fuga ao tema: escrever sobre o uso de drogas ilícitas sem relacioná-lo à automedicação."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-f8e64b"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a promoção da saúde da população negra no Brasil",
    "curto": "Racismo e saúde",
    "emoji": "🏥",
@@ -5090,11 +5421,12 @@
     "Tangenciar: falar do racismo de modo geral ou só dos problemas do SUS, sem relacionar o racismo às condições de saúde da população negra.",
     "Fuga ao tema: escrever sobre a saúde da pessoa idosa ou sobre a vacinação sem tratar da população negra."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-c6cc75"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A desvalorização dos professores e seus impactos na educação brasileira",
    "curto": "Valorização docente",
    "emoji": "📚",
@@ -5135,11 +5467,12 @@
     "Tangenciar: falar da educação brasileira em geral ou só da evasão escolar, sem discutir a desvalorização dos professores e seus efeitos.",
     "Fuga ao tema: escrever sobre a merenda escolar ou o uniforme sem relacioná-los à valorização dos professores."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-a740b6"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A educação financeira como caminho para combater o endividamento das famílias brasileiras",
    "curto": "Educação financeira",
    "emoji": "💰",
@@ -5180,11 +5513,12 @@
     "Tangenciar: falar de dinheiro, de consumo ou da economia do país de forma geral, sem relacionar a educação financeira ao endividamento das famílias.",
     "Fuga ao tema: escrever sobre a corrupção ou sobre os impostos sem tratar de educação financeira e de endividamento."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-155397"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "O desafio de superar o analfabetismo funcional no Brasil",
    "curto": "Ler sem compreender",
    "emoji": "📖",
@@ -5225,11 +5559,12 @@
     "Tangenciar: falar da importância da leitura ou da educação em geral, sem discutir o analfabetismo funcional e as formas de superá-lo.",
     "Fuga ao tema: escrever sobre o acesso à internet ou sobre o preço dos livros sem relacioná-los ao analfabetismo funcional."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-5d1ff3"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "A persistência da desigualdade de gênero no mercado de trabalho brasileiro",
    "curto": "Gênero e trabalho",
    "emoji": "💼",
@@ -5270,11 +5605,12 @@
     "Tangenciar: falar só da dupla jornada ou da violência contra a mulher, sem discutir salários, contratações e cargos no mercado de trabalho.",
     "Fuga ao tema: escrever sobre o trabalho infantil ou sobre a informalidade em geral, sem tratar da desigualdade entre homens e mulheres."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-740ea8"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a integração de migrantes e refugiados no Brasil",
    "curto": "Migrantes e refugiados",
    "emoji": "🗺️",
@@ -5315,11 +5651,12 @@
     "Tangenciar: falar da migração ao longo da história ou da globalização em geral, sem discutir os desafios de integrar migrantes e refugiados no Brasil.",
     "Fuga ao tema: escrever sobre o turismo internacional ou sobre brasileiros que vivem no exterior, sem tratar de quem chega ao Brasil."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-9026ad"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para a preservação do patrimônio histórico e cultural brasileiro",
    "curto": "Patrimônio histórico",
    "emoji": "🏛️",
@@ -5360,11 +5697,12 @@
     "Tangenciar: falar da cultura brasileira de modo geral ou só do acesso a museus e livros, sem discutir a preservação do patrimônio histórico e cultural.",
     "Fuga ao tema: escrever sobre a preservação do meio ambiente sem relacioná-la ao patrimônio histórico e cultural."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-d0454e"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para enfrentar as queimadas e as mudanças climáticas no Brasil",
    "curto": "Queimadas e clima",
    "emoji": "🔥",
@@ -5405,11 +5743,12 @@
     "Tangenciar: falar do meio ambiente ou do aquecimento global de modo genérico, sem relacionar as queimadas às mudanças climáticas e aos caminhos para enfrentá-las.",
     "Fuga ao tema: escrever sobre a poluição dos rios ou o lixo nas cidades sem tratar das queimadas e do clima."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-75883b"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "O abandono de animais e o desafio da posse responsável no Brasil",
    "curto": "Abandono de animais",
    "emoji": "🐾",
@@ -5450,11 +5789,12 @@
     "Tangenciar: falar do amor pelos animais de estimação ou da importância deles para as famílias, sem discutir o abandono e a posse responsável.",
     "Fuga ao tema: escrever sobre animais silvestres ameaçados de extinção sem tratar do abandono de cães e gatos."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-84f867"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para o fortalecimento da agricultura familiar no Brasil",
    "curto": "Agricultura familiar",
    "emoji": "🌾",
@@ -5495,11 +5835,12 @@
     "Tangenciar: falar da fome ou do desperdício de alimentos em geral, sem discutir a situação e o fortalecimento da agricultura familiar.",
     "Fuga ao tema: escrever apenas sobre a vida nas grandes cidades ou sobre o comércio exterior, sem tratar dos agricultores familiares."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-982d82"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a inserção dos jovens no mercado de trabalho brasileiro",
    "curto": "Jovens e emprego",
    "emoji": "🔑",
@@ -5540,11 +5881,12 @@
     "Tangenciar: falar do desemprego ou do trabalho informal em geral, sem focar nas dificuldades dos jovens para entrar no mercado de trabalho.",
     "Fuga ao tema: escrever sobre a aposentadoria ou sobre a previdência sem tratar da juventude e do primeiro emprego."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-f1cfaf"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "O combate à violência nas escolas e a promoção da cultura de paz no Brasil",
    "curto": "Violência nas escolas",
    "emoji": "🛡️",
@@ -5585,11 +5927,12 @@
     "Tangenciar: falar apenas de bullying ou de indisciplina, sem discutir a violência nas escolas de forma mais ampla e a construção da cultura de paz.",
     "Fuga ao tema: escrever sobre a violência urbana em geral, sem relacioná-la ao ambiente escolar."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-4b4994"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Caminhos para erradicar o trabalho análogo à escravidão no Brasil",
    "curto": "Trabalho escravo",
    "emoji": "✊",
@@ -5630,11 +5973,12 @@
     "Tangenciar: falar da escravidão apenas como fato histórico ou do trabalho informal em geral, sem discutir o trabalho análogo à escravidão nos dias atuais.",
     "Fuga ao tema: escrever sobre o desemprego ou sobre a aposentadoria sem tratar da exploração de trabalhadores em condições análogas à escravidão."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-4b281b"
   },
   {
    "nivel": "ejam",
-   "tipo": "enem",
+   "tipo": "dissertativo",
    "tema": "Desafios para a valorização da ciência e da pesquisa no Brasil",
    "curto": "Ciência e pesquisa",
    "emoji": "🔬",
@@ -5675,6 +6019,7 @@
     "Tangenciar: falar da tecnologia ou da internet em geral, sem discutir a valorização da ciência e da pesquisa no Brasil.",
     "Fuga ao tema: escrever sobre a importância da vacinação ou sobre fake news sem relacioná-las à valorização da ciência."
    ],
+   "genero": "dissertativo-argumentativo (ENEM)",
    "id": "ejam-cf8728"
   }
  ]

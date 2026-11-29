@@ -7,19 +7,38 @@
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#f1f5ff;color:#1f2937}
-  .pag{max-width:1240px;margin:0 auto;padding:10px 16px 40px}
+  .pag{max-width:1240px;margin:0 auto;padding:10px 16px 30px}
+  html.cheia .pag{max-width:none;padding:1.2vh 1.6vw}
   h1{text-align:center;color:#1f3a68;font-size:clamp(1.5rem,3.6vw,2.4rem);margin:4px 0}
   .sub{text-align:center;color:#4b5563;margin:0 0 10px}
   .tela{display:none}.tela.ativa{display:block}
-  .niveis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:8px}
-  .nivel{border:3px solid transparent;background:#fff;border-radius:16px;padding:9px 12px;text-align:left;cursor:pointer;font:inherit;color:#1f2937;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-  .nivel b{display:block;font-size:1.06rem;color:#1f3a68}.nivel small{color:#6b7280;display:block;margin-top:2px;line-height:1.3}
-  .nivel.sel{border-color:#1f3a68;background:#eaf1ff}
-  .opcoes{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .passo{background:#fff;border-radius:18px;padding:12px 16px;margin:0 auto 10px;max-width:1100px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .passo h2{margin:0 0 8px;font-size:1.15rem;color:#1f3a68}
+  .grade{display:grid;gap:8px}
+  .g-anos{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .g-tipos{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .esc{border:3px solid #e5e7eb;background:#f8fafc;border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:#1f2937}
+  .esc b{display:block;font-size:1.1rem;color:#1f3a68}.esc small{color:#6b7280;display:block;margin-top:3px;line-height:1.3}
+  .esc .e{font-size:1.8rem;line-height:1}
+  .esc.sel{border-color:#1f3a68;background:#eaf1ff;box-shadow:0 0 0 3px rgba(31,58,104,.15)}
+  .esc:disabled{opacity:.45;cursor:default}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .presets button{border:2px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:bold;cursor:pointer;color:#1f3a68}
+  .presets button.sel{background:#1f3a68;color:#fff;border-color:#1f3a68}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:2px solid #cbd5e1;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;cursor:pointer;color:#6b7280;text-align:left}
+  .chip .q{display:block;font-size:12px;color:#6b7280;font-weight:normal}
+  .chip.on{border-color:#15803d;background:#ecfdf5;color:#1f2937}
+  .chip.on::before{content:'✔ ';color:#15803d;font-weight:bold}
+  .chip.princ{font-weight:bold}
+  .opcoes{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
   .opcoes label{font-weight:bold;color:#374151;font-size:15px}
   select,input[type=number]{font:inherit;font-size:16px;border:2px solid #cbd5e1;border-radius:10px;padding:5px 8px;background:#fff}
+  .bt-grande{display:block;margin:12px auto 0;border:none;border-radius:20px;padding:16px 34px;font:inherit;font-weight:900;font-size:clamp(1.2rem,2.6vw,1.6rem);cursor:pointer;background:linear-gradient(135deg,#ff6b81,#e11d48);color:#fff;box-shadow:0 8px 22px rgba(225,29,72,.35)}
+  .topo-roleta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1f3a68;color:#fff;border-radius:16px;padding:8px 14px;margin-bottom:10px}
+  .topo-roleta .info{font-weight:bold;font-size:clamp(1rem,2vw,1.35rem);flex:1 1 320px}
+  .topo-roleta .bt{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;margin:0}
   .palco{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center}
-  /* o palco escuro com luzes chama a atenção da turma no projetor */
   .show{background:radial-gradient(circle at 50% 35%,#24407a 0%,#13244a 55%,#0b1630 100%);border-radius:28px;padding:22px 22px 14px;box-shadow:0 12px 34px rgba(11,22,48,.45);text-align:center}
   .roda{position:relative;display:inline-block}
   #roda{display:block;border-radius:50%}
@@ -30,21 +49,19 @@
   @-webkit-keyframes pulsa{50%{-webkit-transform:scale(1.07)}}@keyframes pulsa{50%{transform:scale(1.07)}}
   .acoes-show{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
   .acoes-show .bt{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff}
-  .acoes-show .bt:hover{background:rgba(255,255,255,.22)}
-  .resultado{flex:1 1 340px;max-width:540px;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .resultado{flex:1 1 340px;max-width:620px;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
   .resultado h2{margin:0 0 6px;color:#1f3a68}
-  .resultado .tema{font-size:clamp(1.4rem,3vw,2rem);font-weight:bold;color:#111827;line-height:1.25;margin:6px 0}
+  .resultado .tema{font-size:clamp(1.4rem,3vw,2.1rem);font-weight:bold;color:#111827;line-height:1.25;margin:6px 0}
   .etq{display:inline-block;border-radius:999px;padding:3px 11px;font-weight:bold;font-size:14px;margin:2px 4px 2px 0;background:#e0e7ff;color:#1f3a68}
-  .etq.t-narrativa{background:#fde68a;color:#78350f}.etq.t-opiniao{background:#dcfce7;color:#14532d}.etq.t-artigo{background:#e0f2fe;color:#0c4a6e}.etq.t-enem{background:#ede9fe;color:#4c1d95}
+  .etq.t-narrativo{background:#fde68a;color:#78350f}.etq.t-argumentativo{background:#dcfce7;color:#14532d}.etq.t-dissertativo{background:#ede9fe;color:#4c1d95}
   .proposta{background:#f8fafc;border-left:5px solid #1f3a68;border-radius:8px;padding:8px 12px;margin:10px 0;line-height:1.4}
   .bt{border:none;border-radius:12px;padding:11px 16px;font:inherit;font-weight:bold;font-size:16px;cursor:pointer;background:#1f3a68;color:#fff;margin:4px 4px 0 0;text-decoration:none;display:inline-block}
   .bt.ouro{background:#ffd54a;color:#1a1a1a}.bt.claro{background:#fff;color:#1f3a68;border:2px solid #cbd5e1}.bt.verde{background:#15803d}
   .bt:disabled{opacity:.5;cursor:default}
   details{margin-top:12px}details summary{cursor:pointer;color:#1f3a68;font-weight:bold}
-  .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:42vh;overflow:auto}
+  .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:36vh;overflow:auto}
   .lista button{border:2px solid #dbe4f3;background:#fff;border-radius:10px;padding:5px 9px;font:inherit;font-size:14px;cursor:pointer;color:#1f2937;text-align:left}
   .lista button.usado{opacity:.45;text-decoration:line-through}
-  /* camadas por cima da tela (contagem, revelação, votação, quem gira, desafio) */
   .ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:rgba(9,17,38,.86);display:none;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;padding:16px;overflow:auto}
   .ov.on{display:-webkit-box;display:flex}
   .num-conta{font-family:"Segoe UI",system-ui,sans-serif;font-weight:900;line-height:1;font-size:28vw;font-size:min(40vw,40vh);color:#ffd54a;text-shadow:0 10px 40px rgba(255,213,74,.5)}
@@ -77,7 +94,7 @@
   .resp-des{background:#fffbea;border:3px dashed #ffd54a;border-radius:16px;padding:10px 14px;font-size:clamp(1.15rem,2.4vw,1.7rem);font-weight:bold;margin:8px auto;max-width:900px}
   #banner{position:fixed;left:50%;top:-130px;z-index:55;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#ffd54a;color:#1a1a1a;font:900 clamp(1.6rem,4vw,3rem)/1 "Segoe UI",system-ui,sans-serif;padding:16px 36px;border-radius:0 0 26px 26px;box-shadow:0 10px 30px rgba(0,0,0,.3);-webkit-transition:top .35s;transition:top .35s}
   #banner.on{top:0}
-  /* tela da escrita (projetor) */
+  #btCheia{position:fixed;right:12px;bottom:12px;z-index:50;display:none;border:none;border-radius:14px;padding:10px 14px;font:inherit;font-weight:bold;background:#1f3a68;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
   .topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#1f3a68;color:#fff;border-radius:18px;padding:10px 16px}
   .topo .tt{font-size:clamp(1.1rem,2.4vw,1.7rem);font-weight:bold;line-height:1.2;flex:1 1 420px}
   .relogio{font:bold clamp(2.2rem,6vw,4.2rem)/1 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#fff;color:#1f3a68;border-radius:14px;padding:6px 16px;min-width:180px;text-align:center}
@@ -113,27 +130,39 @@
 </head>
 <body>
 <div class="pag">
-<section class="tela ativa" id="tRoleta">
+<section class="tela ativa" id="tInicio">
   <h1>🎡 Roleta de Temas de Redação</h1>
-  <p class="sub">Escolha a turma e chame alguém para girar! Durante o tempo da redação, as dicas de cada etapa e os desafios da turma aparecem na tela.</p>
-  <div class="niveis" id="niveis"></div>
-  <div class="opcoes">
-    <label id="rotTipo">Tipo de texto: <select id="selTipo"></select></label>
-    <label>Tempo: <select id="selTempo"><option value="0">sem cronômetro (dicas no clique)</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="50">50 min</option><option value="60">60 min</option><option value="75">75 min</option><option value="90">90 min</option></select></label>
-    <label>Temas na roleta: <select id="selQtd"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option></select></label>
-    <label><input type="checkbox" id="chkConta" checked> Contagem 3, 2, 1</label>
-    <label><input type="checkbox" id="chkVoz" checked> Ler o tema em voz alta</label>
-    <label><input type="checkbox" id="chkDesafios" checked> Desafios da turma</label>
-    <label><input type="checkbox" id="chkRepetir" checked> Não repetir temas</label>
-    <label><input type="checkbox" id="chkSom" checked> Sons</label>
+  <p class="sub">Faça as escolhas uma vez (elas ficam guardadas para o ano todo) e abra a roleta em tela cheia.</p>
+  <div class="passo"><h2>1. Para qual ano?</h2><div class="grade g-anos" id="anos"></div></div>
+  <div class="passo"><h2>2. Qual tipo de texto?</h2><div class="grade g-tipos" id="tipos"></div></div>
+  <div class="passo"><h2>3. Quais dicas aparecem durante a escrita?</h2>
+    <div class="presets" id="presets"><button type="button" data-p="todas">✅ Todas</button><button type="button" data-p="principais">⭐ Só as principais</button><button type="button" data-p="nenhuma">🚫 Nenhuma (só o cronômetro)</button></div>
+    <div class="chips" id="chipsDicas"></div>
+    <p class="sub" id="notaDicas" style="text-align:left;margin:8px 0 0;font-size:14px"></p>
   </div>
+  <div class="passo"><h2>4. Tempo e extras</h2>
+    <div class="opcoes">
+      <label>Tempo: <select id="selTempo"><option value="0">sem cronômetro (dicas no clique)</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="45">45 min</option><option value="50">50 min</option><option value="60">60 min</option><option value="75">75 min</option><option value="90">90 min</option></select></label>
+      <label>Temas na roleta: <select id="selQtd"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option></select></label>
+      <label><input type="checkbox" id="chkConta" checked> Contagem 3, 2, 1</label>
+      <label><input type="checkbox" id="chkVoz" checked> Ler o tema em voz alta</label>
+      <label><input type="checkbox" id="chkDesafios" checked> Desafios da turma</label>
+      <label><input type="checkbox" id="chkRepetir" checked> Não repetir temas</label>
+      <label><input type="checkbox" id="chkSom" checked> Sons</label>
+    </div>
+  </div>
+  <button type="button" class="bt-grande" id="btIniciar">🎡 Abrir a roleta em tela cheia</button>
+</section>
+
+<section class="tela" id="tRoleta">
+  <div class="topo-roleta"><span class="info" id="topoInfo"></span><button type="button" class="bt" id="btEscolhas">⚙️ Mudar as escolhas</button><button type="button" class="bt" id="btTelaShow">🖥️ Tela cheia</button></div>
   <div class="palco">
     <div class="show">
       <div class="roda" id="caixaRoda"><div class="ponteiro" id="ponteiro"></div><canvas id="roda" width="520" height="520"></canvas><button type="button" class="girar" id="btGirar">GIRAR</button></div>
       <div class="acoes-show">
         <button type="button" class="bt" id="btQuem">🙋 Quem gira?</button>
         <button type="button" class="bt" id="btVotar">🗳️ A turma escolhe</button>
-        <button type="button" class="bt" id="btTelaShow">🖥️ Tela cheia</button>
+        <button type="button" class="bt" id="btTrocarRoda">🔀 Outros temas</button>
       </div>
     </div>
     <div class="resultado" id="resultado"></div>
@@ -202,6 +231,7 @@
   <button type="button" class="bt verde" id="btDesOk">✅ Voltar a escrever</button><button type="button" class="bt claro" id="btDesPular">Pular</button>
 </div></div>
 <div id="banner">💡 NOVA DICA!</div>
+<button type="button" id="btCheia">🖥️ Tela cheia</button>
 
 <script>
 (function(){
@@ -214,18 +244,23 @@
   function param(n){ var m = new RegExp('[?&]' + n + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : ''; }
   function perto(el, cls){ while (el && el !== document){ if ((' ' + el.className + ' ').indexOf(' ' + cls + ' ') >= 0) return el; el = el.parentNode; } return null; }
   function mostrar(id, sim){ $(id).className = 'ov' + (sim ? ' on' : ''); }
+  function capital(t){ t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function ativa(id){ return $(id).className.indexOf('ativa') >= 0; }
   var S = window.Sala || null;
   var CALMO = !!window.PAINEL_CALMO;
-  var NOMES_TIPO = {narrativa: '📖 História (narrativa)', opiniao: '💬 Texto de opinião', artigo: '📰 Artigo de opinião', enem: '🎓 Dissertativo-argumentativo (ENEM)'};
-  var MASCOTE = {'67': '🐇', '89': '🚀', ejaf: '🚌', ejam: '🚀'};
+  var TIPOS3 = ['narrativo', 'argumentativo', 'dissertativo'];
   var CORES = ['#2f80ed', '#e11d48', '#15803d', '#f59e0b', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#0d9488', '#b45309'];
-  var D = null, nivel = null, naRoda = [], escolhido = null, angulo = 0, girando = false, destaque = -1, fase = 0;
-  var cfg = {nivel: '89', tempo: '', qtd: '8', tipo: '', som: true, repetir: true, conta: true, voz: true, desafios: true, alunos: 35};
-  try { var g = JSON.parse(localStorage.getItem('roleta_red_cfg') || '{}'); for (var k in g) cfg[k] = g[k]; } catch (e) {}
-  if (param('nivel')) cfg.nivel = param('nivel');
-  function salvar(){ try { localStorage.setItem('roleta_red_cfg', JSON.stringify(cfg)); } catch (e) {} }
+  var D = null, ano = null, naRoda = [], escolhido = null, angulo = 0, girando = false, destaque = -1, fase = 0;
+  var cfg = {ano: '8', tipo: 'argumentativo', tempos: {}, qtd: '8', som: true, repetir: true, conta: true, voz: true, desafios: true, alunos: 35, dicas: {}};
+  try { var g = JSON.parse(localStorage.getItem('roleta_red_cfg2') || '{}'); for (var k in g) cfg[k] = g[k]; } catch (e) {}
+  if (param('ano')) cfg.ano = param('ano');
+  if (param('nivel')){ var pn = param('nivel'); cfg.ano = pn === '67' ? '7' : pn === '89' ? '9' : pn; }
+  if (param('tipo')) cfg.tipo = param('tipo');
+  function salvar(){ try { localStorage.setItem('roleta_red_cfg2', JSON.stringify(cfg)); } catch (e) {} }
   function usados(){ try { return JSON.parse(localStorage.getItem('roleta_red_usados') || '{}'); } catch (e) { return {}; } }
-  function marcarUsado(id){ var u = usados(); u[nivel.id] = u[nivel.id] || []; if (u[nivel.id].indexOf(id) < 0) u[nivel.id].push(id); try { localStorage.setItem('roleta_red_usados', JSON.stringify(u)); } catch (e) {} }
+  function marcarUsado(id){ var u = usados(), gr = ano.grupo; u[gr] = u[gr] || []; if (u[gr].indexOf(id) < 0) u[gr].push(id); try { localStorage.setItem('roleta_red_usados', JSON.stringify(u)); } catch (e) {} }
+  function tipoInfo(t){ return D.tipos[t] || {nome: t, emoji: '✍️', desc: {}}; }
+  function nomeTipo(t){ var tp = typeof t === 'string' ? t : t.tipo, i = tipoInfo(tp); return i.emoji + ' ' + i.nome + (typeof t !== 'string' && t.genero ? ' • ' + capital(t.genero) : ''); }
 
   // ---------- sons, voz e festa (respeitam o botão de som desta página e o do Painel) ----------
   var ctxAudio = null;
@@ -246,58 +281,109 @@
   function confete(q){ if (S && S.confete && !CALMO) S.confete(q || 110); }
   function falar(t){ if (cfg.voz && somOk() && S && S.falar) S.falar(t); }
 
-  // ---------- níveis e opções ----------
-  function temasDoNivel(){ return D.temas.filter(function(t){ return t.nivel === nivel.id && (!cfg.tipo || t.tipo === cfg.tipo); }); }
-  function desenharNiveis(){
-    $('niveis').innerHTML = D.niveis.map(function(n){
-      var q = D.temas.filter(function(t){ return t.nivel === n.id; }).length;
-      return '<button type="button" class="nivel' + (n.id === nivel.id ? ' sel' : '') + '" data-n="' + n.id + '"><b>' + n.emoji + ' ' + esc(n.nome) + '</b><small>' + esc(n.desc) + ' (' + q + ' temas)</small></button>';
+  // ---------- tela cheia (a página inteira, para as camadas aparecerem por cima) ----------
+  function emTelaCheia(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function entrarTelaCheia(){ var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !emTelaCheia()) try { var r = f.call(el); if (r && r['catch']) r['catch'](function(){}); } catch (e) {} }
+  function alternarTelaCheia(){ if (emTelaCheia()){ try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} } else entrarTelaCheia(); }
+  function aoMudarTela(){
+    var cheia = emTelaCheia(), h = document.documentElement;
+    h.className = h.className.replace(/\s*\bcheia\b/g, '') + (cheia ? ' cheia' : '');
+    $('btCheia').style.display = cheia || ativa('tInicio') ? 'none' : 'block';
+    setTimeout(function(){ if (ativa('tRoleta') && !girando) desenharRoda(); }, 120);
+  }
+  document.addEventListener('fullscreenchange', aoMudarTela); document.addEventListener('webkitfullscreenchange', aoMudarTela);
+  $('btCheia').onclick = entrarTelaCheia; $('btTelaShow').onclick = alternarTelaCheia; $('btTela').onclick = alternarTelaCheia;
+
+  // ---------- tela inicial: ano, tipo de texto e dicas ----------
+  function grupo(){ return ano.grupo; }
+  function temasDe(gr, tipo){ return D.temas.filter(function(t){ return t.nivel === gr && (tipo === 'todos' || t.tipo === tipo); }); }
+  function desenharAnos(){
+    $('anos').innerHTML = D.anos.map(function(a){
+      return '<button type="button" class="esc' + (a.id === ano.id ? ' sel' : '') + '" data-a="' + a.id + '"><span class="e">' + a.emoji + '</span><b>' + esc(a.nome) + '</b><small>' + esc(a.linhas) + ' • ' + temasDe(a.grupo, 'todos').length + ' temas</small></button>';
     }).join('');
   }
-  function prepararNivel(){
-    var tipos = []; D.temas.forEach(function(t){ if (t.nivel === nivel.id && tipos.indexOf(t.tipo) < 0) tipos.push(t.tipo); });
-    if (tipos.indexOf(cfg.tipo) < 0) cfg.tipo = '';
-    $('selTipo').innerHTML = '<option value="">todos</option>' + tipos.map(function(t){ return '<option value="' + t + '"' + (t === cfg.tipo ? ' selected' : '') + '>' + NOMES_TIPO[t] + '</option>'; }).join('');
-    $('rotTipo').style.display = tipos.length > 1 ? '' : 'none';
-    if (!cfg.tempo || cfg.nivelTempo !== nivel.id){ cfg.tempo = String(nivel.tempo); cfg.nivelTempo = nivel.id; }
-    $('selTempo').value = cfg.tempo;
-    novaRoda(); resultadoInicial();
+  function desenharTipos(){
+    var gr = grupo(), l = TIPOS3.map(function(t){
+      var i = tipoInfo(t), q = temasDe(gr, t).length;
+      return '<button type="button" class="esc' + (cfg.tipo === t ? ' sel' : '') + '" data-t="' + t + '"' + (q ? '' : ' disabled') + '><span class="e">' + i.emoji + '</span><b>' + esc(i.nome) + '</b><small>' + esc(i.desc[gr] || '') + ' (' + q + ' temas)</small></button>';
+    });
+    l.push('<button type="button" class="esc' + (cfg.tipo === 'todos' ? ' sel' : '') + '" data-t="todos"><span class="e">🎲</span><b>Misturar os três</b><small>A roleta mistura narrativo, argumentativo e dissertativo (' + temasDe(gr, 'todos').length + ' temas).</small></button>');
+    $('tipos').innerHTML = l.join('');
   }
-  $('niveis').onclick = function(ev){
-    var b = perto(ev.target, 'nivel'); if (!b || girando) return;
-    for (var i = 0; i < D.niveis.length; i++) if (D.niveis[i].id === b.getAttribute('data-n')) nivel = D.niveis[i];
-    cfg.nivel = nivel.id; cfg.tempo = ''; salvar(); desenharNiveis(); prepararNivel();
+  function chaveDicas(tipo){ return ano.id + '|' + (tipo || cfg.tipo); }
+  function prefDicas(tipo){ return cfg.dicas[chaveDicas(tipo)] || {modo: 'todas', off: []}; }
+  function dicaLigada(tipo, d){ var p = prefDicas(tipo); return p.modo === 'nenhuma' ? false : p.modo === 'principais' ? !!d.p : p.off.indexOf(d.id) < 0; }
+  function exemploTema(tipo){ var l = temasDe(grupo(), tipo); return l[0] || {tipo: tipo, genero: ''}; }
+  function desenharDicas(){
+    var p = prefDicas(cfg.tipo === 'todos' ? 'narrativo' : cfg.tipo), btns = document.querySelectorAll('#presets button');
+    for (var i = 0; i < btns.length; i++) btns[i].className = btns[i].getAttribute('data-p') === p.modo ? 'sel' : '';
+    if (cfg.tipo === 'todos'){ $('chipsDicas').innerHTML = ''; $('notaDicas').textContent = 'Com os três tipos misturados, escolha só o conjunto (todas, principais ou nenhuma). Para escolher dica por dica, escolha um tipo de texto.'; return; }
+    var lista = dicasPara(exemploTema(cfg.tipo), ano), tempo = +cfg.tempos[ano.id] || 0;
+    $('chipsDicas').innerHTML = lista.map(function(d){
+      return '<button type="button" class="chip' + (dicaLigada(cfg.tipo, d) ? ' on' : '') + (d.p ? ' princ' : '') + '" data-d="' + d.id + '">' + d.ic + ' ' + esc(d.tit) + '<span class="q">' + (tempo ? 'aos ' + Math.round(d.em * tempo) + ' min' : 'no clique') + '</span></button>';
+    }).join('');
+    $('notaDicas').textContent = 'Toque em uma dica para tirar ou colocar (em negrito, as principais). A escolha fica guardada para o ' + ano.nome + ' no texto ' + tipoInfo(cfg.tipo).nome.toLowerCase() + '.';
+  }
+  function prepararInicio(){
+    if (!cfg.tempos[ano.id]) cfg.tempos[ano.id] = String(ano.tempo);
+    if (cfg.tipo !== 'todos' && !temasDe(grupo(), cfg.tipo).length) cfg.tipo = 'todos';
+    $('selTempo').value = cfg.tempos[ano.id];
+    desenharAnos(); desenharTipos(); desenharDicas();
+  }
+  $('anos').onclick = function(ev){ var b = perto(ev.target, 'esc'); if (!b) return; for (var i = 0; i < D.anos.length; i++) if (D.anos[i].id === b.getAttribute('data-a')) ano = D.anos[i]; cfg.ano = ano.id; salvar(); prepararInicio(); };
+  $('tipos').onclick = function(ev){ var b = perto(ev.target, 'esc'); if (!b || b.disabled) return; cfg.tipo = b.getAttribute('data-t'); salvar(); desenharTipos(); desenharDicas(); };
+  $('presets').onclick = function(ev){
+    var m = ev.target.getAttribute && ev.target.getAttribute('data-p'); if (!m) return;
+    (cfg.tipo === 'todos' ? TIPOS3 : [cfg.tipo]).forEach(function(t){ cfg.dicas[chaveDicas(t)] = {modo: m, off: []}; });
+    salvar(); desenharDicas();
   };
-  $('selTipo').onchange = function(){ cfg.tipo = this.value; salvar(); novaRoda(); resultadoInicial(); };
-  $('selTempo').onchange = function(){ cfg.tempo = this.value; cfg.nivelTempo = nivel.id; salvar(); if (escolhido) mostrarResultado(); };
-  $('selQtd').onchange = function(){ cfg.qtd = this.value; salvar(); novaRoda(); };
+  $('chipsDicas').onclick = function(ev){
+    var b = perto(ev.target, 'chip'); if (!b) return;
+    var id = b.getAttribute('data-d'), off = [];
+    dicasPara(exemploTema(cfg.tipo), ano).forEach(function(d){ if (!dicaLigada(cfg.tipo, d)) off.push(d.id); });   // parte do que está na tela
+    var k = off.indexOf(id); if (k >= 0) off.splice(k, 1); else off.push(id);
+    cfg.dicas[chaveDicas()] = {modo: off.length ? 'personalizado' : 'todas', off: off}; salvar(); desenharDicas();
+  };
+  $('selTempo').onchange = function(){ cfg.tempos[ano.id] = this.value; salvar(); desenharDicas(); };
+  $('selQtd').onchange = function(){ cfg.qtd = this.value; salvar(); };
   [['chkRepetir', 'repetir'], ['chkSom', 'som'], ['chkConta', 'conta'], ['chkVoz', 'voz'], ['chkDesafios', 'desafios']].forEach(function(p){
-    $(p[0]).onchange = function(){ cfg[p[1]] = this.checked; salvar(); if (p[1] === 'repetir') novaRoda(); };
+    $(p[0]).onchange = function(){ cfg[p[1]] = this.checked; salvar(); };
   });
+  $('btIniciar').onclick = function(){ entrarTelaCheia(); abrirRoleta(); };
+  $('btEscolhas').onclick = function(){ trocarTela('tInicio'); prepararInicio(); aoMudarTela(); };
+  function abrirRoleta(){
+    var t = cfg.tipo === 'todos' ? '🎲 Três tipos misturados' : nomeTipo(cfg.tipo), tempo = +cfg.tempos[ano.id];
+    $('topoInfo').innerHTML = '🎡 ' + ano.emoji + ' ' + esc(ano.nome) + ' • ' + esc(t) + ' • ' + (tempo ? tempo + ' min' : 'sem cronômetro');
+    trocarTela('tRoleta'); novaRoda(); resultadoInicial(); setTimeout(function(){ desenharRoda(); aoMudarTela(); }, 150);
+  }
 
   // ---------- roleta com luzes ----------
   function novaRoda(){
-    var pool = temasDoNivel(), u = (usados()[nivel.id] || []);
+    var pool = temasDe(grupo(), cfg.tipo), u = (usados()[grupo()] || []);
     var livres = cfg.repetir ? pool.filter(function(t){ return u.indexOf(t.id) < 0; }) : pool;
-    if (livres.length < 2){ var tudo = usados(); tudo[nivel.id] = []; try { localStorage.setItem('roleta_red_usados', JSON.stringify(tudo)); } catch (e) {} livres = pool; }
+    if (livres.length < 2){   // todos já saíram: recomeça só com estes temas
+      var tudo = usados(); tudo[grupo()] = (tudo[grupo()] || []).filter(function(id){ return !pool.some(function(t){ return t.id === id; }); });
+      try { localStorage.setItem('roleta_red_usados', JSON.stringify(tudo)); } catch (e) {} livres = pool;
+    }
     naRoda = embaralhar(livres).slice(0, Math.min(+cfg.qtd, livres.length));
     destaque = -1; desenharRoda();
   }
-  function tamanho(){ return Math.min(560, Math.max(260, Math.min(window.innerWidth - 60, window.innerHeight - 190))); }
-  // modo das luzes: 'pisca' (parada), 'corre' (girando), 'acesa'/'apagada' (festa do resultado)
-  var modoLuz = 'pisca';
+  function tamanho(){
+    var cheia = emTelaCheia(), alt = window.innerHeight - (cheia ? 150 : 190), larg = window.innerWidth - (window.innerWidth > 900 ? 460 : 60);
+    return Math.max(260, Math.min(cheia ? 900 : 600, alt, larg));
+  }
+  var modoLuz = 'pisca';   // 'pisca' (parada), 'corre' (girando), 'acesa'/'apagada' (festa)
   function desenharRoda(){
+    if (!naRoda.length) return;
     var cv = $('roda'), lado = tamanho(), dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(lado * dpr)){ cv.style.width = lado + 'px'; cv.style.height = lado + 'px'; cv.width = Math.round(lado * dpr); cv.height = Math.round(lado * dpr); }
     var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     var r = lado / 2, aro = Math.max(16, lado / 26), rf = r - aro, n = naRoda.length, fatia = 2 * Math.PI / n;
     c.clearRect(0, 0, lado, lado);
-    // aro com lâmpadas
     c.beginPath(); c.arc(r, r, r - 1, 0, 2 * Math.PI); c.fillStyle = '#7a4b12'; c.fill();
     c.beginPath(); c.arc(r, r, r - 4, 0, 2 * Math.PI); c.fillStyle = '#c98a1d'; c.fill();
-    var nl = 24;
-    for (var l = 0; l < nl; l++){
-      var al = l * 2 * Math.PI / nl, acesa = modoLuz === 'acesa' ? true : modoLuz === 'apagada' ? false : modoLuz === 'corre' ? (l + fase) % 4 === 0 : (l + fase) % 2 === 0;
+    for (var l = 0; l < 24; l++){
+      var al = l * 2 * Math.PI / 24, acesa = modoLuz === 'acesa' ? true : modoLuz === 'apagada' ? false : modoLuz === 'corre' ? (l + fase) % 4 === 0 : (l + fase) % 2 === 0;
       c.beginPath(); c.arc(r + Math.cos(al) * (r - aro / 2 - 1), r + Math.sin(al) * (r - aro / 2 - 1), Math.max(3, aro / 3.4), 0, 2 * Math.PI);
       c.fillStyle = acesa ? '#fff4b0' : '#8a6a22'; c.shadowColor = acesa ? '#ffe066' : 'transparent'; c.shadowBlur = acesa ? 12 : 0; c.fill();
     }
@@ -308,7 +394,7 @@
       c.fillStyle = CORES[i % CORES.length]; c.globalAlpha = destaque >= 0 && destaque !== i ? 0.3 : 1; c.fill(); c.globalAlpha = 1;
       c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
       c.save(); c.translate(r, r); c.rotate(a0 + fatia / 2);
-      var txt = (naRoda[i].emoji ? naRoda[i].emoji + ' ' : '') + naRoda[i].curto, fs = Math.max(11, Math.min(20, lado / 26)), maxW = rf - 66;
+      var txt = (naRoda[i].emoji ? naRoda[i].emoji + ' ' : '') + naRoda[i].curto, fs = Math.max(11, Math.min(26, lado / 26)), maxW = rf - Math.max(66, lado / 8);
       c.font = 'bold ' + fs + 'px "Segoe UI", system-ui, sans-serif';
       while (c.measureText(txt).width > maxW && fs > 10){ fs -= 1; c.font = 'bold ' + fs + 'px "Segoe UI", system-ui, sans-serif'; }
       c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 3;
@@ -316,20 +402,10 @@
       else { c.textAlign = 'right'; c.fillText(txt, rf - 12, 0); }
       c.restore();
     }
-    if (destaque >= 0){   // a fatia sorteada ganha contorno dourado
-      var d0 = angulo + destaque * fatia - Math.PI / 2;
-      c.beginPath(); c.moveTo(r, r); c.arc(r, r, rf, d0, d0 + fatia); c.closePath(); c.strokeStyle = '#ffd54a'; c.lineWidth = 7; c.stroke();
-    }
+    if (destaque >= 0){ var d0 = angulo + destaque * fatia - Math.PI / 2; c.beginPath(); c.moveTo(r, r); c.arc(r, r, rf, d0, d0 + fatia); c.closePath(); c.strokeStyle = '#ffd54a'; c.lineWidth = 7; c.stroke(); }
   }
-  setInterval(function(){   // luzes piscando enquanto a roleta espera
-    if (girando || modoLuz !== 'pisca' || CALMO || $('tRoleta').className.indexOf('ativa') < 0) return;
-    fase++; desenharRoda();
-  }, 450);
-  function indiceNoPonteiro(){
-    var n = naRoda.length, fatia = 2 * Math.PI / n;
-    var a = ((-angulo) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);   // o ponteiro está no topo
-    return Math.floor(a / fatia) % n;
-  }
+  setInterval(function(){ if (girando || modoLuz !== 'pisca' || CALMO || !ativa('tRoleta')) return; fase++; desenharRoda(); }, 450);
+  function indiceNoPonteiro(){ var n = naRoda.length, fatia = 2 * Math.PI / n, a = ((-angulo) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); return Math.floor(a / fatia) % n; }
   function contagem(depois){
     if (!cfg.conta || CALMO) return depois();
     var l = ['3', '2', '1', 'GIRA!'], k = 0; mostrar('ovConta', true);
@@ -339,17 +415,12 @@
       tom(k < 3 ? 520 : 880, k < 3 ? 0.18 : 0.4, 0.16, 'triangle'); k++; setTimeout(prox, k < 4 ? 750 : 600);
     })();
   }
-  function girar(){
-    if (girando || naRoda.length < 2) return;
-    girando = true; $('btGirar').disabled = true; destaque = -1; resultadoGirando();
-    contagem(girarAgora);
-  }
+  function girar(){ if (girando || naRoda.length < 2) return; girando = true; $('btGirar').disabled = true; destaque = -1; resultadoGirando(); contagem(girarAgora); }
   function girarAgora(){
     var n = naRoda.length, fatia = 2 * Math.PI / n, alvo = Math.floor(Math.random() * n);
     var inicio = angulo, voltas = CALMO ? 1 : 5 + Math.floor(Math.random() * 3);
-    var meio = alvo * fatia + fatia * (0.2 + Math.random() * 0.6);
-    var destino = -meio - voltas * 2 * Math.PI;                          // o ponteiro (no topo) cai dentro da fatia sorteada
-    while (destino > inicio - voltas * 2 * Math.PI) destino -= 2 * Math.PI;   // sempre para o mesmo lado, com várias voltas
+    var meio = alvo * fatia + fatia * (0.2 + Math.random() * 0.6), destino = -meio - voltas * 2 * Math.PI;   // o ponteiro (no topo) cai dentro da fatia sorteada
+    while (destino > inicio - voltas * 2 * Math.PI) destino -= 2 * Math.PI;
     var dur = CALMO ? 800 : 5200, t0 = null, ultimo = -1; modoLuz = 'corre';
     function passo(ts){
       if (t0 === null) t0 = ts;
@@ -361,10 +432,9 @@
     }
     requestAnimationFrame(passo);
   }
-  function piscarFesta(depois){
-    if (CALMO){ modoLuz = 'pisca'; desenharRoda(); return depois && depois(); }
-    var k = 0;
-    (function v(){ modoLuz = k % 2 ? 'apagada' : 'acesa'; desenharRoda(); k++; if (k < 9) setTimeout(v, 140); else { modoLuz = 'pisca'; desenharRoda(); if (depois) depois(); } })();
+  function piscarFesta(){
+    if (CALMO){ modoLuz = 'pisca'; desenharRoda(); return; }
+    var k = 0; (function v(){ modoLuz = k % 2 ? 'apagada' : 'acesa'; desenharRoda(); k++; if (k < 9) setTimeout(v, 140); else { modoLuz = 'pisca'; desenharRoda(); } })();
   }
   function fimGiro(){
     girando = false; $('btGirar').disabled = false;
@@ -374,15 +444,16 @@
     piscarFesta(); mostrarResultado(); revelar();
   }
   $('btGirar').onclick = girar;
-  window.addEventListener('resize', function(){ if (!girando && $('tRoleta').className.indexOf('ativa') >= 0) desenharRoda(); });
+  $('btTrocarRoda').onclick = function(){ if (!girando){ novaRoda(); resultadoInicial(); } };
+  window.addEventListener('resize', function(){ if (!girando && ativa('tRoleta')) desenharRoda(); });
 
   // ---------- revelação do tema ----------
   var digitando = null;
   function revelar(){
     var t = escolhido; fanfarra(); confete();
     $('revEmo').textContent = t.emoji || '🎉'; $('revEmo').className = 'rev-emo' + (CALMO ? '' : ' pula');
-    $('revEtq').innerHTML = '<span class="etq t-' + t.tipo + '">' + NOMES_TIPO[t.tipo] + '</span><span class="etq">' + esc(nivel.nome) + ' • ' + esc(nivel.linhas) + '</span>';
-    $('btRevComecar').textContent = '▶️ Começar a escrever' + (+cfg.tempo ? ' (' + cfg.tempo + ' min)' : '');
+    $('revEtq').innerHTML = '<span class="etq t-' + t.tipo + '">' + esc(nomeTipo(t)) + '</span><span class="etq">' + esc(ano.nome) + ' • ' + esc(ano.linhas) + '</span>';
+    $('btRevComecar').textContent = '▶️ Começar a escrever' + (+cfg.tempos[ano.id] ? ' (' + cfg.tempos[ano.id] + ' min)' : '');
     mostrar('ovRevela', true); clearInterval(digitando);
     var alvo = $('revTema'), k = 0;
     if (CALMO){ alvo.textContent = t.tema; } else { alvo.textContent = ''; digitando = setInterval(function(){ k++; alvo.textContent = t.tema.slice(0, k); if (k >= t.tema.length) clearInterval(digitando); }, 32); }
@@ -430,10 +501,8 @@
     var ops = embaralhar(naRoda).slice(0, Math.min(3, naRoda.length));
     votacao = {ops: ops, votos: ops.map(function(){ return 0; }), aberta: true};
     desenharVotos(); mostrar('ovVoto', true); fanfarra();
-    if (!CALMO){   // os cartões "embaralham" antes de mostrar os temas
-      var k = 0, cards = document.querySelectorAll('#cardsVoto .card-voto .t');
-      (function mexe(){ k++; for (var i = 0; i < cards.length; i++) cards[i].textContent = k < 12 ? naRoda[Math.floor(Math.random() * naRoda.length)].tema : ops[i].tema; tom(700, 0.03, 0.05, 'square'); if (k < 12) setTimeout(mexe, 70); })();
-    }
+    if (!CALMO){ var k = 0, cards = document.querySelectorAll('#cardsVoto .card-voto .t');
+      (function mexe(){ k++; for (var i = 0; i < cards.length; i++) cards[i].textContent = k < 12 ? naRoda[Math.floor(Math.random() * naRoda.length)].tema : ops[i].tema; tom(700, 0.03, 0.05, 'square'); if (k < 12) setTimeout(mexe, 70); })(); }
   }
   function desenharVotos(){
     var max = Math.max.apply(null, votacao.votos);
@@ -455,8 +524,7 @@
       if (naRoda.indexOf(escolhido) < 0) naRoda[0] = escolhido; destaque = naRoda.indexOf(escolhido);
       setTimeout(function(){ mostrar('ovVoto', false); desenharRoda(); piscarFesta(); mostrarResultado(); revelar(); }, CALMO ? 300 : 1100);
     }
-    if (empatados.length > 1 && !CALMO){   // empate: desempate sorteado, piscando entre os empatados
-      var k = 0;
+    if (empatados.length > 1 && !CALMO){ var k = 0;   // empate: desempate sorteado, piscando entre os empatados
       (function pisca(){ for (var j = 0; j < votacao.ops.length; j++){ var c = $('cv' + j); if (c) c.className = 'card-voto' + (empatados[k % empatados.length] === j ? ' pisca' : ''); } tom(600, 0.05, 0.06, 'square'); k++;
         if (k < 14) setTimeout(pisca, 110); else fim(); })();
     } else fim();
@@ -465,22 +533,20 @@
 
   // ---------- painel do resultado ----------
   function listaTemas(){
-    var u = usados()[nivel.id] || [];
-    return '<details><summary>📋 Ver todos os temas deste nível (' + temasDoNivel().length + ') e escolher sem girar</summary><div class="lista">' +
-      temasDoNivel().map(function(t){ return '<button type="button" data-id="' + t.id + '" class="' + (u.indexOf(t.id) >= 0 ? 'usado' : '') + '">' + (t.emoji || '') + ' ' + esc(t.tema) + '</button>'; }).join('') +
-      '</div></details>';
+    var u = usados()[grupo()] || [], l = temasDe(grupo(), cfg.tipo);
+    return '<details><summary>📋 Ver todos os temas (' + l.length + ') e escolher sem girar</summary><div class="lista">' +
+      l.map(function(t){ return '<button type="button" data-id="' + t.id + '" class="' + (u.indexOf(t.id) >= 0 ? 'usado' : '') + '">' + (t.emoji || '') + ' ' + esc(t.tema) + '</button>'; }).join('') + '</div></details>';
   }
   function resultadoInicial(){
     escolhido = null;
-    $('resultado').innerHTML = '<h2>' + nivel.emoji + ' ' + esc(nivel.nome) + '</h2><p style="margin:0 0 6px">' + esc(nivel.desc) + '</p>' +
-      '<p style="font-size:1.1rem;margin:6px 0">1️⃣ <b>🙋 Quem gira?</b> sorteia o aluno que vai girar.<br>2️⃣ Toque em <b>GIRAR</b> (ou deixe a turma votar em <b>🗳️ A turma escolhe</b>).<br>3️⃣ Comece a escrever: dicas e desafios aparecem na tela.</p>' +
-      '<button type="button" class="bt claro" id="btTrocar">🔀 Trocar os temas da roleta</button>' + listaTemas();
+    $('resultado').innerHTML = '<h2>' + ano.emoji + ' ' + esc(ano.nome) + '</h2>' +
+      '<p style="font-size:1.15rem;margin:6px 0;line-height:1.5">1️⃣ <b>🙋 Quem gira?</b> sorteia o aluno que vai girar.<br>2️⃣ Toque em <b>GIRAR</b> (ou deixe a turma votar em <b>🗳️ A turma escolhe</b>).<br>3️⃣ Comecem a escrever: dicas e desafios aparecem na tela.</p>' + listaTemas();
   }
   function resultadoGirando(){ $('resultado').innerHTML = '<h2>🥁 Girando…</h2><p style="font-size:1.3rem">Qual será o tema? Todo mundo de olho no ponteiro!</p>'; }
   function mostrarResultado(){
-    var t = escolhido, temp = +cfg.tempo;
+    var t = escolhido, temp = +cfg.tempos[ano.id];
     $('resultado').innerHTML = '<h2>🎉 Tema sorteado</h2><div class="tema">' + (t.emoji || '') + ' ' + esc(t.tema) + '</div>' +
-      '<span class="etq t-' + t.tipo + '">' + NOMES_TIPO[t.tipo] + '</span><span class="etq">' + esc(nivel.nome) + '</span><span class="etq">' + esc(nivel.linhas) + '</span>' +
+      '<span class="etq t-' + t.tipo + '">' + esc(nomeTipo(t)) + '</span><span class="etq">' + esc(ano.nome) + '</span><span class="etq">' + esc(ano.linhas) + '</span>' +
       '<div class="proposta">' + esc(t.proposta) + '</div>' +
       '<button type="button" class="bt verde" id="btComecar">▶️ Começar a escrever' + (temp ? ' (' + temp + ' min)' : '') + '</button>' +
       '<button type="button" class="bt claro" id="btTrocar">🎡 Girar de novo</button>' + listaTemas();
@@ -493,68 +559,80 @@
     if (id){ for (var i = 0; i < D.temas.length; i++) if (D.temas[i].id === id) escolhido = D.temas[i]; if (naRoda.indexOf(escolhido) < 0){ naRoda[0] = escolhido; } destaque = naRoda.indexOf(escolhido); desenharRoda(); if (cfg.repetir) marcarUsado(escolhido.id); mostrarResultado(); revelar(); }
   };
 
-  // ---------- dicas por etapa (cada tipo de texto tem a sua sequência) ----------
+  // ---------- dicas de cada etapa, por tipo de texto e por ano (cada uma com código, hora e se é principal) ----------
   function itens(prefixo, l, max){ return (l || []).slice(0, max || 9).map(function(x){ return prefixo + x; }); }
-  function dicasPara(t){
-    var L = [], a = t.argumentos || [], r = t.repertorio || [], ag = t.agentes || [];
-    function add(em, ic, tit, txt, ex){ L.push({em: em, ic: ic, tit: tit, txt: txt, ex: (ex || []).filter(function(x){ return !!x; })}); }
-    if (t.tipo === 'enem'){
-      add(0, '📖', 'Leia o tema palavra por palavra', 'Sublinhe as palavras-chave e descubra o recorte: o que exatamente o tema pede? Fale do recorte, e não só do assunto geral.',
+  function dicasPara(t, a){
+    var L = [], arg = t.argumentos || [], r = t.repertorio || [], ag = t.agentes || [], gr = a.grupo, id = a.id;
+    var adulto = gr === 'ejaf' || gr === 'ejam', crianca = gr === '67', linhas = a.linhas, genero = String(t.genero || '');
+    function add(cod, em, ic, tit, txt, ex, principal){ L.push({id: cod, em: em, ic: ic, tit: tit, txt: txt, ex: (ex || []).filter(function(x){ return !!x; }), p: !!principal}); }
+    if (t.tipo === 'narrativo'){
+      var cronica = genero === 'crônica', relato = genero === 'relato';
+      add('ler', 0, '📖', 'Leia o título e imagine a cena', cronica ? 'A crônica parte de um fato do dia a dia e o conta com humor, emoção ou reflexão. Que cena você vai contar?' : relato ? 'O relato conta algo que aconteceu (ou poderia ter acontecido) na vida de alguém. Puxe pela memória!' : 'Feche os olhos por um instante: o que acontece nessa história?',
+        [t.inicio ? '✨ Sugestão de começo: ' + t.inicio : '']);
+      add('quem', 0.08, '👥', 'Quem? Onde? Quando?', 'Escolha os personagens, o lugar e a época da história.', [t.personagens ? '👥 Personagens: ' + t.personagens : '', t.lugar ? '📍 Lugar: ' + t.lugar : '']);
+      if (!crianca) add('narrador', 0.13, '🎙️', 'Quem conta a história?', 'Narrador-personagem (“eu”) ou narrador-observador (“ele”, “ela”)? Escolha e mantenha até o fim.', relato ? ['No relato, é comum o narrador ser quem viveu os fatos (“eu”).'] : []);
+      add('inicio', 0.18, '🌅', 'Situação inicial', 'Apresente os personagens e o lugar. Como era tudo antes de o problema aparecer?',
+        [adulto ? 'Comece com: “Naquele dia…”, “Eu nunca vou esquecer…”, “Tudo começou quando…”' : 'Comece com: “Era uma vez…”, “Naquela manhã…”, “Tudo começou quando…”'], true);
+      var surpresa = crianca && D.surpresas && D.surpresas.length ? D.surpresas[Math.floor(Math.random() * D.surpresas.length)] : '';
+      add('conflito', 0.32, '⚡', 'O conflito', 'Algo inesperado acontece e muda tudo! Que problema os personagens precisam resolver?', [surpresa ? '🎁 Desafio surpresa: coloque na história ' + surpresa + '.' : ''], true);
+      if (!crianca) add('descricao', 0.42, '👀', 'Descreva com os cinco sentidos', 'Mostre o que se vê, se ouve, se sente, o cheiro e o gosto do lugar. A descrição faz o leitor “entrar” na história.');
+      add('climax', 0.52, '🎢', 'O clímax', 'É o momento de maior tensão ou emoção. Use verbos de ação e conte o que os personagens sentem.', id === '9' || gr === 'ejam' ? ['Se quiser, use uma volta ao passado (flashback) ou o pensamento do personagem.'] : [], true);
+      add('dialogo', 0.62, '💬', 'Coloque um diálogo', 'Use o travessão na fala dos personagens.', ['— Você viu aquilo? — perguntou ' + (adulto ? 'a vizinha' : 'a menina') + '.', '— Vi! — respondeu ' + (adulto ? 'o rapaz' : 'o amigo') + ', assustado.']);
+      add('desfecho', 0.72, '🏁', 'O desfecho', cronica ? 'Feche a crônica com uma reflexão, uma surpresa ou uma frase de humor.' : 'Como o problema se resolve? O final pode ser feliz, surpreendente ou engraçado.', [], true);
+      add('revisao', 0.84, '🔍', 'Revise', 'Parágrafos, travessão nas falas, pontuação e verbos no passado (aconteceu, correu, disse).', [], true);
+      add('final', 0.94, '🏷️', 'Título e capricho', 'Confira o título, a letra e se o texto tem ' + linhas + '. Passe a limpo.');
+    } else if (t.tipo === 'argumentativo' && (gr === '67' || gr === 'ejaf')){
+      add('ler', 0, '📖', 'Leia o tema e pense na sua resposta', adulto ? 'Qual é a sua opinião sobre o tema? Pense no que você já viveu: no trabalho, na família, no bairro.' : 'Você concorda ou discorda? A sua resposta é a sua opinião!', itens('📰 ', t.motivadores, 3));
+      add('motivos', 0.10, '💭', 'Pense em dois motivos', 'Escreva dois motivos para a sua opinião. Um exemplo de verdade deixa o texto mais forte.', itens('💡 ', arg, 3));
+      add('comeco', 0.20, '✍️', 'Começo: diga a sua opinião', 'No primeiro parágrafo, apresente o tema e a sua opinião.', [adulto ? 'Ex.: “Na minha opinião, ____, pois ____.”' : 'Ex.: “Eu acho que ____, porque ____.”'], true);
+      add('motivo1', 0.35, '👉', 'Primeiro motivo', 'No segundo parágrafo, explique o primeiro motivo e dê um exemplo.', [arg[0] ? '💡 ' + arg[0] : ''], true);
+      add('motivo2', 0.50, '👉', 'Segundo motivo', 'Comece com “Além disso,” e explique o segundo motivo com outro exemplo.', [arg[1] ? '💡 ' + arg[1] : ''], true);
+      add('final', 0.65, '🏁', 'Final', 'Comece com “Por isso,” ou “Portanto,”, repita a sua opinião com outras palavras e diga o que poderia melhorar.', [ag.length ? '👥 Quem pode ajudar: ' + ag.join(', ') + '.' : ''], true);
+      add('revisao', 0.80, '🔍', 'Revise', 'Letra maiúscula no começo das frases, ponto final, acentos e parágrafos.', [], true);
+      add('titulo', 0.92, '🏷️', 'Dê um título', 'Um título curto e criativo, que combine com a sua opinião. Confira se o texto tem ' + linhas + '.');
+    } else if (t.tipo === 'argumentativo'){
+      var carta = genero === 'carta aberta';
+      add('ler', 0, '📖', 'Entenda o tema', 'Qual é a polêmica? Quem pensa diferente e por quê?', itens('📰 ', t.motivadores, 3));
+      add('opiniao', 0.08, '🤔', 'Qual é a sua opinião?', 'Escolha um lado (ou um meio-termo) e escreva a sua opinião em uma frase. Modelo: “Na minha opinião, ____, porque ____.”', [], true);
+      add('argumentos', 0.15, '💭', 'Argumentos fortes', 'Pense em dois motivos para defender a sua opinião e em um exemplo para cada um.', itens('💡 ', arg, 3));
+      if (carta) add('carta', 0.22, '✉️', 'Formato de carta aberta', 'Local e data, vocativo (“Prezado(a) senhor(a) …,” ou “À comunidade …,”) e, no primeiro parágrafo, quem escreve e qual é o problema.', ['Linguagem formal: use “Vossa Senhoria” ou “o(a) senhor(a)”.'], true);
+      else add('titulo', 0.22, '🏷️', 'Crie um título', 'O artigo de opinião tem título! Pode ser uma pergunta ou uma frase de impacto.', ['Ex.: “Celular na aula: inimigo ou aliado?”', 'Ex.: “Menos lixo, mais futuro”']);
+      add('p1', 0.28, '✍️', '1º parágrafo: o assunto e a sua opinião', 'Apresente o tema em uma ou duas frases e deixe a sua opinião bem clara.', [r[0] ? '📚 Você pode citar: ' + r[0] : ''], true);
+      add('arg1', 0.42, '💪', '2º parágrafo: primeiro argumento', 'Comece com “Em primeiro lugar,” e explique com um exemplo, um fato ou uma comparação.', [arg[0] ? '💡 ' + arg[0] : '', r[1] ? '📚 ' + r[1] : ''], true);
+      add('arg2', 0.55, '💪', '3º parágrafo: segundo argumento', 'Use “Além disso,” e desenvolva outro motivo com um exemplo.', [arg[1] ? '💡 ' + arg[1] : '', r[2] ? '📚 ' + r[2] : ''], true);
+      if (id === '9' || gr === 'ejam') add('contra', 0.63, '🛡️', 'Responda a quem pensa diferente', 'O contra-argumento fortalece o texto: “Alguns defendem que…; no entanto, …”.');
+      add('conclusao', 0.70, '🏁', carta ? 'Pedido e despedida' : 'Conclusão com uma solução', carta ? 'Diga claramente o que você pede (quem deve fazer o quê) e termine com “Atenciosamente,” e a assinatura.' : 'Retome a sua opinião (“Portanto,”) e diga quem pode fazer o quê para resolver o problema.', [ag.length ? '👥 Quem pode agir: ' + ag.join(', ') + '.' : ''], true);
+      add('revisao', 0.83, '🔍', 'Revise', 'Parágrafos com recuo, letra maiúscula, acentos, vírgulas e conectivos variados (além disso, porém, portanto).', [], true);
+      add('final', 0.94, '⏰', 'Últimos minutos', 'Releia ' + (carta ? 'a carta' : 'o título e o texto') + ', confira se tem ' + linhas + ' e passe a limpo.');
+    } else if (t.tipo === 'dissertativo' && (gr === '67' || gr === 'ejaf')){
+      add('ler', 0, '📖', 'Entenda o assunto', 'O que você vai explicar? No texto dissertativo, você apresenta um assunto e o explica com ideias e exemplos.', itens('💡 ', t.motivadores, 3));
+      add('ideias', 0.10, '💭', 'O que você sabe sobre isso?', 'Anote 3 ideias: o que é, por que acontece ou é importante e quais são os exemplos ou consequências.', itens('📌 ', arg, 3));
+      add('intro', 0.20, '✍️', 'Introdução', 'Apresente o assunto em 2 ou 3 frases e diga o que vai explicar.', [adulto ? 'Ex.: “Cuidar de ____ é importante porque ____.”' : 'Ex.: “Você já pensou em ____? Neste texto, vou explicar ____.”'], true);
+      add('d1', 0.36, '📌', 'Desenvolvimento: primeira ideia', 'Explique a primeira ideia com um exemplo. Use “Por exemplo,”.', [arg[0] ? '💡 ' + arg[0] : ''], true);
+      add('d2', 0.52, '📌', 'Desenvolvimento: segunda ideia', 'Comece com “Além disso,” e explique outra parte do assunto.', [arg[1] ? '💡 ' + arg[1] : '', arg[2] ? '💡 ' + arg[2] : ''], true);
+      add('conclusao', 0.68, '🏁', 'Conclusão', 'Retome o assunto (“Portanto,” ou “Assim,”) e diga o que podemos aprender ou fazer.', [ag.length ? '👥 Quem pode ajudar: ' + ag.join(', ') + '.' : '', r[0] ? '📚 Você pode citar: ' + r[0] : ''], true);
+      add('revisao', 0.82, '🔍', 'Revise', 'Letra maiúscula, ponto final, acentos e parágrafos. As ideias estão em ordem?', [], true);
+      add('titulo', 0.93, '🏷️', 'Dê um título', 'Um título que diga qual é o assunto. Confira se o texto tem ' + linhas + '.');
+    } else {   // dissertativo-argumentativo (8º, 9º e EJA Médio/ENEM)
+      var enem = gr === 'ejam', completo = enem || id === '9';
+      add('ler', 0, '📖', 'Leia o tema palavra por palavra', 'Sublinhe as palavras-chave e descubra o recorte: o que exatamente o tema pede? Fale do recorte, e não só do assunto geral.',
         [t.pergunta ? '❓ ' + t.pergunta : ''].concat(t.palavras ? itens('🔑 ', t.palavras, 3) : itens('📰 ', t.motivadores, 3)));
-      add(0.07, '💭', 'Chuva de ideias (não escreva o texto ainda!)', 'Anote causas, consequências e quem é afetado pelo problema. Depois escolha as duas ideias mais fortes.', itens('💡 ', a, 3));
-      add(0.14, '🎯', 'Escolha a sua tese', 'Escreva, em uma frase, o seu ponto de vista sobre o tema. Modelo: “No Brasil, esse problema persiste sobretudo por causa de ____ e de ____.”',
-        ['A tese responde ao tema e anuncia os dois argumentos que você vai desenvolver.']);
-      add(0.20, '📚', 'Separe o repertório', 'Escolha 1 ou 2 conhecimentos (lei, livro, filme, fato histórico, pensador) e pense em como ligá-los ao tema. Repertório bom é verdadeiro, pertinente e usado para defender a tese.', itens('📚 ', r, 4));
-      add(0.27, '✍️', 'Introdução (4 a 6 linhas)', 'Contextualize com um repertório, apresente o tema com a sua tese e anuncie os dois argumentos.',
-        ['Comece com: “Segundo…”, “De acordo com…”, “Desde…”, “No livro…”.', 'Evite começar com “Hoje em dia” ou com uma pergunta sem resposta.']);
-      add(0.40, '🏗️', 'Desenvolvimento 1 (7 a 9 linhas)', 'Tópico frasal com conectivo (“Em primeiro lugar,”), explicação da causa ou da consequência, um exemplo ou repertório e uma frase final que ligue à tese.',
-        [a[0] ? '💡 Ideia para este parágrafo: ' + a[0] : '', r[1] ? '📚 Repertório possível: ' + r[1] : '']);
-      add(0.55, '🏗️', 'Desenvolvimento 2 (7 a 9 linhas)', 'Comece com “Além disso,” ou “Ademais,” e desenvolva o segundo argumento, mostrando por que ele é grave.',
-        [a[1] ? '💡 Ideia para este parágrafo: ' + a[1] : '', r[2] ? '📚 Repertório possível: ' + r[2] : '']);
-      add(0.70, '🏁', 'Conclusão com proposta de intervenção', 'Retome a tese (“Portanto,”, “Dessa forma,”) e proponha uma solução com os 5 elementos: agente, ação, meio/modo, finalidade e detalhamento.',
-        t.modelo ? itens('📌 ', t.modelo, 5) : [ag.length ? '👥 Quem pode agir: ' + ag.join(', ') + '.' : '', '📌 Modelo: “O ____ deve ____, por meio de ____, a fim de ____.”', '⚖️ A proposta deve respeitar os direitos humanos.']);
-      add(0.82, '🔍', 'Revise o texto', 'Confira acentos, vírgulas, concordância e repetição de palavras. Os conectivos estão variados?',
-        t.atencao ? itens('⚠️ ', t.atencao, 3) : ['⚠️ Não copie os textos motivadores.', '⚠️ Evite gírias, abreviações e “eu acho”.']);
-      add(0.93, '⏰', 'Últimos minutos', 'Passe a limpo com letra legível. Confira se o texto tem de 20 a 30 linhas e se nenhuma frase ficou pela metade.', ['O título é opcional na redação do ENEM.']);
-    } else if (t.tipo === 'artigo'){
-      add(0, '📖', 'Entenda o tema', 'Qual é a polêmica? Quem pensa diferente e por quê?', itens('📰 ', t.motivadores, 3));
-      add(0.08, '🤔', 'Qual é a sua opinião?', 'Escolha um lado (ou um meio-termo) e escreva a sua opinião em uma frase. Modelo: “Na minha opinião, ____, porque ____.”');
-      add(0.15, '💭', 'Dois argumentos fortes', 'Pense em dois motivos para defender a sua opinião e em um exemplo para cada um.', itens('💡 ', a, 3));
-      add(0.22, '🏷️', 'Crie um título', 'O artigo de opinião tem título! Pode ser uma pergunta ou uma frase de impacto.', ['Ex.: “Celular na aula: inimigo ou aliado?”', 'Ex.: “Menos lixo, mais futuro”']);
-      add(0.28, '✍️', '1º parágrafo: o assunto e a sua opinião', 'Apresente o tema em uma ou duas frases e deixe a sua opinião bem clara.', [r[0] ? '📚 Você pode citar: ' + r[0] : '']);
-      add(0.42, '💪', '2º parágrafo: primeiro argumento', 'Comece com “Em primeiro lugar,” e explique com um exemplo, um fato ou uma comparação.', [a[0] ? '💡 ' + a[0] : '', r[1] ? '📚 ' + r[1] : '']);
-      add(0.56, '💪', '3º parágrafo: segundo argumento', 'Use “Além disso,”. Se quiser, responda a quem pensa diferente: “Alguns dizem que…, mas…”.', [a[1] ? '💡 ' + a[1] : '', r[2] ? '📚 ' + r[2] : '']);
-      add(0.70, '🏁', 'Conclusão com uma solução', 'Retome a sua opinião (“Portanto,”) e diga quem pode fazer o quê para resolver o problema.', [ag.length ? '👥 Quem pode ajudar: ' + ag.join(', ') + '.' : '']);
-      add(0.83, '🔍', 'Revise', 'Parágrafos com recuo, letra maiúscula, acentos, vírgulas e conectivos variados (além disso, porém, portanto).');
-      add(0.94, '⏰', 'Últimos minutos', 'Releia o título, confira se o texto tem de 20 a 25 linhas e passe a limpo.');
-    } else if (t.tipo === 'opiniao'){
-      var eja = nivel.id === 'ejaf';
-      add(0, '📖', 'Leia o tema e pense na sua resposta', eja ? 'Qual é a sua opinião sobre o tema? Pense no que você já viveu: no trabalho, na família, no bairro.' : 'Você concorda ou discorda? A sua resposta é a sua opinião!', itens('📰 ', t.motivadores, 3));
-      add(0.10, '💭', 'Pense em dois motivos', 'Escreva dois motivos para a sua opinião. Um exemplo de verdade deixa o texto mais forte.', itens('💡 ', a, 3));
-      add(0.20, '✍️', 'Começo: diga a sua opinião', 'No primeiro parágrafo, apresente o tema e a sua opinião.', [eja ? 'Ex.: “Na minha opinião, ____, pois ____.”' : 'Ex.: “Eu acho que ____, porque ____.”']);
-      add(0.35, '👉', 'Primeiro motivo', 'No segundo parágrafo, explique o primeiro motivo e dê um exemplo.', [a[0] ? '💡 ' + a[0] : '']);
-      add(0.50, '👉', 'Segundo motivo', 'Comece com “Além disso,” e explique o segundo motivo com outro exemplo.', [a[1] ? '💡 ' + a[1] : '']);
-      add(0.65, '🏁', 'Final', 'Comece com “Por isso,” ou “Portanto,”, repita a sua opinião com outras palavras e diga o que poderia melhorar.', [ag.length ? '👥 Quem pode ajudar: ' + ag.join(', ') + '.' : '']);
-      add(0.80, '🔍', 'Revise', 'Letra maiúscula no começo das frases, ponto final, acentos e parágrafos.');
-      add(0.92, '🏷️', 'Dê um título', 'Um título curto e criativo, que combine com a sua opinião.');
-    } else {   // narrativa
-      var surpresa = (D.surpresas && D.surpresas.length) ? D.surpresas[Math.floor(Math.random() * D.surpresas.length)] : '';
-      var adulto = nivel.id === 'ejaf';
-      add(0, '📖', 'Leia o título e imagine a cena', 'Feche os olhos por um instante: o que acontece nessa história?', [t.inicio ? '✨ Sugestão de começo: ' + t.inicio : '']);
-      add(0.08, '👥', 'Quem? Onde? Quando?', 'Escolha os personagens, o lugar e a época da história.', [t.personagens ? '👥 Personagens: ' + t.personagens : '', t.lugar ? '📍 Lugar: ' + t.lugar : '']);
-      add(0.16, '🌅', 'Situação inicial', 'Apresente os personagens e o lugar. Como era tudo antes de o problema aparecer?',
-        [adulto ? 'Comece com: “Naquele dia…”, “Eu nunca vou esquecer…”, “Tudo começou quando…”' : 'Comece com: “Era uma vez…”, “Naquela manhã…”, “Tudo começou quando…”']);
-      add(0.30, '⚡', 'O conflito', 'Algo inesperado acontece e muda tudo! Que problema os personagens precisam resolver?', [surpresa ? '🎁 Desafio surpresa: coloque na história ' + surpresa + '.' : '']);
-      add(0.48, '🎢', 'O clímax', 'É o momento de maior tensão ou emoção. Use verbos de ação e conte o que os personagens sentem.');
-      add(0.62, '💬', 'Coloque um diálogo', 'Use o travessão na fala dos personagens.', ['— Você viu aquilo? — perguntou ' + (adulto ? 'a vizinha' : 'a menina') + '.', '— Vi! — respondeu ' + (adulto ? 'o rapaz' : 'o amigo') + ', assustado.']);
-      add(0.72, '🏁', 'O desfecho', 'Como o problema se resolve? O final pode ser feliz, surpreendente ou engraçado.');
-      add(0.84, '🔍', 'Revise', 'Parágrafos, travessão nas falas, pontuação e verbos no passado (aconteceu, correu, disse).');
-      add(0.94, '🏷️', 'Título e capricho', 'Confira o título, a letra e passe a limpo.');
+      add('chuva', 0.07, '💭', 'Chuva de ideias (não escreva o texto ainda!)', 'Anote causas, consequências e quem é afetado pelo problema. Depois escolha as duas ideias mais fortes.', itens('💡 ', arg, 3));
+      add('tese', 0.14, '🎯', 'Escolha a sua tese', 'Escreva, em uma frase, o seu ponto de vista sobre o tema. Modelo: “Esse problema persiste sobretudo por causa de ____ e de ____.”', ['A tese responde ao tema e anuncia os dois argumentos que você vai desenvolver.'], true);
+      add('repertorio', 0.20, '📚', 'Separe o repertório', 'Escolha 1 ou 2 conhecimentos (lei, livro, filme, fato histórico, pensador) e pense em como ligá-los ao tema.', itens('📚 ', r, 4));
+      add('intro', 0.27, '✍️', 'Introdução (4 a 6 linhas)', 'Contextualize' + (completo ? ' com um repertório' : '') + ', apresente o tema com a sua tese e anuncie os dois argumentos.', ['Comece com: “Segundo…”, “De acordo com…”, “Desde…”.', 'Evite começar com “Hoje em dia” ou com uma pergunta sem resposta.'], true);
+      add('d1', 0.40, '🏗️', 'Desenvolvimento 1', 'Tópico frasal com conectivo (“Em primeiro lugar,”), explicação da causa ou consequência, um exemplo ou repertório e uma frase final que ligue à tese.', [arg[0] ? '💡 Ideia: ' + arg[0] : '', r[1] ? '📚 Repertório possível: ' + r[1] : ''], true);
+      add('d2', 0.55, '🏗️', 'Desenvolvimento 2', 'Comece com “Além disso,” ou “Ademais,” e desenvolva o segundo argumento, mostrando por que ele é grave.', [arg[1] ? '💡 Ideia: ' + arg[1] : '', r[2] ? '📚 Repertório possível: ' + r[2] : ''], true);
+      var modelo = t.modelo ? itens('📌 ', t.modelo, 5) : [ag.length ? '👥 Quem pode agir: ' + ag.join(', ') + '.' : '', completo ? '📌 Modelo: “O ____ deve ____, por meio de ____, a fim de ____.”' : '📌 Modelo: “O ____ deve ____, a fim de ____.”'];
+      add('conclusao', 0.70, '🏁', completo ? 'Conclusão com proposta de intervenção' : 'Conclusão com proposta de solução', completo ? 'Retome a tese (“Portanto,”) e proponha uma solução com os 5 elementos: agente, ação, meio/modo, finalidade e detalhamento.' : 'Retome a tese (“Portanto,”) e proponha uma solução: quem deve agir (agente), o que fazer (ação) e para quê (finalidade).',
+        modelo.concat(enem ? ['⚖️ A proposta deve respeitar os direitos humanos.'] : []), true);
+      add('revisao', 0.82, '🔍', 'Revise o texto', 'Confira acentos, vírgulas, concordância e repetição de palavras. Os conectivos estão variados?', t.atencao ? itens('⚠️ ', t.atencao, 3) : ['⚠️ Evite gírias, abreviações e “eu acho”.'], true);
+      add('final', 0.93, '⏰', 'Últimos minutos', 'Passe a limpo com letra legível e confira se o texto tem ' + linhas + '.', enem ? ['O título é opcional na redação do ENEM.'] : []);
     }
     return L;
   }
 
-  // ---------- desafios da turma durante a escrita (o cronômetro pausa enquanto acontecem) ----------
+  // ---------- desafios da turma (o cronômetro pausa enquanto acontecem) ----------
   var DESAFIOS = {
     enem: [
       {em: 0.10, ic: '🗣️', tit: 'Rodada de ideias', txt: 'Em 1 minuto, quem quiser fala em voz alta uma CAUSA ou uma CONSEQUÊNCIA do problema do tema. Anotem as ideias boas!', seg: 60},
@@ -562,33 +640,51 @@
       {em: 0.64, ic: '⚡', tit: 'Conectivo relâmpago', txt: 'A turma diz em voz alta conectivos para começar a conclusão!', seg: 30, resp: 'Portanto • Dessa forma • Diante disso • Em suma • Logo • Assim sendo'},
       {em: 0.86, ic: '🔍', tit: 'Caça-erros em dupla', txt: 'Troque o texto com o colega e procure uma palavra repetida ou um acento esquecido. Avise com gentileza!', seg: 60}],
     artigo: [
-      {em: 0.10, ic: '✋', tit: 'Mãos ao alto!', txt: 'Levante a mão quem é A FAVOR… agora quem é CONTRA! Um voluntário de cada lado diz o seu melhor argumento.', seg: 45},
-      {em: 0.30, ic: '👫', tit: 'Título que chama a atenção', txt: 'Leia o seu título para o colega. Ele dá uma nota de 1 a 5 para o quanto o título dá vontade de ler.', seg: 45},
-      {em: 0.52, ic: '⚡', tit: 'Conectivo relâmpago', txt: 'Digam em voz alta conectivos para acrescentar mais um argumento!', seg: 30, resp: 'Além disso • Ademais • Também • Não só… mas também • Outrossim • Somado a isso'},
-      {em: 0.85, ic: '🔍', tit: 'Caça-erros em dupla', txt: 'Troquem os textos e procurem juntos uma vírgula, um acento ou uma letra maiúscula esquecida.', seg: 60}],
+      {em: 0.11, ic: '✋', tit: 'Mãos ao alto!', txt: 'Levante a mão quem é A FAVOR… agora quem é CONTRA! Um voluntário de cada lado diz o seu melhor argumento.', seg: 45},
+      {em: 0.31, ic: '👫', tit: 'Começo que chama a atenção', txt: 'Leia o seu título (ou o começo da carta) para o colega. Ele dá uma nota de 1 a 5 para o quanto dá vontade de ler.', seg: 45},
+      {em: 0.50, ic: '⚡', tit: 'Conectivo relâmpago', txt: 'Digam em voz alta conectivos para acrescentar mais um argumento!', seg: 30, resp: 'Além disso • Ademais • Também • Não só… mas também • Outrossim • Somado a isso'},
+      {em: 0.86, ic: '🔍', tit: 'Caça-erros em dupla', txt: 'Troquem os textos e procurem juntos uma vírgula, um acento ou uma letra maiúscula esquecida.', seg: 60}],
     opiniao: [
       {em: 0.12, ic: '✋', tit: 'Mãos ao alto!', txt: 'Levante a mão quem concorda… agora quem discorda! Cada lado fala um motivo em voz alta.', seg: 45},
       {em: 0.40, ic: '🗣️', tit: 'Conte para o colega', txt: 'Em 30 segundos, conte para o colega do lado o seu primeiro motivo. Depois troquem!', seg: 60},
       {em: 0.60, ic: '⚡', tit: 'Palavras para terminar', txt: 'Que palavras usamos para começar o final do texto? Digam em voz alta!', seg: 30, resp: 'Por isso • Portanto • Então • Assim • Enfim'},
-      {em: 0.82, ic: '👀', tit: 'Olho de águia', txt: 'Confira: todas as frases começam com letra maiúscula e terminam com ponto? Quem achar um erro, levante o polegar!', seg: 45}],
+      {em: 0.85, ic: '👀', tit: 'Olho de águia', txt: 'Confira: todas as frases começam com letra maiúscula e terminam com ponto? Quem achar um erro, levante o polegar!', seg: 45}],
     opiniaoEja: [
       {em: 0.12, ic: '✋', tit: 'Qual é a sua experiência?', txt: 'Quem já viveu uma situação ligada a este tema levanta a mão. Dois voluntários contam rapidinho o que aconteceu.', seg: 60},
       {em: 0.40, ic: '🗣️', tit: 'Conversa com o colega', txt: 'Conte para o colega do lado o seu primeiro motivo. Ele ajuda a encontrar um bom exemplo.', seg: 60},
       {em: 0.60, ic: '⚡', tit: 'Palavras para concluir', txt: 'Digam em voz alta palavras para começar a conclusão do texto!', seg: 30, resp: 'Por isso • Portanto • Dessa forma • Assim • Enfim'},
-      {em: 0.82, ic: '🔍', tit: 'Revisão em dupla', txt: 'Troque o texto com o colega: procurem juntos um acento ou uma letra maiúscula esquecida.', seg: 60}],
+      {em: 0.85, ic: '🔍', tit: 'Revisão em dupla', txt: 'Troque o texto com o colega: procurem juntos um acento ou uma letra maiúscula esquecida.', seg: 60}],
+    explica: [
+      {em: 0.12, ic: '🗣️', tit: 'Rodada de curiosidades', txt: 'Quem sabe uma curiosidade sobre o assunto? Três voluntários contam em voz alta!', seg: 45},
+      {em: 0.40, ic: '👫', tit: 'Explique para o colega', txt: 'Em 30 segundos, explique para o colega do lado a sua primeira ideia, como se ele não soubesse nada do assunto.', seg: 60},
+      {em: 0.60, ic: '⚡', tit: 'Conectivo relâmpago', txt: 'Digam em voz alta palavras para dar exemplos e explicar melhor!', seg: 30, resp: 'por exemplo • ou seja • isto é • como • assim como'},
+      {em: 0.85, ic: '👀', tit: 'Olho de águia', txt: 'Confira: os parágrafos estão separados e as frases terminam com ponto? Quem achar um erro, levante o polegar!', seg: 45}],
+    explicaEja: [
+      {em: 0.12, ic: '💭', tit: 'O que você já sabe?', txt: 'Quem já viveu algo ligado a este assunto? Dois voluntários contam rapidinho.', seg: 60},
+      {em: 0.40, ic: '🗣️', tit: 'Explique para o colega', txt: 'Explique para o colega a sua primeira ideia em 30 segundos. Ele diz se entendeu!', seg: 60},
+      {em: 0.60, ic: '⚡', tit: 'Palavras para explicar', txt: 'Digam em voz alta palavras para dar exemplos e explicar melhor!', seg: 30, resp: 'por exemplo • ou seja • isto é • como • por isso'},
+      {em: 0.85, ic: '🔍', tit: 'Revisão em dupla', txt: 'Troque o texto com o colega: procurem juntos um acento ou uma letra maiúscula esquecida.', seg: 60}],
     narrativa: [
       {em: 0.12, ic: '🎭', tit: 'Mímica do personagem', txt: 'Mostre com o rosto como o seu personagem se sente no começo da história! A turma tenta adivinhar a emoção.', seg: 30},
-      {em: 0.33, ic: '🗣️', tit: 'Qual é o problema?', txt: 'Conte para o colega, em 30 segundos, qual é o conflito da sua história. Ele diz se ficou curioso!', seg: 60},
-      {em: 0.52, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram medo, alegria ou surpresa para usar no clímax!', seg: 30, resp: 'assustado • aliviado • eufórico • surpreso • nervoso • radiante • apavorado • emocionado'},
+      {em: 0.36, ic: '🗣️', tit: 'Qual é o problema?', txt: 'Conte para o colega, em 30 segundos, qual é o conflito da sua história. Ele diz se ficou curioso!', seg: 60},
+      {em: 0.56, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram medo, alegria ou surpresa para usar no clímax!', seg: 30, resp: 'assustado • aliviado • eufórico • surpreso • nervoso • radiante • apavorado • emocionado'},
       {em: 0.66, ic: '💬', tit: 'Diálogo relâmpago', txt: 'Dois voluntários leem em voz alta uma fala dos seus personagens, com emoção!', seg: 60}],
+    narrativa89: [
+      {em: 0.15, ic: '🎵', tit: 'Trilha sonora', txt: 'Que música combinaria com o começo da sua história? Dois voluntários contam e explicam por quê.', seg: 45},
+      {em: 0.36, ic: '🗣️', tit: 'Qual é o conflito?', txt: 'Conte para o colega, em 30 segundos, qual é o conflito da sua história. Ele diz se ficou curioso!', seg: 60},
+      {em: 0.56, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram o que o personagem sente no clímax!', seg: 30, resp: 'apreensivo • aliviado • eufórico • perplexo • ansioso • radiante • desesperado • comovido'},
+      {em: 0.66, ic: '💬', tit: 'Diálogo relâmpago', txt: 'Dois voluntários leem em voz alta uma fala dos seus personagens, com a entonação certa!', seg: 60}],
     narrativaEja: [
-      {em: 0.12, ic: '💭', tit: 'Puxe pela memória', txt: 'Feche os olhos por 20 segundos e lembre de um lugar, um cheiro ou um som que combinam com esta história.', seg: 30},
-      {em: 0.33, ic: '🗣️', tit: 'Conte para o colega', txt: 'Conte para o colega, em 30 segundos, qual é o momento mais importante da sua história.', seg: 60},
-      {em: 0.52, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram o que o personagem sentiu!', seg: 30, resp: 'saudade • orgulho • medo • alívio • alegria • vergonha • esperança'},
+      {em: 0.15, ic: '💭', tit: 'Puxe pela memória', txt: 'Feche os olhos por 20 segundos e lembre de um lugar, um cheiro ou um som que combinam com esta história.', seg: 30},
+      {em: 0.36, ic: '🗣️', tit: 'Conte para o colega', txt: 'Conte para o colega, em 30 segundos, qual é o momento mais importante da sua história.', seg: 60},
+      {em: 0.56, ic: '⚡', tit: 'Palavras de emoção', txt: 'Digam em voz alta palavras que mostram o que o personagem sentiu!', seg: 30, resp: 'saudade • orgulho • medo • alívio • alegria • vergonha • esperança'},
       {em: 0.66, ic: '💬', tit: 'Uma fala marcante', txt: 'Um voluntário lê uma fala da sua história, com travessão, do jeito que o personagem falaria.', seg: 60}]
   };
   function desafiosPara(t){
-    var chave = t.tipo === 'opiniao' && nivel.id === 'ejaf' ? 'opiniaoEja' : t.tipo === 'narrativa' && nivel.id === 'ejaf' ? 'narrativaEja' : t.tipo;
+    var gr = ano.grupo, chave;
+    if (t.tipo === 'narrativo') chave = gr === '67' ? 'narrativa' : gr === '89' ? 'narrativa89' : 'narrativaEja';
+    else if (t.tipo === 'argumentativo') chave = gr === '67' ? 'opiniao' : gr === 'ejaf' ? 'opiniaoEja' : 'artigo';
+    else chave = gr === '67' ? 'explica' : gr === 'ejaf' ? 'explicaEja' : 'enem';
     return (DESAFIOS[chave] || []).map(function(d){ var c = {}; for (var k in d) c[k] = d[k]; c.feito = false; return c; });
   }
 
@@ -598,15 +694,18 @@
   function trocarTela(id){ var ts = document.querySelectorAll('.tela'); for (var i = 0; i < ts.length; i++) ts[i].className = 'tela' + (ts[i].id === id ? ' ativa' : ''); window.scrollTo(0, 0); }
   function comecar(){
     if (!escolhido) return;
-    dicas = dicasPara(escolhido); desafios = cfg.desafios ? desafiosPara(escolhido) : []; idx = 0; autoIdx = 0; estrelas = 0;
-    total = (+cfg.tempo) * 60000; decorrido = 0;
+    dicas = dicasPara(escolhido, ano).filter(function(d){ return dicaLigada(escolhido.tipo, d); });   // só as dicas escolhidas na tela inicial
+    if (!dicas.length) dicas = [{id: 'livre', em: 0, ic: '✍️', tit: 'Mãos à obra!', txt: escolhido.proposta, ex: ['Capriche na letra e revise antes de entregar.'], p: true}];
+    else if (dicas[0].em > 0) dicas.unshift({id: 'comeco', em: 0, ic: '✍️', tit: 'Mãos à obra!', txt: escolhido.proposta, ex: [], p: true});
+    desafios = cfg.desafios ? desafiosPara(escolhido) : []; idx = 0; autoIdx = 0; estrelas = 0;
+    total = (+cfg.tempos[ano.id]) * 60000; decorrido = 0;
     dicas.forEach(function(d){ d.ms = d.em * total; }); desafios.forEach(function(d){ d.ms = d.em * total; });
     $('escProp').style.display = 'none'; $('btProposta').textContent = '📋 Ver a proposta';
-    $('escTema').innerHTML = (escolhido.emoji || '') + ' ' + esc(escolhido.tema) + '<br><span class="etq t-' + escolhido.tipo + '">' + NOMES_TIPO[escolhido.tipo] + '</span><span class="etq">' + esc(nivel.nome) + ' • ' + esc(nivel.linhas) + '</span>';
+    $('escTema').innerHTML = (escolhido.emoji || '') + ' ' + esc(escolhido.tema) + '<br><span class="etq t-' + escolhido.tipo + '">' + esc(nomeTipo(escolhido)) + '</span><span class="etq">' + esc(ano.nome) + ' • ' + esc(ano.linhas) + '</span>';
     $('btPausa').style.display = total ? '' : 'none'; $('btMais').style.display = total ? '' : 'none'; $('btDesafio').style.display = cfg.desafios ? '' : 'none';
-    $('marcos').innerHTML = dicas.map(function(d, i){ return '<div class="marco" id="mc' + i + '" title="' + esc(d.tit) + '" style="left:' + (total ? d.em * 100 : (i / (dicas.length - 1)) * 100) + '%">' + d.ic + '</div>'; }).join('');
-    $('mascote').innerHTML = '<span>' + (MASCOTE[nivel.id] || '🚀') + '</span>';
-    trocarTela('tEscrita'); mostrarDica(true);
+    $('marcos').innerHTML = dicas.map(function(d, i){ return '<div class="marco" id="mc' + i + '" title="' + esc(d.tit) + '" style="left:' + (total ? d.em * 100 : (i / Math.max(1, dicas.length - 1)) * 100) + '%">' + d.ic + '</div>'; }).join('');
+    $('mascote').innerHTML = '<span>' + (ano.mascote || '🚀') + '</span>';
+    trocarTela('tEscrita'); mostrarDica(true); aoMudarTela();
     clearInterval(timer);
     if (total){ rodando = true; ultimoTick = Date.now(); timer = setInterval(tick, 250); $('btPausa').textContent = '⏸ Pausar'; }
     atualizar();
@@ -638,13 +737,12 @@
   function atualizar(){
     var prog = total ? Math.min(1, decorrido / total) : idx / Math.max(1, dicas.length - 1);
     $('enche').style.width = (prog * 100) + '%'; $('mascote').style.left = (prog * 100) + '%';
-    $('estrelas').textContent = '⭐ ' + estrelas + ' de ' + (dicas.length - 1) + ' etapas';
+    $('estrelas').textContent = '⭐ ' + estrelas + ' de ' + Math.max(0, dicas.length - 1) + ' etapas';
     if (!total){ $('relogio').textContent = (idx + 1) + '/' + dicas.length; $('relogio').className = 'relogio'; $('proxima').textContent = 'Sem cronômetro: avance as dicas no botão ou nas setas.'; return; }
     var resta = total - decorrido; $('relogio').textContent = mmss(resta); $('relogio').className = 'relogio' + (resta < 60000 ? ' fim' : '');
     var prox = dicas[Math.max(idx, autoIdx) + 1];
     $('proxima').textContent = (desafioAtual ? '⚡ Desafio da turma • ' : rodando ? '' : '⏸ Pausado • ') + (prox ? 'Próxima dica em ' + mmss(prox.ms - decorrido) + ': ' + prox.tit : 'Última etapa: capriche no final!');
   }
-  // desafio relâmpago
   function abrirDesafio(d){
     desafioAtual = d; d.feito = true; pausadoPeloDesafio = rodando; rodando = false;
     $('desIc').textContent = d.ic; $('desTit').textContent = d.tit; $('desTxt').textContent = d.txt;
@@ -661,10 +759,7 @@
     }, 200);
     atualizar();
   }
-  function fecharDesafio(){
-    clearInterval(desafioTimer); mostrar('ovDesafio', false); desafioAtual = null;
-    if (pausadoPeloDesafio){ rodando = true; ultimoTick = Date.now(); } pausadoPeloDesafio = false; atualizar();
-  }
+  function fecharDesafio(){ clearInterval(desafioTimer); mostrar('ovDesafio', false); desafioAtual = null; if (pausadoPeloDesafio){ rodando = true; ultimoTick = Date.now(); } pausadoPeloDesafio = false; atualizar(); }
   $('btDesOk').onclick = fecharDesafio; $('btDesPular').onclick = fecharDesafio;
   $('btDesafio').onclick = function(){
     var d = null; for (var i = 0; i < desafios.length; i++) if (!desafios[i].feito){ d = desafios[i]; break; }
@@ -677,13 +772,11 @@
     fanfarra(); confete(140);
     $('fimTema').textContent = (escolhido.emoji || '') + ' ' + escolhido.tema + ' • ⭐ ' + estrelas + ' etapas cumpridas';
     $('trofeu').className = 'trofeu' + (CALMO ? '' : ' rev-emo pula');
-    var rev = dicas.filter(function(d){ return d.ic === '🔍'; })[0];
-    var check = {enem: ['A tese aparece clara na introdução?', 'Cada desenvolvimento tem tópico frasal, explicação e repertório?', 'Os conectivos estão variados?', 'A proposta tem agente, ação, meio, finalidade e detalhamento?', 'O texto tem de 20 a 30 linhas?'],
-      artigo: ['O título combina com o texto?', 'A sua opinião está clara no começo?', 'Os dois argumentos têm exemplos?', 'A conclusão propõe uma solução?', 'Usei conectivos como além disso, porém e portanto?'],
-      opiniao: ['Falei a minha opinião logo no começo?', 'Expliquei dois motivos com exemplos?', 'O final repete a minha opinião?', 'Usei letra maiúscula, ponto final e acentos?', 'Dei um título?'],
-      narrativa: ['A história tem começo, conflito, clímax e final?', 'Usei travessão nas falas?', 'Os verbos estão no passado?', 'Separei os parágrafos?', 'O título combina com a história?']}[escolhido.tipo];
-    $('fimLista').innerHTML = '<b>✅ Antes de entregar, confira:</b><ul>' + check.map(function(c){ return '<li>☐ ' + esc(c) + '</li>'; }).join('') + '</ul>' + (rev ? '<p style="margin:8px 0 0;color:#4b5563">' + esc(rev.txt) + '</p>' : '');
-    $('btFolha').style.display = escolhido.tipo === 'enem' || escolhido.tipo === 'artigo' ? 'inline-block' : 'none';
+    var g2 = ano.grupo, simples = g2 === '67' || g2 === 'ejaf', check = escolhido.tipo === 'narrativo' ? ['A história tem começo, conflito, clímax e final?', 'Usei travessão nas falas?', 'Os verbos estão no passado?', 'Separei os parágrafos?', 'O título combina com a história?']
+      : escolhido.tipo === 'argumentativo' ? (simples ? ['Falei a minha opinião logo no começo?', 'Expliquei dois motivos com exemplos?', 'O final repete a minha opinião?', 'Usei letra maiúscula, ponto final e acentos?', 'Dei um título?'] : ['A minha opinião está clara no começo?', 'Os argumentos têm exemplos ou repertório?', 'Respondi a quem pensa diferente?', 'A conclusão propõe uma solução?', 'Usei conectivos variados?'])
+      : (simples ? ['A introdução apresenta o assunto?', 'Expliquei as ideias com exemplos?', 'A conclusão retoma o assunto?', 'Separei os parágrafos?', 'Dei um título?'] : ['A tese aparece clara na introdução?', 'Cada desenvolvimento tem tópico frasal, explicação e exemplo?', 'Os conectivos estão variados?', 'A proposta tem agente, ação e finalidade?', 'O texto tem ' + ano.linhas + '?']);
+    $('fimLista').innerHTML = '<b>✅ Antes de entregar, confira:</b><ul>' + check.map(function(c){ return '<li>☐ ' + esc(c) + '</li>'; }).join('') + '</ul>';
+    $('btFolha').style.display = g2 === '89' || g2 === 'ejam' ? 'inline-block' : 'none';
     trocarTela('tFim'); falar('Tempo! Missão cumprida. Agora revisem o texto antes de entregar.');
   }
   $('btPausa').onclick = function(){ if (desafioAtual) return; rodando = !rodando; ultimoTick = Date.now(); this.textContent = rodando ? '⏸ Pausar' : '▶️ Continuar'; atualizar(); };
@@ -692,13 +785,7 @@
   $('btMais').onclick = function(){ if (!total) return; total += 5 * 60000; atualizar(); };   // mais 5 minutos no fim (as dicas mantêm a hora)
   $('btProposta').onclick = function(){ var p = $('escProp'), ver = p.style.display === 'none'; p.style.display = ver ? '' : 'none'; p.textContent = '📋 ' + escolhido.proposta; this.textContent = ver ? '📋 Esconder a proposta' : '📋 Ver a proposta'; };
   $('btEncerrar').onclick = function(){ if (!total || confirm('Encerrar o tempo da redação agora?')) terminar(); };
-  function telaCheia(){   // a página inteira: assim as camadas (desafios, avisos) também aparecem
-    var el = document.documentElement;
-    if (document.fullscreenElement || document.webkitFullscreenElement){ try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return; }
-    var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) try { f.call(el); } catch (e) {}
-  }
-  $('btTela').onclick = telaCheia; $('btTelaShow').onclick = telaCheia;
-  $('btNovo').onclick = function(){ trocarTela('tRoleta'); novaRoda(); resultadoInicial(); };
+  $('btNovo').onclick = function(){ trocarTela('tRoleta'); novaRoda(); resultadoInicial(); setTimeout(desenharRoda, 60); aoMudarTela(); };
   $('btMesmo').onclick = function(){ comecar(); };
   document.addEventListener('keydown', function(ev){
     var tag = ev.target && ev.target.tagName;
@@ -706,10 +793,10 @@
     if ($('ovVoto').className.indexOf('on') >= 0){ if (ev.key === '1' || ev.key === '2' || ev.key === '3'){ votar(+ev.key - 1, 1); ev.preventDefault(); } return; }
     if ($('ovDesafio').className.indexOf('on') >= 0){ if (ev.key === 'Enter' || ev.key === 'Escape'){ fecharDesafio(); ev.preventDefault(); } return; }
     if ($('ovRevela').className.indexOf('on') >= 0){ if (ev.key === 'Escape') mostrar('ovRevela', false); return; }
-    if ($('tEscrita').className.indexOf('ativa') >= 0){
+    if (ativa('tEscrita')){
       if (ev.key === 'ArrowRight') irPara(idx + 1); else if (ev.key === 'ArrowLeft') irPara(idx - 1);
       else if (ev.key === ' ' && total){ ev.preventDefault(); $('btPausa').onclick.call($('btPausa')); }
-    } else if ($('tRoleta').className.indexOf('ativa') >= 0 && (ev.key === 'Enter' || ev.key === ' ') && tag !== 'BUTTON'){ ev.preventDefault(); girar(); }
+    } else if (ativa('tRoleta') && (ev.key === 'Enter' || ev.key === ' ') && tag !== 'BUTTON'){ ev.preventDefault(); girar(); }
   });
 
   // ---------- início ----------
@@ -717,15 +804,17 @@
   x.open('GET', 'dados/roleta-redacao.json', true);
   x.onreadystatechange = function(){
     if (x.readyState !== 4) return;
-    try { D = JSON.parse(x.responseText); } catch (e) { $('resultado').innerHTML = '<p>Não consegui abrir os temas.</p>'; return; }
-    nivel = D.niveis[0]; for (var i = 0; i < D.niveis.length; i++) if (D.niveis[i].id === cfg.nivel) nivel = D.niveis[i];
+    try { D = JSON.parse(x.responseText); } catch (e) { $('anos').innerHTML = '<p>Não consegui abrir os temas.</p>'; return; }
+    ano = D.anos[0]; for (var i = 0; i < D.anos.length; i++) if (D.anos[i].id === cfg.ano) ano = D.anos[i];
+    if (TIPOS3.indexOf(cfg.tipo) < 0 && cfg.tipo !== 'todos') cfg.tipo = 'argumentativo';
     $('selQtd').value = cfg.qtd; $('chkRepetir').checked = cfg.repetir !== false; $('chkSom').checked = cfg.som !== false;
     $('chkConta').checked = cfg.conta !== false; $('chkVoz').checked = cfg.voz !== false; $('chkDesafios').checked = cfg.desafios !== false;
-    desenharNiveis(); prepararNivel();
+    prepararInicio();
   };
   x.send();
   window.ROLETA = {dados: function(){ return D; }, escolhido: function(){ return escolhido; }, dicas: function(){ return dicas; }, idx: function(){ return idx; }, girar: girar,
-    avancarTempo: function(ms){ decorrido += ms; tick(); }, estado: function(){ return {rodando: rodando, decorrido: decorrido, desafio: desafioAtual && desafioAtual.tit, estrelas: estrelas}; }};
+    dicasPara: function(t){ return dicasPara(t, ano); }, avancarTempo: function(ms){ decorrido += ms; tick(); },
+    estado: function(){ return {rodando: rodando, decorrido: decorrido, desafio: desafioAtual && desafioAtual.tit, estrelas: estrelas, ano: ano && ano.id, tipo: cfg.tipo}; }};
 })();
 </script>
 </body>

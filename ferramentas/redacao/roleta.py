@@ -131,23 +131,56 @@ for t in ejad:
     if t['tema'] in ('O trabalho informal e os direitos do trabalhador', 'A importância do SUS', 'Mulheres, trabalho e a dupla jornada', 'A aposentadoria e o futuro do trabalhador'):
         T.append(de_maos('ejam', 'enem', t, proposta=f'Redija um texto dissertativo-argumentativo, em norma-padrão, sobre o tema “{t["tema"]}”, apresentando proposta de intervenção que respeite os direitos humanos.'))
 
-# temas novos escritos para a roleta (um arquivo por nível; conferidos com validar_roleta.py)
+# temas novos escritos para a roleta (conferidos com validar_roleta.py)
 import sys
-EXTRAS = [a for a in sys.argv[1:] if a.endswith('.json')] or ['roleta_67.json', 'roleta_89.json', 'roleta_ejaf.json', 'roleta_ejam.json']   # sem argumentos: todos
+AQUI = os.path.dirname(os.path.abspath(__file__))
+EXTRAS = [a for a in sys.argv[1:] if a.endswith('.json')] or sorted(f for f in os.listdir(AQUI) if f.startswith('roleta') and f.endswith('.json'))
 for nome in EXTRAS:
-    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), nome)
+    arq = os.path.join(AQUI, nome)
     if not os.path.exists(arq): continue
     for t in json.load(open(arq, encoding='utf-8')):
         if any(x['nivel'] == t['nivel'] and x['tema'].strip().lower() == t['tema'].strip().lower() for x in T): continue
         T.append({k: v for k, v in t.items() if v})
+# histórias de nível ENEM que já existiam na Redação a Várias Mãos
+for t in narr:
+    if t['nivel'] == 'enem' and not any(x['nivel'] == 'ejam' and x['tema'] == t['titulo'] for x in T):
+        T.append(base('ejam', 'narrativo', t['titulo'], curto=curto(t['titulo']), emoji='📖', genero='conto', proposta=f'Escreva um conto com o título “{t["titulo"]}”.',
+                      inicio=t.get('inicio'), personagens=t.get('personagens'), lugar=t.get('lugar')))
+
+# ---------- três tipos de texto: narrativo, argumentativo e dissertativo ----------
+TIPO = {'narrativa': 'narrativo', 'opiniao': 'argumentativo', 'artigo': 'argumentativo', 'enem': 'dissertativo'}
+GENERO_PADRAO = {('67', 'narrativo'): 'conto', ('ejaf', 'narrativo'): 'relato', ('89', 'narrativo'): 'conto', ('ejam', 'narrativo'): 'conto',
+                 ('67', 'argumentativo'): 'texto de opinião', ('ejaf', 'argumentativo'): 'texto de opinião', ('89', 'argumentativo'): 'artigo de opinião',
+                 ('ejam', 'argumentativo'): 'artigo de opinião', ('67', 'dissertativo'): 'texto dissertativo', ('ejaf', 'dissertativo'): 'texto dissertativo',
+                 ('89', 'dissertativo'): 'texto dissertativo-argumentativo', ('ejam', 'dissertativo'): 'dissertativo-argumentativo (ENEM)'}
+for t in T:
+    t['tipo'] = TIPO.get(t['tipo'], t['tipo'])
+    t['genero'] = t.get('genero') or GENERO_PADRAO[(t['nivel'], t['tipo'])]
 ORDEM = {'67': 0, '89': 1, 'ejaf': 2, 'ejam': 3}
-T.sort(key=lambda t: ORDEM[t['nivel']])
+T.sort(key=lambda t: (ORDEM[t['nivel']], ['narrativo', 'argumentativo', 'dissertativo'].index(t['tipo'])))
 import zlib
 for t in T: t['id'] = f"{t['nivel']}-{zlib.crc32(t['tema'].encode('utf-8')) & 0xffffff:06x}"   # id estável: não muda quando entram temas novos
 assert len({t['id'] for t in T}) == len(T), 'ids repetidos'
 for t in T:
     if t.get('pergunta'): t['pergunta'] = t['pergunta'][0].upper() + t['pergunta'][1:]
-dados = {'titulo': 'Roleta de temas de redação', 'niveis': NIVEIS, 'surpresas': maos.get('surpresas', []), 'temas': T}
+# os anos que o professor escolhe na tela inicial (6º e 7º usam os temas do grupo 67; 8º e 9º, os do grupo 89)
+ANOS = [
+  {'id': '6', 'nome': '6º ano', 'emoji': '🎒', 'grupo': '67', 'tempo': 40, 'linhas': '12 a 15 linhas', 'mascote': '🐇'},
+  {'id': '7', 'nome': '7º ano', 'emoji': '🎒', 'grupo': '67', 'tempo': 45, 'linhas': '15 a 20 linhas', 'mascote': '🐇'},
+  {'id': '8', 'nome': '8º ano', 'emoji': '📝', 'grupo': '89', 'tempo': 50, 'linhas': '20 a 25 linhas', 'mascote': '🚀'},
+  {'id': '9', 'nome': '9º ano', 'emoji': '📝', 'grupo': '89', 'tempo': 50, 'linhas': '25 a 30 linhas', 'mascote': '🚀'},
+  {'id': 'ejaf', 'nome': 'EJA – Ensino Fundamental', 'emoji': '📒', 'grupo': 'ejaf', 'tempo': 40, 'linhas': '15 a 20 linhas', 'mascote': '🚌'},
+  {'id': 'ejam', 'nome': 'EJA – Ensino Médio / ENEM', 'emoji': '🎓', 'grupo': 'ejam', 'tempo': 60, 'linhas': '20 a 30 linhas', 'mascote': '🚀'},
+]
+TIPOS = {
+  'narrativo': {'nome': 'Narrativo', 'emoji': '📖', 'desc': {'67': 'Contar uma história: personagens, conflito, clímax e desfecho.', '89': 'Conto ou crônica, com narrador, conflito e desfecho.',
+                'ejaf': 'Relato ou história da vida, com começo, meio e fim.', 'ejam': 'Crônica, conto ou relato, com linguagem expressiva.'}},
+  'argumentativo': {'nome': 'Argumentativo', 'emoji': '💬', 'desc': {'67': 'Texto de opinião: dizer o que pensa e explicar dois motivos.', '89': 'Artigo de opinião: título, opinião clara, argumentos e solução.',
+                'ejaf': 'Texto de opinião com exemplos da vida.', 'ejam': 'Artigo de opinião ou carta aberta, com repertório e contra-argumento.'}},
+  'dissertativo': {'nome': 'Dissertativo', 'emoji': '📝', 'desc': {'67': 'Explicar um assunto: introdução, desenvolvimento e conclusão.', '89': 'Dissertativo-argumentativo: tese, dois argumentos e proposta.',
+                'ejaf': 'Explicar um assunto do dia a dia, com introdução, desenvolvimento e conclusão.', 'ejam': 'Dissertativo-argumentativo do ENEM, com proposta de intervenção.'}},
+}
+dados = {'titulo': 'Roleta de temas de redação', 'anos': ANOS, 'tipos': TIPOS, 'niveis': NIVEIS, 'surpresas': maos.get('surpresas', []), 'temas': T}
 json.dump(dados, open(os.path.join(RAIZ, 'dados', 'roleta-redacao.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 from collections import Counter
-print('temas por nível e tipo:', dict(Counter((t['nivel'], t['tipo']) for t in T)))
+print('temas:', len(T), dict(sorted(Counter((t['nivel'], t['tipo']) for t in T).items())))
