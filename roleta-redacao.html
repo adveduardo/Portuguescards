@@ -567,7 +567,8 @@
   };
 
   // ---------- dicas de cada etapa, por tipo de texto e por ano (cada uma com código, hora e se é principal) ----------
-  function itens(prefixo, l, max){ return (l || []).slice(0, max || 9).map(function(x){ return prefixo + x; }); }
+  var COMECA_EMOJI = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF])/;
+  function itens(prefixo, l, max){ return (l || []).slice(0, max || 9).map(function(x){ return COMECA_EMOJI.test(x) ? x : prefixo + x; }); }   // não repete emoji quando o item já começa com um
   function dicasPara(t, a){
     var L = [], arg = t.argumentos || [], r = t.repertorio || [], ag = t.agentes || [], gr = a.grupo, id = a.id;
     var adulto = gr === 'ejaf' || gr === 'ejam', crianca = gr === '67', linhas = a.linhas, genero = String(t.genero || '');
