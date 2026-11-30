@@ -123,6 +123,10 @@
   .fim-lista{max-width:900px;margin:0 auto;background:#fff;border-radius:20px;padding:16px 20px;font-size:1.25rem;line-height:1.5}
   .fim-lista li{margin:6px 0}
   html.visual-calmo .girar,html.visual-calmo .mascote span{-webkit-animation:none;animation:none}
+  .modelo-txt{background:#fffdf5;border:2px solid #e5d9a8;border-radius:16px;padding:18px 22px;font-size:clamp(1.05rem,2vw,1.45rem);line-height:1.6;color:#1f2937;font-family:Georgia,'Times New Roman',serif}
+  .modelo-txt h3{text-align:center;margin:0 0 10px;font-size:1.25em}
+  .modelo-txt p{margin:0 0 10px;text-indent:2em}
+  .modelo-txt p.verso{text-indent:0;margin:0 0 14px}
   .hist{margin-top:8px;max-height:260px;overflow:auto}
   .hist .it{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid #e5e7eb;font-size:15px}
   .hist .it button{border:0;background:#fee2e2;border-radius:8px;cursor:pointer;padding:4px 8px}
@@ -155,6 +159,7 @@
   <div class="passo"><h2>4. Tempo e extras</h2>
     <div class="opcoes">
       <label>Tempo: <select id="selTempo"><option value="0">sem cronômetro (dicas no clique)</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="45">45 min</option><option value="50">50 min</option><option value="60">60 min</option><option value="75">75 min</option><option value="90">90 min</option></select></label>
+      <label>Linhas da redação: <select id="selLinhas"></select></label>
       <label>Temas na roleta: <select id="selQtd"><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option></select></label>
       <label><input type="checkbox" id="chkConta" checked> Contagem 3, 2, 1</label>
       <label><input type="checkbox" id="chkVoz" checked> Ler o tema em voz alta</label>
@@ -233,6 +238,7 @@
   </div>
   <div style="text-align:center;margin-top:10px">
     <button type="button" class="bt" id="btLeitura">🎤 Hora da leitura</button>
+    <button type="button" class="bt ouro" id="btModelo">📄 Redação-modelo para comparar</button>
     <button type="button" class="bt" id="btReescrita">✏️ Reescrita guiada</button>
     <button type="button" class="bt claro" id="btImprimirFim">🖨️ Imprimir a proposta</button>
     <button type="button" class="bt claro" id="btGruposFim">👥 Fazer em grupos</button>
@@ -295,6 +301,16 @@
   <button type="button" id="btFecharQuadro" style="position:absolute;bottom:62px;right:14px;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2;font-size:18px;font-weight:bold;padding:8px 14px;border-radius:12px;border:0;background:#ffd54a;cursor:pointer">✖ Voltar à redação</button>
   <iframe id="frQuadro" title="Quadro da redação" style="width:100%;height:100%;border:0"></iframe>
 </div>
+<div class="ov" id="ovModelo"><div class="painel-ov" style="max-width:980px;text-align:left;max-height:92vh;overflow:auto">
+  <div class="selo" style="text-align:center">📄 REDAÇÃO-MODELO</div>
+  <div id="modeloInfo" class="sub" style="text-align:center;margin:4px 0 8px"></div>
+  <div id="modeloTexto" class="modelo-txt"></div>
+  <div id="modeloComp" class="fim-lista" style="margin-top:10px"></div>
+  <div style="text-align:center;margin-top:10px">
+    <label style="font-weight:bold">Tamanho: <select id="selLinhasModelo"></select></label>
+    <button type="button" class="bt claro" id="btModeloImprimir">🖨️ Imprimir</button><button type="button" class="bt verde" id="btModeloFechar">✅ Fechar</button>
+  </div>
+</div></div>
 <div id="banner">💡 NOVA DICA!</div>
 <button type="button" id="btCheia">🖥️ Tela cheia</button>
 
@@ -323,6 +339,9 @@
   if (param('tipo')) cfg.tipo = param('tipo');
   function salvar(){ try { localStorage.setItem('roleta_red_cfg2', JSON.stringify(cfg)); } catch (e) {} }
   function usados(){ try { return JSON.parse(localStorage.getItem('roleta_red_usados') || '{}'); } catch (e) { return {}; } }
+  function linhasEscolhidas(){ var v = +((cfg.linhasAno || {})[ano.id] || 0); return v >= 10 && v <= 40 ? v : 0; }
+  function linhasNum(){ var v = linhasEscolhidas(); if (v) return v; var m = /(\d+)\D*$/.exec(ano.linhas || ''); return m ? +m[1] : 25; }
+  function linhasTxt(){ var v = linhasEscolhidas(); return v ? v + ' linhas' : ano.linhas; }
   function chaveUso(){ return (cfg.turma ? cfg.turma + '|' : '') + ano.grupo; }   // cada turma tem a sua lista de temas já sorteados
   function marcarUsado(id){ var u = usados(), gr = chaveUso(); u[gr] = u[gr] || []; if (u[gr].indexOf(id) < 0) u[gr].push(id); try { localStorage.setItem('roleta_red_usados', JSON.stringify(u)); } catch (e) {} }
   function tipoInfo(t){ return D.tipos[t] || {nome: t, emoji: '✍️', desc: {}}; }
@@ -401,6 +420,8 @@
     if (!cfg.tempos[ano.id]) cfg.tempos[ano.id] = String(ano.tempo);
     if (cfg.tipo !== 'todos' && !temasDe(grupo(), cfg.tipo).length) cfg.tipo = 'todos';
     $('selTempo').value = cfg.tempos[ano.id];
+    $('selLinhas').innerHTML = '<option value="0">padrão do ano (' + esc(ano.linhas) + ')</option>' + [20, 22, 25, 28, 30].map(function(n){ return '<option value="' + n + '">' + n + ' linhas</option>'; }).join('');
+    $('selLinhas').value = String(linhasEscolhidas());
     desenharAnos(); desenharTipos(); desenharDicas();
     desenharTurmas(); desenharMeus(); $('chkCarta').checked = !!cfg.cartas;
   }
@@ -420,6 +441,7 @@
   };
   $('selTempo').onchange = function(){ cfg.tempos[ano.id] = this.value; salvar(); desenharDicas(); };
   $('selQtd').onchange = function(){ cfg.qtd = this.value; salvar(); };
+  $('selLinhas').onchange = function(){ cfg.linhasAno = cfg.linhasAno || {}; cfg.linhasAno[ano.id] = +this.value; salvar(); desenharDicas(); };
   [['chkRepetir', 'repetir'], ['chkSom', 'som'], ['chkConta', 'conta'], ['chkVoz', 'voz'], ['chkDesafios', 'desafios'], ['chkCarta', 'cartas']].forEach(function(p){
     $(p[0]).onchange = function(){ cfg[p[1]] = this.checked; salvar(); };
   });
@@ -527,7 +549,7 @@
     var t = escolhido; fanfarra(); confete();
     if (cartaDoTema !== t.id){ cartaAtual = null; cartaDoTema = t.id; }
     $('revEmo').textContent = t.emoji || '🎉'; $('revEmo').className = 'rev-emo' + (CALMO ? '' : ' pula');
-    $('revEtq').innerHTML = '<span class="etq t-' + t.tipo + '">' + esc(nomeTipo(t)) + '</span><span class="etq">' + esc(ano.nome) + ' • ' + esc(ano.linhas) + '</span>';
+    $('revEtq').innerHTML = '<span class="etq t-' + t.tipo + '">' + esc(nomeTipo(t)) + '</span><span class="etq">' + esc(ano.nome) + ' • ' + esc(linhasTxt()) + '</span>';
     $('btRevComecar').textContent = '▶️ Começar a escrever' + (+cfg.tempos[ano.id] ? ' (' + cfg.tempos[ano.id] + ' min)' : '');
     mostrar('ovRevela', true); clearInterval(digitando);
     var alvo = $('revTema'), k = 0;
@@ -653,7 +675,7 @@
   function mostrarResultado(){
     var t = escolhido, temp = +cfg.tempos[ano.id];
     $('resultado').innerHTML = '<h2>🎉 Tema sorteado</h2><div class="tema">' + (t.emoji || '') + ' ' + esc(t.tema) + '</div>' +
-      '<span class="etq t-' + t.tipo + '">' + esc(nomeTipo(t)) + '</span><span class="etq">' + esc(ano.nome) + '</span><span class="etq">' + esc(ano.linhas) + '</span>' +
+      '<span class="etq t-' + t.tipo + '">' + esc(nomeTipo(t)) + '</span><span class="etq">' + esc(ano.nome) + '</span><span class="etq">' + esc(linhasTxt()) + '</span>' +
       '<div class="proposta">' + esc(t.proposta) + '</div>' +
       '<button type="button" class="bt verde" id="btComecar">▶️ Começar a escrever' + (temp ? ' (' + temp + ' min)' : '') + '</button>' +
       '<button type="button" class="bt claro" id="btTrocar">🎡 Girar de novo</button>' +
@@ -691,7 +713,7 @@
     ETAPAS_G.forEach(function(e, k){
       var d = l[k] || (k === 6 ? REV_G : CAP_G), ex = [];
       if (k === 0){ ex = itens('💡 ', t.ideias, 3); if (t.exemplo) ex.push('✨ Exemplo de começo: ' + t.exemplo); }
-      if (k === 7) ex = ['Confira se o texto tem ' + ano.linhas + ' (ou o tamanho combinado).'];
+      if (k === 7) ex = ['Confira se o texto tem ' + linhasTxt() + ' (ou o tamanho combinado).'];
       add(e[0], e[1], e[2], d[0], d[1], ex, k >= 2 && k <= 4 || k === 6);
     });
   }
@@ -700,7 +722,7 @@
   function itens(prefixo, l, max){ return (l || []).slice(0, max || 9).map(function(x){ return COMECA_EMOJI.test(x) ? x : prefixo + x; }); }   // não repete emoji quando o item já começa com um
   function dicasPara(t, a){
     var L = [], arg = t.argumentos || [], r = t.repertorio || [], ag = t.agentes || [], gr = a.grupo, id = a.id;
-    var adulto = gr === 'ejaf' || gr === 'ejam', crianca = gr === '67', linhas = a.linhas, genero = String(t.genero || '');
+    var adulto = gr === 'ejaf' || gr === 'ejam', crianca = gr === '67', linhas = linhasTxt(), genero = String(t.genero || '');
     function add(cod, em, ic, tit, txt, ex, principal){ L.push({id: cod, em: em, ic: ic, tit: tit, txt: txt, ex: (ex || []).filter(function(x){ return !!x; }), p: !!principal}); }
     if (t.tipo === 'generos') dicasGeneros(t, add);
     else if (t.tipo === 'narrativo'){
@@ -858,7 +880,7 @@
     dicas.forEach(function(d){ d.ms = d.em * total; }); desafios.forEach(function(d){ d.ms = d.em * total; });
     $('escProp').style.display = 'none'; $('btProposta').textContent = '📋 Ver a proposta';
     $('escCarta').style.display = cartaAtual && modoEscrita === 'escrita' ? '' : 'none'; $('escCarta').textContent = cartaAtual ? '🃏 Carta-desafio: ' + cartaAtual : '';
-    $('escTema').innerHTML = (modoEscrita === 'reescrita' ? '✏️ Reescrita: ' : '') + (escolhido.emoji || '') + ' ' + esc(escolhido.tema) + '<br><span class="etq t-' + escolhido.tipo + '">' + esc(nomeTipo(escolhido)) + '</span><span class="etq">' + esc(ano.nome) + ' • ' + esc(ano.linhas) + '</span>';
+    $('escTema').innerHTML = (modoEscrita === 'reescrita' ? '✏️ Reescrita: ' : '') + (escolhido.emoji || '') + ' ' + esc(escolhido.tema) + '<br><span class="etq t-' + escolhido.tipo + '">' + esc(nomeTipo(escolhido)) + '</span><span class="etq">' + esc(ano.nome) + ' • ' + esc(linhasTxt()) + '</span>';
     $('btPausa').style.display = total ? '' : 'none'; $('btMais').style.display = total ? '' : 'none'; $('btDesafio').style.display = cfg.desafios ? '' : 'none';
     $('marcos').innerHTML = dicas.map(function(d, i){ return '<div class="marco" id="mc' + i + '" title="' + esc(d.tit) + '" style="left:' + (total ? d.em * 100 : (i / Math.max(1, dicas.length - 1)) * 100) + '%">' + d.ic + '</div>'; }).join('');
     $('mascote').innerHTML = '<span>' + (ano.mascote || '🚀') + '</span>';
@@ -932,7 +954,7 @@
     var g2 = ano.grupo, simples = g2 === '67' || g2 === 'ejaf', check = escolhido.tipo === 'generos' ? ['O texto tem todas as partes de ' + (escolhido.genero ? 'um(a) ' + escolhido.genero : 'um texto desse gênero') + '?', 'Pensei em quem vai ler?', 'A linguagem combina com o gênero (formal ou informal)?', 'Revisei ortografia, acentos e pontuação?', 'Caprichei no título ou no formato final?']
       : escolhido.tipo === 'narrativo' ? ['A história tem começo, conflito, clímax e final?', 'Usei travessão nas falas?', 'Os verbos estão no passado?', 'Separei os parágrafos?', 'O título combina com a história?']
       : escolhido.tipo === 'argumentativo' ? (simples ? ['Falei a minha opinião logo no começo?', 'Expliquei dois motivos com exemplos?', 'O final repete a minha opinião?', 'Usei letra maiúscula, ponto final e acentos?', 'Dei um título?'] : ['A minha opinião está clara no começo?', 'Os argumentos têm exemplos ou repertório?', 'Respondi a quem pensa diferente?', 'A conclusão propõe uma solução?', 'Usei conectivos variados?'])
-      : (simples ? ['A introdução apresenta o assunto?', 'Expliquei as ideias com exemplos?', 'A conclusão retoma o assunto?', 'Separei os parágrafos?', 'Dei um título?'] : ['A tese aparece clara na introdução?', 'Cada desenvolvimento tem tópico frasal, explicação e exemplo?', 'Os conectivos estão variados?', 'A proposta tem agente, ação e finalidade?', 'O texto tem ' + ano.linhas + '?']);
+      : (simples ? ['A introdução apresenta o assunto?', 'Expliquei as ideias com exemplos?', 'A conclusão retoma o assunto?', 'Separei os parágrafos?', 'Dei um título?'] : ['A tese aparece clara na introdução?', 'Cada desenvolvimento tem tópico frasal, explicação e exemplo?', 'Os conectivos estão variados?', 'A proposta tem agente, ação e finalidade?', 'O texto tem ' + linhasTxt() + '?']);
     $('fimLista').innerHTML = '<b>✅ Antes de entregar, confira:</b><ul>' + check.map(function(c){ return '<li>☐ ' + esc(c) + '</li>'; }).join('') + '</ul>';
     $('btFolha').style.display = g2 === '89' || g2 === 'ejam' ? 'inline-block' : 'none';
     desenharEntregas();
@@ -987,7 +1009,7 @@
   // ---------- imprimir a proposta (com linhas para escrever) ----------
   function imprimirProposta(){
     var t = escolhido; if (!t) return;
-    var m = /(\d+)\D*$/.exec(ano.linhas || ''), n = m ? +m[1] : 25, i, linhas = '';
+    var n = linhasNum(), i, linhas = '';
     for (i = 1; i <= n; i++) linhas += '<div style="border-bottom:1px solid #999;height:0.82cm;position:relative"><span style="position:absolute;left:-0.7cm;bottom:2px;font-size:9px;color:#888">' + i + '</span></div>';
     var lista = function(tit, l){ return l && l.length ? '<p style="margin:6px 0 2px"><b>' + tit + '</b></p><ul style="margin:0 0 4px 18px;padding:0">' + l.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; };
     var extra = t.tipo === 'narrativo' ? (t.inicio ? '<p style="margin:6px 0"><b>Sugestão de começo:</b> ' + esc(t.inicio) + '</p>' : '') + (t.personagens ? '<p style="margin:4px 0"><b>Personagens:</b> ' + esc(t.personagens) + (t.lugar ? ' • <b>Lugar:</b> ' + esc(t.lugar) : '') + '</p>' : '')
@@ -996,7 +1018,7 @@
     var html = '<div style="font-size:12pt;line-height:1.35;padding:0 0.4cm 0 1cm">' +
       '<table style="width:100%;border-collapse:collapse;font-size:11pt;margin-bottom:6px"><tr><td style="border:1px solid #000;padding:4px">Nome: </td><td style="border:1px solid #000;padding:4px;width:22%">Turma: ' + esc(turma) + '</td><td style="border:1px solid #000;padding:4px;width:20%">Data: ___/___/_____</td></tr></table>' +
       '<h2 style="margin:4px 0;font-size:16pt">' + esc(t.tema) + '</h2>' +
-      '<p style="margin:2px 0;font-size:10pt">' + esc(nomeTipo(t).replace(/^\S+\s/, '')) + ' • ' + esc(ano.nome) + ' • ' + esc(ano.linhas) + '</p>' +
+      '<p style="margin:2px 0;font-size:10pt">' + esc(nomeTipo(t).replace(/^\S+\s/, '')) + ' • ' + esc(ano.nome) + ' • ' + esc(linhasTxt()) + '</p>' +
       '<p style="margin:6px 0;border:1px solid #000;padding:6px"><b>Proposta:</b> ' + esc(t.proposta) + '</p>' + extra +
       (cartaAtual ? '<p style="margin:6px 0;border:1px dashed #000;padding:6px"><b>Carta-desafio:</b> ' + esc(cartaAtual) + '</p>' : '') +
       '<p style="margin:10px 0 0"><b>Título:</b> ______________________________________________</p>' + linhas + '</div>';
@@ -1123,7 +1145,7 @@
     add('r-pont', 0.64, '✍️', 'Pontuação e acentos', 'Confira pontos finais, vírgulas, acentos e letras maiúsculas.' + (t.tipo === 'narrativo' ? ' Use travessão nas falas.' : ''));
     add('r-conc', 0.74, '🤝', 'Concordância', 'Verbos e palavras combinam entre si? (“os alunos estudam”, “as escolas precisam”).');
     add('r-final', 0.84, '🏁', t.tipo === 'narrativo' ? 'Melhore o final' : 'Melhore a conclusão', t.tipo === 'narrativo' ? 'O desfecho surpreende ou emociona?' : simples ? 'A conclusão retoma a ideia principal?' : 'A proposta diz quem deve agir, o que fazer e para quê?');
-    add('r-limpo', 0.92, '📄', 'Passe a limpo', 'Letra legível, sem rasuras, e confira se o texto tem ' + ano.linhas + '.');
+    add('r-limpo', 0.92, '📄', 'Passe a limpo', 'Letra legível, sem rasuras, e confira se o texto tem ' + linhasTxt() + '.');
     return L;
   }
 
@@ -1192,6 +1214,60 @@
   $('btEsqueleto').onclick = function(){ abrirQuadro(true); };
   $('btQuadro').onclick = function(){ abrirQuadro(false); };
   $('btFecharQuadro').onclick = function(){ $('ovQuadro').style.display = 'none'; $('frQuadro').src = 'about:blank'; if (quadroPausou){ quadroPausou = false; rodando = true; ultimoTick = Date.now(); $('btPausa').textContent = '⏸ Pausar'; atualizar(); } };
+
+  // ---------- redação-modelo do tema (para comparar no final, no tamanho escolhido) ----------
+  var MODELOS = null, modeloCarregando = false;
+  function carregarModelos(depois){
+    if (MODELOS) return depois();
+    if (modeloCarregando) return; modeloCarregando = true;
+    var x = new XMLHttpRequest(); x.open('GET', 'dados/redacoes-modelo.json', true);
+    x.onreadystatechange = function(){ if (x.readyState !== 4) return; modeloCarregando = false; try { MODELOS = JSON.parse(x.responseText); } catch (e) { MODELOS = {}; } depois(); };
+    x.send();
+  }
+  function palavras(t){ var m = String(t).match(/[A-Za-zÀ-ÿ0-9]+/g); return m ? m.length : 0; }
+  function montarModelo(m, linhas){   // núcleo sempre; frases com “+” entram, em rodízio pelos parágrafos, até chegar ao tamanho
+    var alvo = linhas * 10, ps = m.paragrafos.map(function(p){ return p.map(function(f){ return {t: f.replace(/^\+\s*/, ''), extra: f.charAt(0) === '+', usar: f.charAt(0) !== '+'}; }); });
+    var total = 0; ps.forEach(function(p){ p.forEach(function(f){ if (f.usar) total += palavras(f.t); }); });
+    var mudou = true;
+    while (total < alvo - 5 && mudou){ mudou = false;
+      for (var i = 0; i < ps.length && total < alvo - 5; i++) for (var j = 0; j < ps[i].length; j++) if (ps[i][j].extra && !ps[i][j].usar){ ps[i][j].usar = true; total += palavras(ps[i][j].t); mudou = true; break; } }
+    return {ps: ps.map(function(p){ return p.filter(function(f){ return f.usar; }).map(function(f){ return f.t; }); }), palavras: total};
+  }
+  function verso(t){ return t.genero === 'poema' || t.genero === 'tirinha'; }
+  function htmlModelo(t, r, m){
+    var v = verso(t);
+    return (m.titulo ? '<h3>' + esc(m.titulo) + '</h3>' : '') + r.ps.map(function(p){ return v ? '<p class="verso">' + p.map(esc).join('<br>') + '</p>' : '<p>' + esc(p.join(' ')) + '</p>'; }).join('');
+  }
+  function abrirModelo(){
+    var t = escolhido; if (!t) return;
+    carregarModelos(function(){
+      var m = MODELOS[t.id];
+      if (!m){ if (S && S.avisar) S.avisar('Este tema ainda não tem redação-modelo.'); return; }
+      var opts = [20, 22, 25, 28, 30], atual = linhasNum(); if (opts.indexOf(atual) < 0) opts.push(atual); opts.sort(function(a, b){ return a - b; });
+      $('selLinhasModelo').innerHTML = opts.map(function(n){ return '<option value="' + n + '">' + n + ' linhas</option>'; }).join(''); $('selLinhasModelo').value = String(atual);
+      desenharModelo(); mostrar('ovModelo', true);
+    });
+  }
+  function desenharModelo(){
+    var t = escolhido, m = MODELOS[t.id], n = +$('selLinhasModelo').value || linhasNum(), r = montarModelo(m, n);
+    $('modeloInfo').innerHTML = esc(t.tema) + ' • ' + esc(nomeTipo(t)) + '<br>Cerca de ' + r.palavras + ' palavras (≈ ' + Math.round(r.palavras / 10) + ' linhas à mão)';
+    $('modeloTexto').innerHTML = verso(t) ? htmlModelo(t, r, m) : htmlModelo(t, r, m);
+    $('modeloComp').innerHTML = '<b>🔎 Compare com o seu texto:</b><ul>' + comparar(t).map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>';
+  }
+  function comparar(t){
+    var g = ano.grupo, simples = g === '67' || g === 'ejaf';
+    if (t.tipo === 'narrativo') return ['Como a história começa? O conflito aparece cedo?', 'Onde está o clímax e como o problema se resolve?', 'Como o diálogo foi escrito (travessão, verbos de fala)?', 'Que detalhes deixam a cena viva?'];
+    if (t.tipo === 'generos') return ['Quais partes do gênero aparecem no modelo? E no seu texto?', 'A linguagem é formal ou informal? Combina com quem vai ler?', 'Como o começo prende o leitor?', 'Que ideia do modelo você poderia usar na reescrita?'];
+    if (t.tipo === 'argumentativo') return simples ? ['Onde aparece a opinião?', 'Quais são os dois motivos e os exemplos?', 'Como o texto termina?', 'Que conectivos foram usados?'] : ['Qual é a tese e onde ela aparece?', 'Quais argumentos e repertórios foram usados?', 'Há resposta a quem pensa diferente?', 'Como a conclusão propõe uma solução?'];
+    return simples ? ['Como a introdução apresenta o assunto?', 'Que ideias e exemplos explicam o assunto?', 'Como a conclusão retoma o tema?', 'Que conectivos ligam os parágrafos?'] : ['Qual é a tese? Ela anuncia os argumentos?', 'Como cada desenvolvimento começa (tópico frasal e conectivo)?', 'Que repertório foi usado e como foi ligado ao tema?', 'A proposta tem agente, ação, meio, finalidade e detalhamento?'];
+  }
+  $('btModelo').onclick = abrirModelo;
+  $('selLinhasModelo').onchange = desenharModelo;
+  $('btModeloFechar').onclick = function(){ mostrar('ovModelo', false); };
+  $('btModeloImprimir').onclick = function(){ var t = escolhido, m = MODELOS[t.id], r = montarModelo(m, +$('selLinhasModelo').value || linhasNum());
+    var html = '<div style="font-family:Georgia,serif;font-size:12.5pt;line-height:1.55"><p style="font-size:10pt;margin:0 0 6px">Redação-modelo • ' + esc(t.tema) + ' • ' + esc(nomeTipo(t).replace(/^\S+\s/, '')) + '</p>' +
+      htmlModelo(t, r, m).replace(/<p>/g, '<p style="text-indent:2em;margin:0 0 8px">').replace(/<h3>/g, '<h3 style="text-align:center">') + '</div>';
+    if (S && S.imprimir) S.imprimir(html); else window.print(); };
 
   // ---------- início ----------
   var x = new XMLHttpRequest();
