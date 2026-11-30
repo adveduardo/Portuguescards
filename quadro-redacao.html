@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadro da redação</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#22223a;background:#f4f1ea}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:12px;color:#22223a;background:#fff;padding:8px 12px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(34,34,58,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(34,34,58,.15)}
+  select{font:inherit;font-size:16px;font-weight:bold;padding:7px 9px;border:2px solid #d8d0bd;border-radius:10px;background:#fff;color:#22223a;max-width:100%}
+  .topo{position:relative;z-index:5;background:#fff;border-bottom:3px solid #e3dccb;padding:6px 10px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  .topo h1{margin:0 auto 0 4px;font-size:24px;color:#1d4e89;white-space:nowrap}
+  .topo h1 small{font-size:14px;font-weight:normal;color:#6b6655;margin-left:6px}
+  .topo label{font-size:14px;color:#6b6655;margin:0 2px 0 8px}
+  .bt-azul{background:#1d4e89;color:#fff;box-shadow:0 3px 0 #123359}
+  .corpo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+  #menu{-webkit-flex:0 0 260px;flex:0 0 260px;width:260px;background:#fbf9f4;border-right:2px solid #e3dccb;padding:8px 6px 90px;min-height:100vh}
+  #menu.fechado{display:none}
+  #menu button{display:block;width:100%;text-align:left;margin:2px 0;font-size:15px;padding:8px 10px;box-shadow:none;background:transparent;border-radius:10px}
+  #menu button:hover{background:#efe9dc}
+  #menu button.ativo{background:#1d4e89;color:#fff}
+  #menu button .n{display:inline-block;width:1.7em;color:#8a8270;font-weight:normal}
+  #menu button.ativo .n{color:#cfe0f5}
+  #menu button.destacado{border:2px solid #e0a800}
+  main{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0;padding:14px 22px 90px;font-size:22px;line-height:1.45}
+  main h2{font-size:1.6em;margin:.1em 0 .4em;color:#1d4e89;line-height:1.15}
+  main h2 .emo{margin-right:.2em}
+  main h3{font-size:1.15em;margin:1em 0 .35em;color:#3b3a5a}
+  main p{margin:.4em 0 .6em}
+  main ul,main ol{margin:.3em 0 .7em;padding-left:1.3em}
+  main li{margin:.15em 0}
+  .def{background:#fff;border-left:8px solid #1d4e89;border-radius:12px;padding:.5em .8em;font-size:1.08em;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .lembrar{background:#fff8d6;border:3px dashed #e0a800;border-radius:16px;padding:.5em .9em;margin:1em 0}
+  .lembrar b.t{display:block;color:#7a5b00;font-size:1.05em;margin-bottom:.2em}
+  .aviso{background:#fdeaea;border-left:8px solid #c62828;border-radius:12px;padding:.5em .8em;margin:.8em 0}
+  .grade{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+  .cartao{-webkit-flex:1 1 300px;flex:1 1 300px;margin:6px;background:#fff;border-radius:16px;padding:.5em .8em;border-top:7px solid #1d4e89;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .cartao h4{margin:.1em 0 .3em;font-size:1.05em}
+  .cartao p,.cartao ul{font-size:.92em}
+  table.tab{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin:.4em 0 .8em;font-size:.88em}
+  .tab th,.tab td{padding:.35em .5em;border:1px solid #e6dfcf;text-align:left;vertical-align:top}
+  .tab th{background:#1d4e89;color:#fff}
+  .tab tr:nth-child(even) td{background:#f8f6f0}
+  .tabWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .exemplo{background:#f0f6ff;border-radius:12px;padding:.4em .8em;margin:.4em 0;font-style:normal}
+  .exemplo .rot{display:inline-block;font-size:.75em;font-weight:bold;color:#fff;background:#546e7a;border-radius:8px;padding:0 .45em;margin-right:.35em;vertical-align:middle}
+  .fala{font-family:Georgia,"Times New Roman",serif}
+  /* cores */
+  .c-azul{border-color:#1e66c9 !important;background:#e6f0fd}
+  .c-laranja{border-color:#d9730d !important;background:#fff1e3}
+  .c-vermelho{border-color:#c62828 !important;background:#fdeaea}
+  .c-verde{border-color:#2e7d32 !important;background:#e8f5e9}
+  .c-roxo{border-color:#6a3fb5 !important;background:#f1eafc}
+  .c-amarelo{border-color:#b08800 !important;background:#fff8d6}
+  .c-cinza{border-color:#546e7a !important;background:#eceff1}
+  .c-rosa{border-color:#ad1457 !important;background:#fde7ef}
+  .c-turquesa{border-color:#00838f !important;background:#e0f7fa}
+  .cartao.c-azul,.cartao.c-laranja,.cartao.c-vermelho,.cartao.c-verde,.cartao.c-roxo,.cartao.c-amarelo,.cartao.c-cinza,.cartao.c-rosa,.cartao.c-turquesa{background:#fff}
+  /* esqueletos */
+  .esqMenu{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px .6em}
+  .esqMenu button{font-size:15px;border:2px solid #d8d0bd;box-shadow:none;background:#fff}
+  .esqMenu button.ind{border-color:#e0a800;background:#fffbe8}
+  .esqMenu button.ativo{background:#1d4e89;color:#fff;border-color:#1d4e89}
+  .esqInfo{font-size:.8em;color:#5d5848;margin:.2em 0 .5em}
+  .tag{display:inline-block;font-size:.72em;font-weight:bold;border-radius:8px;padding:.05em .5em;margin:0 .2em;background:#eee;color:#444;vertical-align:middle}
+  .tag.sim{background:#e0a800;color:#fff}
+  .bloco{border-left:14px solid #999;border-radius:16px;padding:.5em .9em .6em;margin:.6em 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .bcab{font-weight:bold;font-size:1.12em}
+  .bcab .bnum{display:inline-block;min-width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:#fff;margin-right:.3em;font-size:.85em}
+  .bcab small{display:block;font-weight:normal;font-size:.72em;color:#4f4b3e}
+  .bmod{font-size:1.05em;margin:.35em 0 .1em}
+  .bmod i,.bex i{color:#5d5848}
+  .lac{display:inline-block;min-width:4.5em;border-bottom:3px dashed #555;height:1em;vertical-align:baseline;margin:0 .15em}
+  .bdica{font-size:.8em;color:#4f4b3e;margin-top:.3em}
+  .bex{display:none;background:#fff;border-radius:12px;padding:.45em .7em;margin-top:.4em;font-family:Georgia,"Times New Roman",serif;font-size:.98em}
+  .bex:before{content:"✏️ Exemplo: ";font-family:"Trebuchet MS",Arial,sans-serif;font-weight:bold;font-size:.75em;color:#2e7d32}
+  .comEx .bex{display:block}
+  .rt{display:inline-block;font-family:"Trebuchet MS",Arial,sans-serif;font-size:.62em;font-weight:bold;color:#fff;background:#6a3fb5;border-radius:7px;padding:0 .4em;margin-right:.25em;vertical-align:middle}
+  .btEx{background:#2e7d32;color:#fff;box-shadow:0 3px 0 #1b5e20;font-size:18px}
+  /* análise */
+  .an{background:#fff;border-radius:16px;padding:.7em 1em;font-family:Georgia,"Times New Roman",serif;font-size:1.08em;line-height:1.7;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .an span{border-radius:6px;padding:.05em 0}
+  .an.s2 .tese{background:#fff3a6}
+  .an.s3 .arg1{background:#c8f0cc}
+  .an.s4 .arg2{background:#cfe3ff}
+  .an.s5 .contra{background:#e6d9ff}
+  .an.s6 .concl{background:#ffd9b8}
+  .an.s7 .con{color:#c62828;font-weight:bold;text-decoration:underline}
+  .passos li{opacity:.35}
+  .passos li.feito{opacity:1}
+  .passos li.agora{font-weight:bold}
+  .leg{display:inline-block;padding:0 .4em;border-radius:6px;margin:.1em}
+  /* rodapé */
+  .rodape{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.96);border-top:3px solid #e3dccb;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:4px 8px}
+  .rodape button{font-size:18px;padding:8px 16px}
+  .rodape .pos{font-size:16px;color:#6b6655;margin:0 10px;text-align:center}
+  @media (max-width:1380px){ .topo h1 small{display:none} }
+  @media (max-width:820px){
+    #menu{position:absolute;left:0;z-index:4;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+    main{padding:10px 14px 90px;font-size:19px}
+    .topo h1{font-size:20px}
+    .topo h1 small{display:none}
+  }
+  @media (max-width:480px){ main{font-size:17px} .rodape button{font-size:15px;padding:7px 10px} .rodape .pos{font-size:13px;margin:0 4px} }
+  @media print{ .bloco,.lembrar,.def,.cartao,.tab th,.an span{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+</head>
+<body>
+<div class="topo">
+  <button type="button" id="btMenu" title="Mostrar ou esconder a lista de tópicos">☰ Tópicos</button>
+  <h1>📋 Quadro da redação<small>tipos, gêneros e esqueletos de texto</small></h1>
+  <label for="selNivel">Nível:</label>
+  <select id="selNivel">
+    <option value="67">6º–7º ano</option>
+    <option value="89">8º–9º ano</option>
+    <option value="ejaf">EJA Fundamental</option>
+    <option value="ejam">EJA Médio / ENEM</option>
+  </select>
+  <button type="button" id="btMenos" title="Diminuir o texto">A−</button>
+  <button type="button" id="btMais" title="Aumentar o texto">A+</button>
+  <button type="button" id="btTela" title="Tela cheia">📺 Tela cheia</button>
+  <button type="button" id="btImprimir" class="bt-azul">🖨️ Imprimir este tópico</button>
+</div>
+<div class="corpo">
+  <nav id="menu" aria-label="Tópicos"></nav>
+  <main id="conteudo"></main>
+</div>
+<div class="rodape">
+  <button type="button" id="btAnt">◀ Anterior</button>
+  <div class="pos" id="pos"></div>
+  <button type="button" id="btProx">Próximo ▶</button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var P = 'quadro_red_';
+  var NIVEIS = {'67': '6º–7º ano', '89': '8º–9º ano', 'ejaf': 'EJA Fundamental', 'ejam': 'EJA Médio / ENEM'};
+  var nivel = '67', atual = 0, esqAtual = null, comEx = false, passo = 0, zoom = 22;
+
+  // ---------- ajudantes de conteúdo ----------
+  function nv(o){ return o[nivel] != null ? o[nivel] : (o.todos || ''); }
+  function lac(s){ return String(s).replace(/_{3,}/g, '<span class="lac"></span>'); }
+  function def(t){ return '<p class="def">' + t + '</p>'; }
+  function lista(a, ord){ var t = ord ? 'ol' : 'ul'; return '<' + t + '><li>' + a.join('</li><li>') + '</li></' + t + '>'; }
+  function lembrar(a){ return '<div class="lembrar"><b class="t">📌 Para lembrar</b>' + lista(a) + '</div>'; }
+  function aviso(t){ return '<div class="aviso">' + t + '</div>'; }
+  function ex(rot, t){ return '<div class="exemplo">' + (rot ? '<span class="rot">' + rot + '</span>' : '') + t + '</div>'; }
+  function cartao(cor, tit, corpo){ return '<div class="cartao c-' + cor + '"><h4>' + tit + '</h4>' + corpo + '</div>'; }
+  function grade(a){ return '<div class="grade">' + a.join('') + '</div>'; }
+  function tab(cab, linhas){
+    var h = '<div class="tabWrap"><table class="tab"><thead><tr><th>' + cab.join('</th><th>') + '</th></tr></thead><tbody>';
+    for (var i = 0; i < linhas.length; i++) h += '<tr><td>' + linhas[i].join('</td><td>') + '</td></tr>';
+    return h + '</tbody></table></div>';
+  }
+  function rt(t){ return '<span class="rt">' + t + '</span>'; }
+  function notaNivel(o){ var t = nv(o); return t ? '<p class="esqInfo">🎯 <b>' + NIVEIS[nivel] + ':</b> ' + t + '</p>' : ''; }
+
+  // ---------- tópicos ----------
+  var TOPICOS = [
+  {id: 'tipologia', emo: '🗂️', tit: 'Tipologia × gênero textual', html: function(){
+    return def('<b>Tipo textual</b> é o <b>modo de organizar</b> a linguagem: narrar, descrever, expor, argumentar, instruir (injungir) ou dialogar. São poucos e se repetem em vários textos.<br><b>Gênero textual</b> é o <b>texto concreto</b> que circula na sociedade, com função, público e formato próprios: conto, receita, notícia, carta, entrevista... São muitos e surgem novos o tempo todo.') +
+      '<h3>Os tipos textuais</h3>' +
+      tab(['Tipo', 'Para quê?', 'Marcas na linguagem', 'Gêneros em que aparece'], [
+        ['📖 <b>Narrar</b>', 'Contar fatos que acontecem em sequência, com personagens.', 'Verbos de ação no passado; marcadores de tempo (<i>depois, de repente, no dia seguinte</i>).', 'conto, fábula, crônica, notícia, relato'],
+        ['🖼️ <b>Descrever</b>', 'Mostrar como é um ser, um lugar ou um objeto.', 'Adjetivos; verbos de ligação (<i>ser, estar, parecer</i>); comparações.', 'classificados, cardápio, perfil, guia turístico'],
+        ['💡 <b>Expor</b>', 'Informar e explicar um assunto, sem defender opinião.', 'Verbos no presente; linguagem objetiva; definições e exemplos.', 'verbete, texto didático, seminário, relatório'],
+        ['⚖️ <b>Argumentar</b>', 'Defender um ponto de vista e convencer o leitor.', 'Tese; argumentos; conectivos (<i>portanto, porém, além disso</i>).', 'artigo de opinião, editorial, carta aberta, redação do ENEM'],
+        ['📝 <b>Injungir / instruir</b>', 'Orientar alguém a fazer algo.', 'Verbos no imperativo (<i>misture</i>) ou no infinitivo (<i>misturar</i>); passos em ordem.', 'receita, manual, regras de jogo, bula'],
+        ['💬 <b>Dialogal</b>', 'Registrar a troca de falas entre pessoas.', 'Turnos de fala; travessão; nome de quem fala.', 'entrevista, peça teatral, conversa por mensagens']
+      ]) +
+      '<h3>Tipo × gênero: qual é a diferença?</h3>' +
+      tab(['', 'Tipo textual', 'Gênero textual'], [
+        ['O que é', 'A forma de organizar o texto por dentro (a “sequência”).', 'O texto pronto, usado numa situação real de comunicação.'],
+        ['Quantidade', 'Poucos (cerca de seis).', 'Muitos; novos gêneros aparecem (ex.: <i>post</i>, <i>podcast</i>).'],
+        ['Reconhecemos por', 'Verbos, conectivos, estrutura das frases.', 'Função social, suporte, público, formato.'],
+        ['Exemplos', 'narração, descrição, exposição, argumentação, injunção, diálogo', 'conto, receita, notícia, e-mail, artigo de opinião, entrevista']
+      ]) +
+      '<h3>Exemplos: um gênero, vários tipos</h3>' +
+      ex('Receita', 'Lista de ingredientes (<b>descrição</b>) + modo de preparo (<b>injunção</b>). Tipo predominante: injuntivo.') +
+      ex('Notícia', 'Conta o que aconteceu (<b>narração</b>) e explica o contexto (<b>exposição</b>). Tipo predominante: narrativo.') +
+      ex('Artigo de opinião', 'Pode narrar um caso e descrever uma situação, mas o objetivo é convencer: tipo predominante <b>argumentativo</b>.') +
+      lembrar(['Tipo = <b>como</b> o texto se organiza. Gênero = <b>qual</b> texto é, na vida real.', 'Quase todo gênero mistura tipos; observe o <b>tipo predominante</b>.', 'Alguns livros não contam o dialogal como tipo; outros contam. Aqui ele aparece porque ajuda a estudar entrevistas e peças.']);
+  }},
+  {id: 'narrativo', emo: '📖', tit: 'Texto narrativo', html: function(){
+    return def('O texto narrativo <b>conta uma história</b>: fatos que acontecem com personagens, num tempo e num espaço, organizados em um enredo.') +
+      '<h3>Elementos da narrativa</h3>' +
+      grade([
+        cartao('azul', '🗣️ Narrador e foco narrativo', lista(['<b>1ª pessoa</b> (narrador-personagem): participa da história. <i>“Eu abri a porta devagar.”</i>', '<b>3ª pessoa, observador</b>: conta de fora, sem saber o que as personagens pensam. <i>“Ele abriu a porta devagar.”</i>', '<b>3ª pessoa, onisciente</b>: sabe tudo, até pensamentos e sentimentos. <i>“Ele abriu a porta, com medo do que encontraria.”</i>'])),
+        cartao('verde', '👥 Personagens', lista(['<b>Protagonista</b>: a principal.', '<b>Antagonista</b>: cria obstáculos para a protagonista.', '<b>Secundárias</b>: ajudam a compor a história.'])),
+        cartao('laranja', '⏰ Tempo', lista(['<b>Cronológico</b>: o tempo do relógio e do calendário, em ordem.', '<b>Psicológico</b>: o tempo das lembranças e sensações (<i>“aquela tarde pareceu durar anos”</i>).'])),
+        cartao('roxo', '📍 Espaço', '<p>Onde a história acontece: uma casa, uma cidade, uma escola, um ônibus. O espaço também revela o ambiente social e o clima da cena.</p>')
+      ]) +
+      '<h3>Enredo: as partes da história</h3>' +
+      grade([
+        cartao('azul', '1. Situação inicial', '<p>Apresenta personagens, lugar e rotina. Tudo está em equilíbrio.</p>'),
+        cartao('laranja', '2. Conflito (complicação)', '<p>Algo quebra o equilíbrio: um problema, um desafio, uma surpresa.</p>'),
+        cartao('vermelho', '3. Clímax', '<p>O momento de maior tensão, em que o conflito chega ao ponto máximo.</p>'),
+        cartao('verde', '4. Desfecho', '<p>A solução (ou não) do conflito. Uma nova situação de equilíbrio.</p>')
+      ]) +
+      '<h3>Tipos de discurso (a mesma cena, de três jeitos)</h3>' +
+      ex('Direto', '<span class="fala">Marina olhou o boletim e disse:<br>— Eu vou recuperar essa nota!</span><br><small>A fala aparece do jeito que foi dita, com dois-pontos e travessão (ou aspas).</small>') +
+      ex('Indireto', '<span class="fala">Marina olhou o boletim e disse que ia recuperar aquela nota.</span><br><small>O narrador conta o que a personagem disse; usa <i>que</i> ou <i>se</i>, sem travessão.</small>') +
+      ex('Indireto livre', '<span class="fala">Marina olhou o boletim. Ia recuperar aquela nota, ah, se ia!</span><br><small>A voz da personagem se mistura à do narrador, sem verbo de fala e sem travessão.</small>') +
+      tab(['No discurso direto', 'No discurso indireto'], [['eu', 'ela'], ['vou (presente)', 'ia (pretérito imperfeito)'], ['essa', 'aquela'], ['aqui / hoje', 'ali / naquele dia']]) +
+      '<p><b>Verbos de elocução</b> (introduzem falas): dizer, perguntar, responder, gritar, sussurrar, explicar, reclamar.</p>' +
+      lembrar(['Narrador em 1ª pessoa usa <i>eu/nós</i>; em 3ª pessoa, <i>ele/ela</i>.', 'Sem conflito não há história: é ele que move o enredo.', 'Ao passar do direto para o indireto, mudam pronomes, tempos verbais e palavras de tempo e lugar.']);
+  }},
+  {id: 'descritivo', emo: '🖼️', tit: 'Texto descritivo', html: function(){
+    return def('O texto descritivo <b>caracteriza</b> pessoas, lugares, objetos ou situações, como se fosse uma fotografia feita com palavras.') +
+      '<h3>Descrição objetiva × subjetiva</h3>' +
+      grade([
+        cartao('azul', '📏 Objetiva', '<p>Mostra o que qualquer pessoa veria. Precisa, sem opinião.</p>' + ex('', 'A sala tem duas janelas, paredes brancas e trinta carteiras enfileiradas.')),
+        cartao('rosa', '💭 Subjetiva', '<p>Mostra impressões e sentimentos de quem descreve.</p>' + ex('', 'A sala era um forno abafado, com janelas que pareciam nunca ter sido abertas.'))
+      ]) +
+      '<h3>Características</h3>' +
+      lista(['<b>Adjetivos</b> e locuções adjetivas: <i>rua estreita, olhar de criança</i>.', '<b>Verbos de ligação</b>: <i>ser, estar, parecer, ficar</i>.', '<b>Comparações</b>: <i>o céu estava cinzento como chumbo</i>.', '<b>Ordem</b> para o leitor “enxergar”: de longe para perto, de cima para baixo, do geral para o detalhe.', 'Muitas vezes, verbos no presente ou no pretérito imperfeito (<i>era, tinha, havia</i>).']) +
+      '<h3>Descrever com os cinco sentidos</h3>' +
+      tab(['Sentido', 'Exemplo'], [['👀 Visão', 'As folhas amarelas cobriam a calçada.'], ['👂 Audição', 'Ouvia-se o ronco distante dos ônibus.'], ['👃 Olfato', 'Vinha da padaria um cheiro de pão quente.'], ['👅 Paladar', 'O café, forte e amargo, despertava qualquer um.'], ['✋ Tato', 'O banco da praça estava gelado e áspero.']]) +
+      '<h3>Exemplos</h3>' +
+      ex('Pessoa', 'Seu Antônio é baixo, tem cabelos brancos e mãos grossas de quem trabalhou a vida inteira na roça. Fala devagar e sorri com os olhos.') +
+      ex('Lugar', 'A feira ocupa a rua inteira: barracas coloridas, gritos de vendedores, cheiro de fruta madura e de pastel frito.') +
+      ex('Objeto', 'A mochila é azul-marinho, de tecido resistente, com dois bolsos laterais e um zíper já meio emperrado.') +
+      lembrar(['Descrever é <b>mostrar</b>, não contar acontecimentos.', 'Objetiva = fatos que todos veem. Subjetiva = como eu sinto.', 'Use mais de um sentido: o texto fica vivo.']);
+  }},
+  {id: 'injuntivo', emo: '📝', tit: 'Texto injuntivo / instrucional', html: function(){
+    return def('O texto injuntivo (ou instrucional) <b>orienta o leitor a fazer algo</b>: preparar, montar, usar, jogar, comportar-se.') +
+      '<h3>Características</h3>' +
+      lista(['Verbos no <b>imperativo</b> (<i>misture, aperte, não toque</i>) ou no <b>infinitivo</b> (<i>misturar, apertar</i>).', '<b>Passos em ordem</b>, muitas vezes numerados.', 'Frases curtas, linguagem clara e direta.', 'Pode ter lista de materiais, avisos e imagens.']) +
+      '<h3>Exemplos</h3>' +
+      grade([
+        cartao('laranja', '🍳 Receita: vitamina de banana', '<p><b>Ingredientes:</b> 2 bananas, 1 copo de leite, 1 colher (sopa) de aveia.</p>' + lista(['Descasque as bananas e corte-as em rodelas.', 'Coloque tudo no liquidificador.', 'Bata por um minuto e sirva em seguida.'], true)),
+        cartao('verde', '🎲 Regras: jogo da memória', lista(['Embaralhe as cartas e vire-as para baixo.', 'Na sua vez, desvire duas cartas.', 'Se forem iguais, fique com elas e jogue de novo.', 'Se forem diferentes, vire-as de volta e passe a vez.', 'Vence quem formar mais pares.'], true)),
+        cartao('azul', '🔦 Manual: lanterna', lista(['Abra a tampa traseira.', 'Coloque duas pilhas AA, respeitando os sinais + e −.', 'Feche a tampa e aperte o botão lateral.', 'Não deixe a lanterna ao alcance de crianças pequenas.'], true))
+      ]) +
+      '<h3>Imperativo: cuidado com a forma negativa</h3>' +
+      tab(['Afirmativo', 'Negativo'], [['Abra a janela.', 'Não abra a janela.'], ['Faça o exercício.', 'Não faça o exercício.'], ['Coloque o açúcar.', 'Não coloque o açúcar.']]) +
+      lembrar(['Escolha <b>um padrão</b> (imperativo ou infinitivo) e mantenha até o fim.', 'A ordem dos passos importa: teste mentalmente se alguém conseguiria seguir.', 'Receita, manual, regulamento, bula e tutorial são gêneros com predomínio injuntivo.']);
+  }},
+  {id: 'dialogal', emo: '💬', tit: 'Texto dialogal', html: function(){
+    return def('O texto dialogal registra uma <b>conversa</b>: duas ou mais pessoas falam, uma de cada vez, em <b>turnos de fala</b>.') +
+      '<h3>Marcas do texto dialogal</h3>' +
+      lista(['<b>Travessão</b> (—) no início de cada fala, numa linha nova.', '<b>Dois-pontos</b> antes da fala quando há verbo de elocução: <i>Ela perguntou:</i>', '<b>Turnos</b>: cada vez que muda quem fala, muda a linha.', 'Na peça teatral: <b>nome da personagem</b> antes da fala e <b>rubricas</b> (indicações de cena) entre parênteses.', 'Na entrevista: perguntas e respostas identificadas (nome ou iniciais).']) +
+      '<h3>Exemplos</h3>' +
+      ex('Conversa narrada', '<span class="fala">— Você viu meu caderno? — perguntou Júlia.<br>— Está em cima da geladeira — respondeu o irmão, sem tirar os olhos do jogo.<br>— Na geladeira? Quem colocou lá?</span>') +
+      ex('Peça teatral', '<span class="fala">CENA 1 — Cozinha, de manhã.<br>(Pedro entra correndo, com a mochila aberta.)<br>PEDRO — Mãe, cadê meu tênis?<br>MÃE — (sem se virar) No mesmo lugar onde você o deixou ontem.<br>PEDRO — (olha para a plateia) Ou seja: em qualquer lugar.</span>') +
+      ex('Entrevista', '<span class="fala"><b>Jornal da Escola:</b> Há quanto tempo a senhora trabalha na biblioteca?<br><b>Dona Rosa:</b> Faz doze anos. Comecei cobrindo férias e nunca mais saí.<br><b>Jornal da Escola:</b> Qual é o livro mais procurado?<br><b>Dona Rosa:</b> Os de terror. Todo mundo gosta de sentir um friozinho na barriga.</span>') +
+      lembrar(['Uma fala = uma linha, com travessão.', 'O verbo de elocução pode vir antes (com dois-pontos) ou depois da fala (entre travessões).', 'Entrevista, peça teatral e conversa por mensagens são gêneros dialogais.']);
+  }},
+  {id: 'dissertativo', emo: '⚖️', tit: 'Dissertativo: expositivo × argumentativo', html: function(){
+    return def('O texto dissertativo <b>discute um tema</b>, com introdução, desenvolvimento e conclusão. Ele pode apenas <b>explicar</b> (expositivo) ou <b>defender uma opinião</b> (argumentativo).') +
+      tab(['', 'Expositivo', 'Argumentativo'], [
+        ['Objetivo', 'Informar, explicar.', 'Convencer o leitor de uma tese.'],
+        ['Opinião', 'Não aparece; linguagem neutra.', 'É o centro do texto (tese).'],
+        ['Estrutura', 'Apresentação do tema → explicações → síntese.', 'Tese → argumentos → conclusão (às vezes, proposta).'],
+        ['Gêneros', 'verbete, texto didático, artigo de divulgação científica', 'artigo de opinião, editorial, redação do ENEM']
+      ]) +
+      '<h3>O mesmo assunto, dois textos</h3>' +
+      ex('Expositivo', 'A água potável é aquela que pode ser consumida sem riscos à saúde. Antes de chegar às casas, ela passa por estações de tratamento, onde é filtrada e desinfetada.') +
+      ex('Argumentativo', 'Desperdiçar água tratada é um erro que não podemos mais aceitar. Além de custar caro para toda a sociedade, cada litro jogado fora faz falta em regiões que convivem com a seca.') +
+      ex('Outro exemplo', 'Expositivo: <i>“O voto no Brasil é obrigatório para quem tem entre 18 e 70 anos.”</i> Argumentativo: <i>“O voto dos jovens de 16 e 17 anos, que é facultativo, deveria ser mais incentivado.”</i>') +
+      notaNivel({'67': 'comece pelo texto de opinião (opinião + 2 razões + conclusão). Veja os esqueletos.', '89': 'treine o dissertativo-argumentativo escolar: tese, dois argumentos e proposta.', 'ejaf': 'comece pelo texto de opinião e pelo expositivo curto. Veja os esqueletos.', 'ejam': 'a redação do ENEM é um texto dissertativo-argumentativo em prosa, na norma-padrão, que termina com uma proposta de intervenção que respeite os direitos humanos.'}) +
+      lembrar(['Expositivo explica; argumentativo convence.', 'No argumentativo, a <b>tese</b> é a opinião central; os <b>argumentos</b> a sustentam.', 'Em ambos: introdução, desenvolvimento e conclusão.']);
+  }},
+  {id: 'conectivos', emo: '🔗', tit: 'Operadores argumentativos (conectivos)', html: function(){
+    return def('Conectivos (ou operadores argumentativos) <b>ligam ideias</b> e mostram a relação entre elas: soma, oposição, causa, conclusão... Trocar o conectivo muda o sentido!') +
+      tab(['Função', 'Conectivos', 'Exemplo'], [
+        ['<b>Adição</b>', 'e, também, além disso, ainda, ademais, não só... mas também, inclusive', 'A leitura amplia o vocabulário <b>e</b>, <b>além disso</b>, estimula a imaginação.'],
+        ['<b>Oposição</b>', 'mas, porém, contudo, todavia, entretanto, no entanto', 'O projeto é bom; <b>porém</b>, falta dinheiro para realizá-lo.'],
+        ['<b>Concessão</b>', 'embora, ainda que, mesmo que, apesar de, se bem que', '<b>Embora</b> chovesse, o jogo aconteceu.'],
+        ['<b>Causa</b>', 'porque, já que, visto que, uma vez que, como (no início), devido a, em virtude de', '<b>Como</b> faltou luz, a aula terminou mais cedo.'],
+        ['<b>Consequência</b>', 'tão... que, tanto que, de modo que, de forma que, por isso, consequentemente', 'Estudou <b>tanto que</b> sonhou com a prova.'],
+        ['<b>Conclusão</b>', 'portanto, logo, assim, dessa forma, por conseguinte, em suma, enfim', 'Todos votaram; <b>portanto</b>, a decisão é da turma.'],
+        ['<b>Explicação</b>', 'pois (antes do verbo), porque, que, porquanto', 'Leve o guarda-chuva, <b>pois</b> vai chover.'],
+        ['<b>Exemplificação</b>', 'por exemplo, como, a exemplo de, é o caso de, tal como', 'Há jogos educativos, <b>como</b> o xadrez e o dominó.'],
+        ['<b>Finalidade</b>', 'para, para que, a fim de, a fim de que, com o objetivo de, com o intuito de', 'A escola criou a horta <b>a fim de</b> melhorar a merenda.'],
+        ['<b>Condição</b>', 'se, caso, desde que, contanto que, a menos que, salvo se', '<b>Caso</b> chova, a gincana será no ginásio.'],
+        ['<b>Comparação</b>', 'como, assim como, tal qual, mais... (do) que, menos... (do) que, tanto quanto', '<b>Assim como</b> o corpo, a mente precisa de descanso.'],
+        ['<b>Tempo</b>', 'quando, enquanto, assim que, logo que, depois que, antes que, sempre que', '<b>Assim que</b> o sinal tocar, saiam em fila.'],
+        ['<b>Alternância</b>', 'ou, ou... ou, ora... ora, quer... quer, seja... seja', '<b>Ora</b> faz sol, <b>ora</b> chove.'],
+        ['<b>Retomada / reformulação</b>', 'ou seja, isto é, em outras palavras, quer dizer, nesse sentido, diante disso', 'O ar está seco, <b>ou seja</b>, é preciso beber mais água.']
+      ]) +
+      '<h3>Conectivos para os parágrafos</h3>' +
+      grade([
+        cartao('azul', '🚪 Para abrir', lista(['Atualmente,', 'Em primeiro lugar,', 'Inicialmente,', 'É inegável que', 'Desde ___, ...'])),
+        cartao('laranja', '➡️ Para continuar', lista(['Além disso,', 'Em segundo lugar,', 'Somado a isso,', 'Por outro lado,', 'Nesse sentido,'])),
+        cartao('verde', '🏁 Para concluir', lista(['Portanto,', 'Dessa forma,', 'Diante do exposto,', 'Em suma,', 'Por fim,']))
+      ]) +
+      lembrar(['<i>Mas, porém, contudo, todavia, no entanto</i> têm o mesmo sentido (oposição); só mudam a posição e o estilo.', '<b>Embora</b> pede o verbo no subjuntivo: <i>embora <u>esteja</u> cansado</i>.', '<b>Onde</b> só se usa para lugar. Para tempo ou situação, use <i>em que, quando, no qual</i>.', 'Não repita o mesmo conectivo em todos os parágrafos: varie!']);
+  }},
+  {id: 'pressupostos', emo: '🕵️', tit: 'Pressupostos e subentendidos', html: function(){
+    return def('Nem tudo o que um texto comunica está escrito. Há <b>informações implícitas</b> de dois tipos: os <b>pressupostos</b> e os <b>subentendidos</b>.') +
+      grade([
+        cartao('azul', '🔎 Pressuposto', '<p>Informação implícita <b>marcada por uma palavra</b> da própria frase (<i>parou, ainda, voltou, também, até, de novo</i>). É verdadeira mesmo se a frase for negada.</p>'),
+        cartao('roxo', '🤔 Subentendido', '<p>Insinuação que <b>depende do contexto</b>. Nenhuma palavra a garante; quem fala pode dizer: “Eu não disse isso!”.</p>')
+      ]) +
+      '<h3>Pressupostos</h3>' +
+      tab(['Frase', 'Palavra que marca', 'Pressuposto'], [
+        ['Ele <b>parou de</b> fumar.', 'parou de', 'Ele fumava antes.'],
+        ['Joana <b>ainda</b> mora com os pais.', 'ainda', 'Ela já morava com eles antes.'],
+        ['O time <b>voltou a</b> vencer.', 'voltou a', 'O time já tinha vencido e depois deixou de vencer.'],
+        ['<b>Até</b> o diretor riu da piada.', 'até', 'Era a pessoa de quem menos se esperava uma risada.'],
+        ['Hoje você chegou <b>na hora</b>, <b>de novo</b>.', 'de novo', 'Já tinha chegado na hora outra vez.']
+      ]) +
+      ex('Teste da negação', '“Ele <b>não</b> parou de fumar.” → Continua implícito que ele fumava. Por isso é pressuposto.') +
+      '<h3>Subentendidos</h3>' +
+      ex('Visita', 'Na casa de um amigo, com a janela aberta: <i>“Está frio aqui, não está?”</i> → Subentendido: “Feche a janela, por favor.”') +
+      ex('Na fila', '<i>“Que bom que o caixa novo é rápido...”</i>, dito olhando para o caixa antigo → Subentendido: o antigo é lento.') +
+      ex('Em casa', '<i>“A louça não vai se lavar sozinha.”</i> → Subentendido: “Alguém precisa lavar a louça (talvez você).”') +
+      lembrar(['Pressuposto está <b>na frase</b> (palavra-pista); subentendido está <b>no contexto</b>.', 'Use o teste da negação para reconhecer o pressuposto.', 'Questões de prova pedem muito: “Infere-se do texto que...” — procure as pistas.']);
+  }},
+  {id: 'estrategias', emo: '🎯', tit: 'Estratégias argumentativas', html: function(){
+    return def('Estratégias argumentativas são os <b>recursos usados para sustentar a tese</b> e convencer o leitor. Um bom texto combina duas ou três.') +
+      tab(['Estratégia', 'Como funciona', 'Exemplo'], [
+        ['<b>Exemplificação</b>', 'Mostra um caso concreto que comprova a ideia.', 'A internet facilita o estudo: um aluno pode, por exemplo, rever uma explicação em vídeo quantas vezes precisar.'],
+        ['<b>Dados e estatísticas</b>', 'Apresenta números de fonte confiável.', 'Segundo <i>[instituto ou órgão oficial]</i>, <i>[dado verdadeiro, com o ano]</i>.'],
+        ['<b>Citação de autoridade</b>', 'Usa a fala ou ideia de um especialista reconhecido.', 'Paulo Freire, em <i>Pedagogia da Autonomia</i>, afirma que ensinar não é transferir conhecimento, mas criar possibilidades para que ele seja construído.'],
+        ['<b>Alusão histórica</b>', 'Relaciona o tema a um fato do passado.', 'Assim como a prensa de Gutenberg, no século XV, ampliou o acesso aos livros, a internet ampliou o acesso à informação.'],
+        ['<b>Comparação</b>', 'Aproxima duas situações parecidas.', 'Assim como cuidamos da saúde do corpo, precisamos cuidar da saúde mental.'],
+        ['<b>Causa e consequência</b>', 'Explica por que algo acontece e o que isso provoca.', 'Sem coleta seletiva, materiais recicláveis vão para os aterros, que se enchem mais depressa.'],
+        ['<b>Contra-argumentação e refutação</b>', 'Apresenta a ideia contrária e mostra por que ela não se sustenta.', 'Há quem diga que o celular só atrapalha. No entanto, com orientação, ele pode ser uma ótima ferramenta de pesquisa.'],
+        ['<b>Pergunta retórica</b>', 'Faz uma pergunta que não espera resposta, para provocar reflexão.', 'Até quando vamos aceitar ruas sem iluminação?']
+      ]) +
+      aviso('⚠️ <b>Dados e estatísticas: só use números reais</b>, de fonte confiável (IBGE, OMS, ministérios, universidades), e cite a fonte. <b>Nunca invente dados.</b> Se não tiver certeza do número, prefira outra estratégia: exemplo, comparação ou alusão histórica.') +
+      lembrar(['Toda estratégia deve estar ligada à tese; não é enfeite.', 'Citação: diga quem disse e por que essa pessoa é importante no assunto.', 'Contra-argumentar mostra maturidade: reconheça o outro lado e responda a ele.']);
+  }},
+  {id: 'raciocinio', emo: '🔄', tit: 'Métodos de raciocínio', html: function(){
+    return def('Para argumentar bem, é preciso <b>raciocinar com lógica</b>. Os três caminhos mais comuns são a dedução, a indução e a analogia.') +
+      grade([
+        cartao('azul', '⬇️ Dedução (do geral para o particular)', '<p>Parte de uma regra geral e chega a um caso específico.</p>' + ex('', 'Todos os alunos inscritos farão a prova. Ana está inscrita. <b>Logo</b>, Ana fará a prova.')),
+        cartao('verde', '⬆️ Indução (do particular para o geral)', '<p>Parte de vários casos observados e chega a uma conclusão provável.</p>' + ex('', 'Nas últimas cinco sextas-feiras, a biblioteca ficou lotada. <b>Provavelmente</b>, nesta sexta também ficará.')),
+        cartao('laranja', '↔️ Analogia (por semelhança)', '<p>Compara duas coisas parecidas para tirar uma conclusão.</p>' + ex('', 'O cérebro funciona como um músculo: quanto mais é exercitado, mais forte fica.'))
+      ]) +
+      '<h3>Cuidado com as falácias (raciocínios enganosos)</h3>' +
+      tab(['Falácia', 'O que é', 'Exemplo'], [
+        ['<b>Generalização apressada</b>', 'Tirar uma conclusão geral a partir de poucos casos.', 'Dois vizinhos meus são mal-educados; logo, todo mundo deste bairro é mal-educado.'],
+        ['<b>Ataque à pessoa</b>', 'Atacar quem fala, em vez de discutir o argumento.', 'Não ouça a opinião dela sobre o meio ambiente: ela nem tem carro.'],
+        ['<b>Falso dilema</b>', 'Apresentar só duas opções quando existem outras.', 'Ou você concorda comigo, ou é contra a escola.']
+      ]) +
+      lembrar(['Dedução: se a regra é verdadeira, a conclusão também é.', 'Indução: a conclusão é provável, não certa.', 'Analogia: só funciona se as coisas comparadas forem realmente parecidas.', 'Falácia parece argumento, mas não é: desconfie!']);
+  }},
+  {id: 'generos', emo: '📚', tit: 'Gêneros textuais por tipo', html: function(){
+    return def('Cada gênero tem um <b>tipo predominante</b>. Conhecer o tipo ajuda a entender a função do texto e a escrever no formato certo.') +
+      grade([
+        cartao('azul', '📖 Narrar', lista(['conto e fábula', 'lenda e mito', 'crônica (muitas vezes)', 'romance', 'notícia e reportagem', 'relato pessoal, diário', 'biografia', 'história em quadrinhos'])),
+        cartao('rosa', '🖼️ Descrever', lista(['classificados', 'cardápio', 'perfil, retrato', 'folheto turístico', 'anúncio de imóvel', 'ficha técnica'])),
+        cartao('turquesa', '💡 Expor', lista(['verbete (dicionário, enciclopédia)', 'texto didático', 'artigo de divulgação científica', 'seminário', 'relatório', 'resumo', 'infográfico'])),
+        cartao('vermelho', '⚖️ Argumentar', lista(['artigo de opinião', 'editorial', 'carta do leitor', 'carta aberta', 'resenha crítica', 'redação do ENEM', 'anúncio publicitário', 'abaixo-assinado'])),
+        cartao('laranja', '📝 Instruir', lista(['receita', 'manual de instruções', 'regras de jogo', 'regulamento', 'bula de remédio', 'tutorial'])),
+        cartao('verde', '💬 Dialogar', lista(['entrevista', 'peça teatral', 'conversa por mensagens', 'debate regrado', 'podcast de conversa']))
+      ]) +
+      '<h3>Exemplos de mistura</h3>' +
+      ex('Notícia', 'narra um fato, mas também expõe informações e pode descrever o local.') +
+      ex('Crônica', 'pode ser narrativa (conta um caso do cotidiano) ou argumentativa (comenta e opina).') +
+      ex('Anúncio publicitário', 'descreve o produto para convencer o consumidor: predomina a argumentação.') +
+      lembrar(['Pergunte: <b>para que serve</b> esse texto? A resposta mostra o tipo predominante.', 'Gêneros se adaptam: a carta virou e-mail; o diário virou blog.', 'Veja os esqueletos no último tópico para escrever vários desses gêneros.']);
+  }},
+  {id: 'compreensao', emo: '👀', tit: 'Compreensão e interpretação', html: function(){
+    return def('Ler bem é um processo em três etapas: <b>antes</b>, <b>durante</b> e <b>depois</b> da leitura.') +
+      grade([
+        cartao('azul', '1️⃣ Antes de ler', lista(['Observe título, autor, fonte e data.', 'Veja imagens, gráficos e destaques.', 'Pergunte: qual é o gênero? Para quem foi escrito?', 'Levante hipóteses: sobre o que será?'])),
+        cartao('laranja', '2️⃣ Durante a leitura', lista(['Sublinhe a ideia principal de cada parágrafo.', 'Descubra palavras desconhecidas pelo contexto.', 'Circule os conectivos: eles mostram o caminho do texto.', 'Anote dúvidas na margem.'])),
+        cartao('verde', '3️⃣ Depois de ler', lista(['Confirme ou corrija suas hipóteses.', 'Resuma o texto com suas palavras.', 'Identifique tema, tese e argumentos.', 'Releia o trecho antes de responder a cada questão.']))
+      ]) +
+      '<h3>Assunto × tema</h3>' +
+      tab(['Assunto (amplo)', 'Tema (recorte)'], [['a internet', 'os riscos da exposição de crianças nas redes sociais'], ['o lixo', 'a importância da coleta seletiva nas escolas'], ['o trabalho', 'os desafios de quem trabalha e estuda à noite']]) +
+      '<h3>Ideia principal</h3>' +
+      '<p>É a informação mais importante do parágrafo; geralmente está no <b>tópico frasal</b> (a primeira frase). As outras frases explicam, exemplificam ou comprovam essa ideia.</p>' +
+      '<h3>Inferência</h3>' +
+      ex('Pistas', '<i>“Pedro entrou encharcado, segurando um guarda-chuva com as varetas tortas.”</i> → Inferimos: está chovendo e ventando; o guarda-chuva não protegeu Pedro.') +
+      '<h3>Compreender × interpretar</h3>' +
+      tab(['Compreender', 'Interpretar'], [['O que o texto <b>diz</b> (explícito).', 'O que se pode <b>concluir</b> (implícito).'], ['“Segundo o texto...”, “O autor afirma...”, “De acordo com o texto...”', '“Infere-se que...”, “Conclui-se que...”, “O texto sugere...”'], ['Resposta está escrita no texto.', 'Resposta vem das pistas do texto + raciocínio.']]) +
+      lembrar(['Três erros comuns: <b>extrapolar</b> (ir além do texto), <b>reduzir</b> (ficar só num detalhe) e <b>contradizer</b> o texto.', 'Leia o enunciado com atenção: “segundo o texto” é diferente de “infere-se”.', 'Na dúvida, volte ao texto: a resposta precisa de apoio nele.']);
+  }},
+  {id: 'analise', emo: '🔍', tit: 'Análise de um texto (passo a passo)', html: function(){
+    var passos = ['Leia o parágrafo inteiro com a turma.', '<b>Tema</b>: o incentivo à leitura por prazer. (Assunto: a leitura.)', '<span class="leg" style="background:#fff3a6">Tese</span>: a primeira frase traz a opinião defendida.', '<span class="leg" style="background:#c8f0cc">Argumento 1</span>: a leitura amplia o vocabulário e organiza o pensamento (estratégia: causa e consequência).', '<span class="leg" style="background:#cfe3ff">Argumento 2</span>: os livros estimulam a empatia.', '<span class="leg" style="background:#e6d9ff">Contra-argumento e refutação</span>: reconhece o gosto por vídeos curtos e responde a ele.', '<span class="leg" style="background:#ffd9b8">Conclusão</span>: retoma a tese com outras palavras.', '<span class="leg" style="color:#c62828;font-weight:bold;text-decoration:underline">Conectivos</span>: <i>isso porque</i> (causa), <i>além disso</i> (adição), <i>o que</i> (retomada), <i>é verdade que... no entanto</i> (concessão e oposição), <i>quando</i> (tempo/condição), <i>portanto</i> (conclusão).'];
+    var lis = '';
+    for (var i = 0; i < passos.length; i++) lis += '<li class="' + (i <= passo ? 'feito' : '') + (i === passo ? ' agora' : '') + '">' + passos[i] + '</li>';
+    var cls = ''; for (var k = 2; k <= passo; k++) cls += ' s' + k;
+    return def('Vamos analisar um parágrafo argumentativo, <b>um passo de cada vez</b>. Use os botões para destacar cada parte.') +
+      '<div class="an' + cls + '" id="textoAn">' +
+      '<span class="tese">Ler por prazer deveria ser um hábito incentivado desde a infância.</span> ' +
+      '<span class="arg1"><span class="con">Isso porque</span> a leitura amplia o vocabulário e ajuda a organizar o pensamento, habilidades exigidas em qualquer profissão.</span> ' +
+      '<span class="arg2"><span class="con">Além disso</span>, os livros permitem conhecer outras épocas e realidades sem sair de casa, <span class="con">o que</span> estimula a empatia.</span> ' +
+      '<span class="contra"><span class="con">É verdade que</span> muitos jovens preferem vídeos curtos; <span class="con">no entanto</span>, esse gosto pode conviver com a leitura <span class="con">quando</span> a escola e a família oferecem livros próximos da vida dos estudantes.</span> ' +
+      '<span class="concl"><span class="con">Portanto</span>, mais do que uma obrigação escolar, ler é uma forma de crescer.</span>' +
+      '</div>' +
+      '<p class="naoImprime" style="text-align:center"><button type="button" data-acao="passoMenos">◀ Passo anterior</button> <b>Passo ' + (passo + 1) + ' de ' + passos.length + '</b> <button type="button" class="bt-azul" data-acao="passoMais">Próximo passo ▶</button> <button type="button" data-acao="passoTudo">Mostrar tudo</button></p>' +
+      '<ol class="passos">' + lis + '</ol>' +
+      lembrar(['Roteiro de análise: <b>tema → tese → argumentos → estratégias → conectivos → conclusão</b>.', 'A tese costuma estar no início; a conclusão retoma a tese.', 'Peça aos alunos que façam o mesmo com um parágrafo de jornal ou de livro didático.']);
+  }},
+  {id: 'esqueletos', emo: '🏗️', tit: 'Esqueletos de texto', html: function(){ return htmlEsqueletos(); }}
+  ];
+
+  // ---------- esqueletos ----------
+  // cada bloco: cor, nome, papel, mod (modelo com ___), ex (exemplo), dica
+  var ESQ = [
+  {id: 'narrativo', tit: '📖 Narrativo', niveis: ['67', '89', 'ejaf', 'ejam'],
+    intro: 'Uma história tem quatro partes. Preencha as lacunas e use os começos de frase sugeridos.',
+    blocos: [
+      {cor: 'azul', nome: 'Situação inicial', papel: 'Quem? Onde? Quando? Como era a rotina?',
+        mod: {'67': 'Era uma vez ___, que morava em ___. Todos os dias, ele(a) ___.', '89': 'Naquela ___ de ___, ___ <i>(personagem)</i> ___ <i>(o que fazia)</i>, sem imaginar que ___.', 'ejaf': 'Em ___, ___ trabalhava como ___. Sua rotina era sempre igual: ___.', 'ejam': '___ <i>(personagem)</i> vivia em ___ havia ___. <i>(Detalhe que revele o jeito da personagem:)</i> ___.'},
+        dica: {'67': 'Começos: “Era uma vez...”, “Há muito tempo...”, “Numa manhã de...”', 'todos': 'Começos: “Numa manhã de...”, “Havia muitos anos que...”, “Todos os dias...”, “Naquela cidade...”'},
+        ex: {'67': 'Numa sexta-feira chuvosa, Lucas, um menino de 11 anos que adorava desenhar, chegou cedo à escola para entregar o cartaz da feira de ciências.', '89': 'Numa sexta-feira chuvosa, Lucas, um menino de 11 anos que adorava desenhar, chegou cedo à escola para entregar o cartaz da feira de ciências.', 'ejaf': 'Dona Cida costurava havia trinta anos na pequena sala de sua casa. Naquela semana, tinha um compromisso especial: terminar o vestido de noiva da vizinha, que se casaria no sábado.', 'ejam': 'Dona Cida costurava havia trinta anos na pequena sala de sua casa. Naquela semana, tinha um compromisso especial: terminar o vestido de noiva da vizinha, que se casaria no sábado.'}},
+      {cor: 'laranja', nome: 'Conflito', papel: 'O problema que quebra a rotina.',
+        mod: {'67': 'Certo dia, ___. Ele(a) ficou ___, porque ___.', 'todos': 'Certo dia, porém, ___. ___ ficou ___, pois ___. <i>(O que estava em jogo?)</i> ___.'},
+        dica: {'todos': 'Começos: “De repente...”, “Mas, certo dia...”, “Foi então que...”, “Para sua surpresa...”'},
+        ex: {'67': 'Ao abrir a mochila, porém, percebeu que a garrafa de água tinha vazado e que o cartaz estava encharcado. Faltavam vinte minutos para a apresentação.', '89': 'Ao abrir a mochila, porém, percebeu que a garrafa de água tinha vazado e que o cartaz estava encharcado. Faltavam vinte minutos para a apresentação.', 'ejaf': 'Na sexta-feira à noite, faltando apenas a barra, a velha máquina deu um estalo e parou. A oficina do bairro só abriria na segunda.', 'ejam': 'Na sexta-feira à noite, faltando apenas a barra, a velha máquina deu um estalo e parou. A oficina do bairro só abriria na segunda.'}},
+      {cor: 'vermelho', nome: 'Clímax', papel: 'O momento de maior tensão: o que a personagem faz?',
+        mod: {'67': 'Quando ___, ele(a) resolveu ___.', 'todos': 'Quando tudo parecia perdido, ___. ___ precisou escolher entre ___ e ___. <i>(Use uma fala em discurso direto:)</i> — ___'},
+        dica: {'todos': 'Começos: “Sem pensar duas vezes...”, “No último instante...”, “Quando tudo parecia perdido...”'},
+        ex: {'67': 'Lucas pensou em desistir. Foi então que sua colega Bia apareceu com canetinhas e uma cartolina nova:<br>— Se a gente correr, dá tempo!<br>Os dois desenharam sem parar, enquanto o sinal tocava.', '89': 'Lucas pensou em desistir. Foi então que sua colega Bia apareceu com canetinhas e uma cartolina nova:<br>— Se a gente correr, dá tempo!<br>Os dois desenharam sem parar, enquanto o sinal tocava.', 'ejaf': 'Dona Cida olhou para o relógio, depois para o vestido. Não podia decepcionar a moça. Pegou agulha, linha e os óculos e, ponto por ponto, começou a fazer a barra à mão, enquanto a madrugada avançava.', 'ejam': 'Dona Cida olhou para o relógio, depois para o vestido. Não podia decepcionar a moça. Pegou agulha, linha e os óculos e, ponto por ponto, começou a fazer a barra à mão, enquanto a madrugada avançava.'}},
+      {cor: 'verde', nome: 'Desfecho', papel: 'Como o conflito se resolve? O que mudou?',
+        mod: {'67': 'No fim, ___. Desde aquele dia, ___.', 'todos': 'Por fim, ___. Desde então, ___ <i>(o que a personagem aprendeu ou como ficou)</i> ___.'},
+        dica: {'todos': 'Começos: “Por fim...”, “No fim das contas...”, “Desde então...”, “Até hoje...”'},
+        ex: {'67': 'Quando a professora chamou o grupo, a tinta ainda estava fresca, mas o cartaz ficou pronto. Desde aquele dia, Lucas aprendeu que pedir ajuda não é vergonha.', '89': 'Quando a professora chamou o grupo, a tinta ainda estava fresca, mas o cartaz ficou pronto. Desde aquele dia, Lucas aprendeu que pedir ajuda não é vergonha.', 'ejaf': 'Às sete da manhã, o vestido estava pronto. Na festa, ninguém percebeu a diferença, mas a noiva fez questão de agradecer, em voz alta, à costureira que tinha passado a noite em claro.', 'ejam': 'Às sete da manhã, o vestido estava pronto. Na festa, ninguém percebeu a diferença, mas a noiva fez questão de agradecer, em voz alta, à costureira que tinha passado a noite em claro.'}}
+    ]},
+  {id: 'opiniao', tit: '💭 Texto de opinião', niveis: ['67', 'ejaf'],
+    intro: 'Um texto curto para dizer o que você pensa e explicar por quê. Quatro partes: opinião, razão 1, razão 2 e conclusão.',
+    blocos: [
+      {cor: 'cinza', nome: 'Título', papel: 'Uma pergunta ou frase que mostre o assunto.', mod: '___', ex: {'todos': 'Celular no recreio: sim ou não?', 'ejaf': 'O bairro precisa de ônibus à noite'}},
+      {cor: 'amarelo', nome: 'Minha opinião', papel: 'Diga claramente o que você pensa.', mod: 'Na minha opinião, ___.', dica: {'todos': 'Também vale: “Eu acredito que...”, “Penso que...”, “Sou a favor de / contra...”'},
+        ex: {'todos': 'Na minha opinião, o celular não deveria ser usado no recreio.', 'ejaf': 'Na minha opinião, o nosso bairro precisa de mais horários de ônibus à noite.'}},
+      {cor: 'verde', nome: 'Razão 1', papel: 'O primeiro motivo, com um exemplo.', mod: 'Primeiro, porque ___. Por exemplo, ___.',
+        ex: {'todos': 'Primeiro, porque o recreio é o momento de conversar, brincar e fazer amigos. Quando cada um fica olhando para a própria tela, quase ninguém conversa.', 'ejaf': 'Primeiro, porque muitos moradores, como os alunos da EJA, saem da escola depois das dez da noite e esperam muito tempo no ponto. Por exemplo, há colegas que chegam em casa quase à meia-noite.'}},
+      {cor: 'azul', nome: 'Razão 2', papel: 'Outro motivo que reforce sua opinião.', mod: 'Além disso, ___.',
+        ex: {'todos': 'Além disso, correr e brincar ajuda o corpo a descansar das horas que passamos sentados na sala.', 'ejaf': 'Além disso, esperar sozinho num ponto escuro é perigoso, principalmente para mulheres e idosos.'}},
+      {cor: 'laranja', nome: 'Conclusão', papel: 'Repita a opinião com outras palavras e, se quiser, dê uma sugestão.', mod: 'Por isso, ___. Seria bom se ___.',
+        ex: {'todos': 'Por isso, defendo que o celular fique guardado no recreio. Seria bom se a escola oferecesse jogos, bolas e livros no intervalo.', 'ejaf': 'Por isso, defendo que a prefeitura e a empresa de ônibus criem novos horários à noite. Seria bom também melhorar a iluminação dos pontos.'}}
+    ]},
+  {id: 'artigo', tit: '📰 Artigo de opinião', niveis: ['89', 'ejam'],
+    intro: 'Texto assinado, publicado em jornal, revista ou site, em que o autor defende um ponto de vista sobre um assunto atual.',
+    blocos: [
+      {cor: 'cinza', nome: 'Título', papel: 'Curto, chamativo e que já indique o ponto de vista.', mod: '___',
+        ex: {'todos': 'Curtir não é o mesmo que viver', 'ejam': 'Nunca é tarde para voltar à sala de aula', 'ejaf': 'Nunca é tarde para voltar à sala de aula'}},
+      {cor: 'amarelo', nome: 'Introdução', papel: 'Contextualize o assunto e apresente a tese.', mod: '___ <i>(fato atual ou situação conhecida)</i>. No entanto, ___. Por isso, defendo que ___.',
+        ex: {'todos': 'As redes sociais fazem parte da vida da maioria dos adolescentes: é nelas que muitos conversam, se informam e se divertem. No entanto, quando o uso deixa de ter limites, a tela começa a ocupar o lugar de experiências fundamentais. Por isso, defendo que o uso das redes pelos jovens precisa de equilíbrio e orientação.', 'ejam': 'Muitos adultos brasileiros precisaram interromper os estudos para trabalhar ou cuidar da família. Anos depois, alguns sentem vergonha de voltar à escola. Defendo, porém, que retomar os estudos na vida adulta é uma escolha corajosa, que traz ganhos pessoais e profissionais.'}},
+      {cor: 'verde', nome: 'Argumento 1', papel: 'O argumento mais forte, explicado.', mod: 'Em primeiro lugar, ___. Isso acontece porque ___.',
+        ex: {'todos': 'Em primeiro lugar, o excesso de tempo conectado afeta o sono e a concentração. Quem rola a tela até tarde chega à escola cansado e com dificuldade para prestar atenção — e esse prejuízo se repete dia após dia.', 'ejam': 'Em primeiro lugar, estudar amplia as oportunidades de trabalho. O certificado do Ensino Médio é exigido em muitos processos seletivos e concursos, e uma leitura e uma escrita mais seguras ajudam em entrevistas e no dia a dia de qualquer profissão.'}},
+      {cor: 'azul', nome: 'Argumento 2', papel: 'Outro argumento, com uma estratégia (exemplo, comparação, citação...).', mod: 'Além disso, ___. ___ <i>(exemplo, comparação ou citação)</i>.',
+        ex: {'todos': 'Além disso, as redes costumam mostrar apenas os melhores momentos da vida dos outros. Comparar a própria rotina com fotos editadas pode dar a falsa impressão de que todos são mais felizes e bem-sucedidos.', 'ejam': 'Além disso, a escola devolve ao adulto a confiança em si mesmo. Ajudar um filho na lição, ler um contrato com atenção ou entender uma notícia são conquistas que mudam a forma como a pessoa se vê. A própria Constituição Federal garante a oferta gratuita da educação básica a quem não teve acesso a ela na idade própria.'}},
+      {cor: 'roxo', nome: 'Contra-argumento e refutação', papel: 'Mostre a opinião contrária e responda a ela.', mod: 'Há quem diga que ___. Contudo, ___.',
+        ex: {'todos': 'Há quem diga que proibir é a solução. Contudo, a proibição total ignora que a internet também ensina, aproxima e diverte. O caminho mais sensato é aprender a usá-la: definir horários, desativar notificações e conversar sobre o que se vê.', 'ejam': 'Há quem diga que, depois de certa idade, não vale mais a pena. Esse pensamento, contudo, desconsidera que aprender não tem prazo de validade; a experiência de vida do adulto, aliás, enriquece as discussões em sala.'}},
+      {cor: 'laranja', nome: 'Conclusão', papel: 'Retome a tese e termine com uma reflexão, uma sugestão ou uma pergunta.', mod: 'Portanto, ___. ___ <i>(frase final marcante)</i>.',
+        ex: {'todos': 'Portanto, curtir uma foto não pode valer mais do que viver o momento. Famílias e escolas precisam ajudar os jovens a encontrar esse equilíbrio — afinal, a vida mais interessante continua acontecendo fora da tela.', 'ejam': 'Portanto, voltar a estudar não é recomeçar do zero, mas continuar uma história. Quem está em dúvida deve procurar a escola mais próxima: a sala de aula ainda tem uma carteira à sua espera.'}},
+      {cor: 'cinza', nome: 'Assinatura', papel: 'Nome e uma breve apresentação do autor.', mod: '___, ___ <i>(quem é você: estudante, trabalhador, morador...)</i>.', ex: {'todos': 'Nome do autor, estudante do 9º ano.', 'ejam': 'Nome do autor, estudante da EJA (Ensino Médio).'}}
+    ]},
+  {id: 'carta-aberta', tit: '📣 Carta aberta', niveis: ['67', '89', 'ejaf', 'ejam'],
+    intro: 'Carta pública, dirigida a uma autoridade ou à sociedade, para expor um problema coletivo e fazer uma reivindicação.',
+    blocos: [
+      {cor: 'cinza', nome: 'Título', papel: 'Indica a quem a carta é dirigida.', mod: 'Carta aberta ___ <i>(ao/à + destinatário)</i>', ex: 'Carta aberta ao prefeito de [nome da cidade]'},
+      {cor: 'turquesa', nome: 'Vocativo', papel: 'Chamamento respeitoso ao destinatário.', mod: 'Senhor(a) ___, / Prezados ___,', ex: 'Senhor Prefeito,'},
+      {cor: 'amarelo', nome: 'Apresentação', papel: 'Quem escreve e por quê.', mod: 'Nós, ___, vimos por meio desta carta ___.',
+        ex: 'Nós, estudantes do 9º ano da Escola Municipal Jardim Esperança, vimos por meio desta carta chamar sua atenção para a situação da praça central do nosso bairro.'},
+      {cor: 'verde', nome: 'Problema e argumentos', papel: 'Descreva o problema e mostre por que ele é grave.', mod: 'Atualmente, ___. Isso prejudica ___, pois ___. Além disso, ___.',
+        ex: 'Atualmente, a praça tem brinquedos quebrados, mato alto e postes sem lâmpadas. Isso prejudica as crianças, que não têm outro espaço de lazer por perto, e os moradores, que evitam passar pelo local à noite por medo. Além disso, o abandono atrai o descarte irregular de lixo.'},
+      {cor: 'azul', nome: 'Reivindicação', papel: 'O que vocês pedem, de forma concreta. Se possível, ofereça ajuda.', mod: 'Por isso, solicitamos que ___. De nossa parte, comprometemo-nos a ___.',
+        ex: 'Por isso, solicitamos que a prefeitura conserte os brinquedos, troque as lâmpadas e faça a limpeza da praça periodicamente. De nossa parte, comprometemo-nos a organizar uma campanha de conservação com a comunidade.'},
+      {cor: 'laranja', nome: 'Despedida, local, data e assinatura', papel: 'Fechamento cordial e identificação de quem assina.', mod: 'Contando com sua atenção, ___.<br>___, ___ de ___ de ___.<br>___ <i>(quem assina)</i>',
+        ex: 'Contando com sua atenção, despedimo-nos respeitosamente.<br>[Cidade], ___ de ___ de 2026.<br>Estudantes do 9º ano da Escola Municipal Jardim Esperança'}
+    ]},
+  {id: 'expositivo', tit: '💡 Dissertativo-expositivo', niveis: ['67', '89', 'ejaf', 'ejam'],
+    intro: 'Explica um tema de forma organizada e neutra, sem dar opinião. Quatro parágrafos.',
+    blocos: [
+      {cor: 'amarelo', nome: 'Introdução', papel: 'Apresente o tema (o que é?) e o que será explicado.', mod: '___ é ___. Neste texto, serão apresentados ___ e ___.',
+        ex: 'A reciclagem é o processo de transformar materiais já usados em matéria-prima para a fabricação de novos produtos. Neste texto, serão apresentados o funcionamento desse processo e os seus benefícios.'},
+      {cor: 'verde', nome: 'Desenvolvimento 1', papel: 'Primeiro aspecto: como funciona, causas, características.', mod: 'Em primeiro lugar, ___. Isso significa que ___. Por exemplo, ___.',
+        ex: 'O processo começa com a coleta seletiva, ou seja, a separação dos resíduos de acordo com o material. No Brasil, uma resolução do Conselho Nacional do Meio Ambiente (Conama) definiu cores para os coletores: azul para papel, vermelho para plástico, verde para vidro, amarelo para metal e marrom para resíduos orgânicos. Depois de separado, o material segue para cooperativas e indústrias.'},
+      {cor: 'azul', nome: 'Desenvolvimento 2', papel: 'Segundo aspecto: consequências, tipos, exemplos.', mod: 'Além disso, ___. Entre ___, destacam-se ___.',
+        ex: 'Entre os benefícios da reciclagem, destaca-se a economia de recursos naturais, já que menos matéria-prima precisa ser retirada da natureza. Além disso, ela diminui a quantidade de lixo enviada aos aterros e gera trabalho e renda para catadores e cooperativas.'},
+      {cor: 'laranja', nome: 'Conclusão', papel: 'Faça uma síntese do que foi explicado (sem opinião).', mod: 'Dessa forma, ___.',
+        ex: 'Dessa forma, a reciclagem é uma etapa importante do destino dos resíduos e depende da separação correta feita em casas, escolas e empresas.'}
+    ]},
+  {id: 'argumentativo-escolar', tit: '⚖️ Dissertativo-argumentativo escolar', niveis: ['89'],
+    intro: 'Tese + dois argumentos + conclusão com proposta (agente, ação e finalidade). Um bom treino antes do modelo ENEM.',
+    blocos: [
+      {cor: 'amarelo', nome: 'Introdução', papel: 'Apresente o tema e a tese (sua opinião sobre ele).', mod: '___ <i>(apresentação do tema)</i>. ___ <i>(tese)</i>, pois ___ e ___.',
+        ex: 'O bullying, isto é, a agressão física ou verbal repetida contra uma pessoa, ainda faz parte da rotina de muitas escolas brasileiras. ' + rt('tese') + 'Combater essa prática é fundamental, pois ela prejudica a saúde emocional das vítimas e o ambiente de aprendizagem de todos.'},
+      {cor: 'verde', nome: 'Desenvolvimento 1', papel: 'Argumento 1 + explicação + exemplo.', mod: 'Em primeiro lugar, ___. Isso ocorre porque ___. Por exemplo, ___.',
+        ex: rt('argumento') + 'Em primeiro lugar, o bullying causa sofrimento profundo a quem é atacado. ' + rt('explicação') + 'Apelidos humilhantes, exclusão de grupos e ameaças podem provocar tristeza, medo de ir à escola e queda no rendimento. ' + rt('exemplo') + 'Um estudante ridicularizado todos os dias, por exemplo, pode passar a faltar às aulas para fugir das agressões.'},
+      {cor: 'azul', nome: 'Desenvolvimento 2', papel: 'Argumento 2 + explicação + exemplo ou repertório.', mod: 'Além disso, ___. ___. Não é por acaso que ___.',
+        ex: rt('argumento') + 'Além disso, a violência afeta toda a turma, e não apenas a vítima. ' + rt('explicação') + 'Quem assiste às agressões e se cala aprende que a humilhação é normal, e a sala de aula deixa de ser um lugar seguro para errar e perguntar. ' + rt('repertório') + 'Não é por acaso que a Lei nº 13.185, de 2015, instituiu o Programa de Combate à Intimidação Sistemática, que orienta as escolas a prevenir esse tipo de violência.'},
+      {cor: 'laranja', nome: 'Conclusão com proposta', papel: 'Retome a tese e proponha uma solução: quem faz (agente), o quê (ação) e para quê (finalidade).', mod: 'Portanto, ___. Para isso, ___ <i>(agente)</i> deve ___ <i>(ação)</i>, a fim de ___ <i>(finalidade)</i>.',
+        ex: rt('retomada') + 'Portanto, enfrentar o bullying é responsabilidade de toda a comunidade escolar. Para isso, ' + rt('agente') + 'a direção da escola deve ' + rt('ação') + 'promover rodas de conversa e campanhas de respeito às diferenças, ' + rt('finalidade') + 'a fim de que os alunos reconheçam a violência e saibam pedir ajuda.'}
+    ]},
+  {id: 'enem', tit: '🎯 Dissertativo-argumentativo ENEM', niveis: ['ejam'],
+    intro: 'Modelo de 4 parágrafos (até 30 linhas). Exemplo preenchido com o tema <b>“Desafios para reduzir o desperdício de alimentos no Brasil”</b>. Os repertórios do exemplo são reais; não há números inventados.',
+    blocos: [
+      {cor: 'amarelo', nome: 'Introdução', papel: 'Repertório + apresentação do tema + tese + anúncio dos dois argumentos.', mod: '___ <i>(repertório: livro, fato histórico, lei, filme, pensador)</i>. ___ <i>(ligação do repertório com o tema)</i>. Nesse contexto, ___ <i>(tese)</i>, em razão de ___ <i>(argumento 1)</i> e de ___ <i>(argumento 2)</i>.',
+        ex: rt('repertório') + 'Em 1946, o médico e geógrafo Josué de Castro publicou a obra “Geografia da Fome”, na qual demonstrou que a fome no Brasil não era um fenômeno natural, mas resultado de escolhas sociais e políticas. ' + rt('tema') + 'Essa reflexão continua atual, pois, enquanto muitas famílias ainda convivem com a insegurança alimentar, grande quantidade de comida é descartada no país. ' + rt('tese') + 'Nesse contexto, o desperdício de alimentos persiste ' + rt('anúncio') + 'em razão da infraestrutura precária na distribuição e da falta de educação para o consumo consciente.'},
+      {cor: 'verde', nome: 'Desenvolvimento 1', papel: 'Tópico frasal + fundamentação + repertório + fechamento.', mod: 'Em primeiro lugar, ___ <i>(tópico frasal: argumento 1)</i>. Isso acontece porque ___ <i>(fundamentação)</i>. ___ <i>(repertório)</i>. Logo, ___ <i>(fechamento ligado à tese)</i>.',
+        ex: rt('tópico frasal') + 'Em primeiro lugar, é preciso reconhecer que grande parte do desperdício ocorre antes de o alimento chegar à mesa. ' + rt('fundamentação') + 'Isso acontece porque estradas em más condições, transporte inadequado e armazenamento sem refrigeração fazem com que frutas, verduras e grãos se estraguem no caminho entre o campo e a cidade. ' + rt('repertório') + 'Esse cenário contraria a Constituição Federal de 1988, que, em seu artigo 6º, reconhece a alimentação como um direito social. ' + rt('fechamento') + 'Logo, sem investimento na circulação dos alimentos, esse direito continuará distante de muitos brasileiros.'},
+      {cor: 'azul', nome: 'Desenvolvimento 2', papel: 'Tópico frasal + fundamentação + repertório + fechamento.', mod: 'Em segundo lugar, ___ <i>(tópico frasal: argumento 2)</i>. ___ <i>(fundamentação)</i>. Segundo ___, ___ <i>(repertório)</i>. Assim, ___ <i>(fechamento)</i>.',
+        ex: rt('tópico frasal') + 'Em segundo lugar, a falta de educação para o consumo consciente agrava o problema dentro das próprias casas. ' + rt('fundamentação') + 'Muitas pessoas compram mais do que precisam, armazenam os produtos de forma inadequada e desconhecem maneiras de aproveitar cascas, talos e sobras. ' + rt('repertório') + 'O sociólogo Zygmunt Bauman, ao descrever a “modernidade líquida”, aponta uma sociedade em que os bens são rapidamente consumidos e descartados — lógica que, aplicada à comida, transforma o alimento em simples mercadoria. ' + rt('fechamento') + 'Assim, enquanto não houver mudança de hábitos, o lixo doméstico continuará recebendo o que poderia alimentar alguém.'},
+      {cor: 'laranja', nome: 'Conclusão', papel: 'Retomada da tese + proposta de intervenção completa: agente, ação, meio/modo, finalidade e detalhamento (respeitando os direitos humanos).', mod: 'Portanto, ___ <i>(retomada)</i>. Para isso, ___ <i>(agente)</i> deve ___ <i>(ação)</i>, por meio de ___ <i>(meio/modo)</i>, ___ <i>(detalhamento)</i>, a fim de ___ <i>(finalidade)</i>. Dessa forma, ___ <i>(frase final, se possível retomando o repertório)</i>.',
+        ex: rt('retomada') + 'Portanto, o desperdício de alimentos no Brasil precisa ser enfrentado tanto na distribuição quanto no consumo. Para isso, ' + rt('agente') + 'o Governo Federal, por meio do Ministério da Agricultura, deve ' + rt('ação') + 'ampliar os centros de armazenamento refrigerado e melhorar o escoamento da produção, ' + rt('meio') + 'mediante linhas de crédito ' + rt('detalhamento') + 'com juros reduzidos para pequenos produtores e cooperativas, ' + rt('finalidade') + 'a fim de diminuir as perdas entre o campo e a cidade. Paralelamente, ' + rt('agente') + 'as escolas devem ' + rt('ação') + 'promover oficinas de aproveitamento integral dos alimentos, ' + rt('meio') + 'com a participação das famílias e de nutricionistas da rede pública, ' + rt('finalidade') + 'para que o consumo consciente comece em casa. Dessa forma, a lição de Josué de Castro será, enfim, levada a sério.'}
+    ]},
+  {id: 'noticia', tit: '🗞️ Notícia', niveis: ['67', '89', 'ejaf', 'ejam'],
+    intro: 'Relata um fato real e recente, de forma objetiva. A informação mais importante vem primeiro (pirâmide invertida).',
+    blocos: [
+      {cor: 'cinza', nome: 'Manchete', papel: 'Título curto, com verbo no presente.', mod: '___ <i>(quem)</i> ___ <i>(faz o quê)</i>', ex: 'Alunos transformam terreno abandonado em horta escolar'},
+      {cor: 'turquesa', nome: 'Linha fina (opcional)', papel: 'Subtítulo que completa a manchete.', mod: '___', ex: 'Projeto envolveu turmas do 6º ao 9º ano e da EJA e já produz alface, couve e cebolinha'},
+      {cor: 'amarelo', nome: 'Lide', papel: 'Primeiro parágrafo: o quê, quem, quando, onde, como e por quê.', mod: '___ <i>(quem)</i> ___ <i>(o quê)</i>, ___ <i>(quando)</i>, em ___ <i>(onde)</i>. A iniciativa ___ <i>(como / por quê)</i>.',
+        ex: 'Estudantes da Escola Municipal Jardim Esperança inauguraram, na última sexta-feira, uma horta no terreno ao lado da quadra, que antes servia de depósito de entulho. A iniciativa, organizada pelos professores de Ciências, tem o objetivo de ensinar sobre alimentação saudável e reforçar a merenda.'},
+      {cor: 'verde', nome: 'Corpo', papel: 'Detalhes em ordem de importância e falas de pessoas envolvidas (entre aspas).', mod: 'Durante ___, ___. Segundo ___, “___”. ___.',
+        ex: 'Durante dois meses, os alunos retiraram o lixo, prepararam os canteiros e plantaram as primeiras mudas, doadas por moradores do bairro. Segundo a professora responsável, a participação surpreendeu: “Teve aluno que vinha no sábado só para regar”, contou. Os primeiros pés de alface já foram colhidos e usados na merenda.'},
+      {cor: 'laranja', nome: 'Fechamento', papel: 'Informação complementar ou próximos passos.', mod: '___ pretende ___.', ex: 'A escola pretende, no próximo semestre, abrir a horta para visitas da comunidade. <i>(Notícia fictícia, criada como modelo.)</i>'}
+    ]},
+  {id: 'email', tit: '✉️ E-mail formal / carta', niveis: ['67', '89', 'ejaf', 'ejam'],
+    intro: 'Para pedir, informar ou reclamar com educação. Na carta em papel, coloque local e data no alto, à direita; no e-mail, preencha o assunto.',
+    blocos: [
+      {cor: 'cinza', nome: 'Assunto (e-mail) ou local e data (carta)', papel: 'Resuma o motivo em poucas palavras.', mod: 'Assunto: ___', ex: {'todos': 'Assunto: Pedido de uso da quadra para campeonato de vôlei', 'ejaf': 'Assunto: Solicitação de declaração de matrícula', 'ejam': 'Assunto: Solicitação de declaração de matrícula'}},
+      {cor: 'turquesa', nome: 'Vocativo', papel: 'Cumprimente o destinatário com respeito.', mod: 'Prezado(a) ___,', ex: {'todos': 'Prezada diretora,', 'ejaf': 'Prezada secretária,', 'ejam': 'Prezada secretária,'}},
+      {cor: 'amarelo', nome: 'Apresentação e motivo', papel: 'Quem é você e por que está escrevendo.', mod: 'Meu nome é ___ e sou ___. Venho, por meio deste e-mail, ___.',
+        ex: {'todos': 'Meu nome é Ana Clara e sou representante do 7º ano B. Venho, por meio deste e-mail, pedir autorização para usar a quadra no intervalo, durante duas semanas, para um campeonato de vôlei entre as turmas.', 'ejaf': 'Meu nome é José Carlos da Silva e sou aluno da EJA, no período noturno. Venho, por meio deste e-mail, solicitar uma declaração de matrícula.', 'ejam': 'Meu nome é José Carlos da Silva e sou aluno da EJA (Ensino Médio), no período noturno. Venho, por meio deste e-mail, solicitar uma declaração de matrícula.'}},
+      {cor: 'verde', nome: 'Detalhes do pedido', papel: 'Explique o necessário: datas, motivos, o que você oferece.', mod: 'Isso é importante porque ___. ___.',
+        ex: {'todos': 'O campeonato é importante porque vai integrar as turmas e incentivar a prática de esportes. Nós nos comprometemos a cuidar da bola, da rede e da limpeza da quadra.', 'ejaf': 'O documento é necessário porque a empresa onde trabalho precisa dele para ajustar meu horário de saída nos dias de aula. Se possível, gostaria de retirá-lo até sexta-feira.', 'ejam': 'O documento é necessário porque a empresa onde trabalho precisa dele para ajustar meu horário de saída nos dias de aula. Se possível, gostaria de retirá-lo até sexta-feira.'}},
+      {cor: 'laranja', nome: 'Fechamento e assinatura', papel: 'Agradeça, despeça-se e identifique-se.', mod: 'Desde já, agradeço a atenção.<br>Atenciosamente,<br>___ <i>(nome)</i><br>___ <i>(turma, função ou contato)</i>',
+        ex: {'todos': 'Desde já, agradeço a atenção.<br>Atenciosamente,<br>Ana Clara<br>Representante do 7º ano B', 'ejaf': 'Desde já, agradeço a atenção.<br>Atenciosamente,<br>José Carlos da Silva<br>EJA — turma da noite', 'ejam': 'Desde já, agradeço a atenção.<br>Atenciosamente,<br>José Carlos da Silva<br>EJA (Ensino Médio) — turma da noite'}}
+    ]}
+  ];
+
+  function esqPorId(id){ for (var i = 0; i < ESQ.length; i++) if (ESQ[i].id === id) return ESQ[i]; return null; }
+  function indicado(e){ return e.niveis.indexOf(nivel) >= 0; }
+  function primeiroIndicado(){ for (var i = 0; i < ESQ.length; i++) if (indicado(ESQ[i])) return ESQ[i].id; return ESQ[0].id; }
+  function val(v){ return typeof v === 'string' ? v : nv(v); }
+
+  function htmlEsqueletos(){
+    var e = esqPorId(esqAtual) || esqPorId(primeiroIndicado());
+    esqAtual = e.id;
+    var m = '<div class="esqMenu naoImprime">';
+    for (var i = 0; i < ESQ.length; i++){
+      var x = ESQ[i];
+      m += '<button type="button" data-acao="esq" data-id="' + x.id + '" class="' + (x.id === e.id ? 'ativo' : (indicado(x) ? 'ind' : '')) + '">' + x.tit + (indicado(x) ? ' ★' : '') + '</button>';
+    }
+    m += '</div>';
+    var niv = [];
+    for (var n = 0; n < e.niveis.length; n++) niv.push('<span class="tag' + (e.niveis[n] === nivel ? ' sim' : '') + '">' + NIVEIS[e.niveis[n]] + '</span>');
+    var h = def('Um <b>esqueleto</b> é a estrutura do texto: cada bloco colorido é um parágrafo (ou parte) com uma função. Preencha as lacunas <span class="lac"></span> e depois escreva com suas palavras. <span class="naoImprime">★ = indicado para o nível escolhido.</span>') + m +
+      '<h3>' + e.tit + '</h3><p class="esqInfo">Indicado para: ' + niv.join(' ') + (indicado(e) ? '' : ' <i>(não é o mais indicado para ' + NIVEIS[nivel] + ', mas pode ser usado)</i>') + '</p><p>' + e.intro + '</p>' +
+      '<p class="naoImprime"><button type="button" class="btEx" data-acao="ex">' + (comEx ? '🙈 Esconder exemplo' : '👀 Mostrar exemplo preenchido') + '</button></p>' +
+      '<div class="' + (comEx ? 'comEx' : '') + '" id="blocos">';
+    for (var b = 0; b < e.blocos.length; b++){
+      var bl = e.blocos[b], dica = bl.dica ? val(bl.dica) : '';
+      h += '<div class="bloco c-' + bl.cor + '"><div class="bcab"><span class="bnum">' + (b + 1) + '</span>' + bl.nome + '<small>' + bl.papel + '</small></div>' +
+        '<div class="bmod">' + lac(val(bl.mod)) + '</div>' + (dica ? '<div class="bdica">💡 ' + dica + '</div>' : '') +
+        '<div class="bex">' + lac(val(bl.ex)) + '</div></div>';
+    }
+    h += '</div>';
+    if (e.id === 'enem') h += lembrar(['Agente + ação + meio/modo + finalidade + detalhamento = proposta completa.', 'Repertório precisa ser verdadeiro, pertinente ao tema e usado (explicado), não só citado.', 'Não invente números. Sem certeza do dado, use outro repertório.', 'Não fuja do tema e não escreva em primeira pessoa (“eu acho”).']);
+    else if (e.id === 'narrativo') h += lembrar(['Conflito é obrigatório: sem problema, não há história.', 'Use ao menos uma fala em discurso direto, com travessão.', 'Releia: o desfecho resolve o conflito que você criou?']);
+    else if (e.id === 'opiniao' || e.id === 'artigo' || e.id === 'argumentativo-escolar') h += lembrar(['Uma ideia principal por parágrafo.', 'Use conectivos para ligar as partes (veja o tópico “Operadores argumentativos”).', 'A conclusão retoma a opinião com outras palavras.']);
+    else h += lembrar(['Siga a ordem dos blocos: cada um tem uma função.', 'Releia pensando no leitor: ele vai entender o que você quer?']);
+    return h;
+  }
+
+  // ---------- estado e desenho ----------
+  function idx(id){ for (var i = 0; i < TOPICOS.length; i++) if (TOPICOS[i].id === id) return i; return -1; }
+  function param(n){ var m = new RegExp('[?&]' + n + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null; }
+  function lerLS(k){ try { return localStorage.getItem(P + k); } catch (e) { return null; } }
+  function gravarLS(k, v){ try { localStorage.setItem(P + k, v); } catch (e) {} }
+
+  function desenharMenu(){
+    var h = '';
+    for (var i = 0; i < TOPICOS.length; i++){
+      var t = TOPICOS[i];
+      h += '<button type="button" data-i="' + i + '" class="' + (i === atual ? 'ativo' : '') + (t.id === 'esqueletos' && i !== atual ? ' destacado' : '') + '"><span class="n">' + (i + 1) + '.</span>' + t.emo + ' ' + t.tit + '</button>';
+    }
+    $('menu').innerHTML = h;
+  }
+  function desenhar(rolar){
+    var t = TOPICOS[atual];
+    $('conteudo').innerHTML = '<h2><span class="emo">' + t.emo + '</span>' + t.tit + '</h2>' + t.html();
+    $('pos').innerHTML = '<b>' + (atual + 1) + ' / ' + TOPICOS.length + '</b><br>' + NIVEIS[nivel];
+    $('btAnt').disabled = atual === 0; $('btProx').disabled = atual === TOPICOS.length - 1;
+    $('btAnt').style.opacity = atual === 0 ? '.4' : '1'; $('btProx').style.opacity = atual === TOPICOS.length - 1 ? '.4' : '1';
+    desenharMenu();
+    gravarLS('topico', t.id); gravarLS('nivel', nivel);
+    if (esqAtual) gravarLS('esq', esqAtual);
+    if (rolar) window.scrollTo(0, 0);
+  }
+  function ir(i){
+    if (i < 0 || i >= TOPICOS.length) return;
+    if (i !== atual) passo = 0;
+    atual = i;
+    if (estreito()) $('menu').className = 'fechado';
+    desenhar(true);
+  }
+  function estreito(){ return (window.innerWidth || document.documentElement.clientWidth) <= 820; }
+  function aplicarZoom(){ $('conteudo').style.fontSize = zoom + 'px'; gravarLS('zoom', String(zoom)); }
+
+  // ---------- eventos ----------
+  $('menu').addEventListener('click', function(ev){
+    var el = ev.target;
+    while (el && el !== this && !el.getAttribute('data-i')) el = el.parentNode;
+    if (el && el !== this) ir(+el.getAttribute('data-i'));
+  });
+  $('conteudo').addEventListener('click', function(ev){
+    var el = ev.target;
+    while (el && el !== this && !el.getAttribute('data-acao')) el = el.parentNode;
+    if (!el || el === this) return;
+    var a = el.getAttribute('data-acao');
+    if (a === 'esq'){ esqAtual = el.getAttribute('data-id'); comEx = false; desenhar(false); }
+    else if (a === 'ex'){ comEx = !comEx; desenhar(false); }
+    else if (a === 'passoMais'){ if (passo < 7) passo++; desenhar(false); }
+    else if (a === 'passoMenos'){ if (passo > 0) passo--; desenhar(false); }
+    else if (a === 'passoTudo'){ passo = 7; desenhar(false); }
+  });
+  $('btAnt').onclick = function(){ ir(atual - 1); };
+  $('btProx').onclick = function(){ ir(atual + 1); };
+  $('btMenu').onclick = function(){ var m = $('menu'); m.className = m.className === 'fechado' ? '' : 'fechado'; gravarLS('menu', m.className === 'fechado' ? '0' : '1'); };
+  $('selNivel').onchange = function(){ nivel = this.value; if (TOPICOS[atual].id === 'esqueletos'){ var e = esqPorId(esqAtual); if (!e || !indicado(e)){ esqAtual = primeiroIndicado(); comEx = false; } } desenhar(false); };
+  $('btMais').onclick = function(){ if (zoom < 44) zoom += 2; aplicarZoom(); };
+  $('btMenos').onclick = function(){ if (zoom > 14) zoom -= 2; aplicarZoom(); };
+  $('btTela').onclick = function(){
+    var d = document, el = d.documentElement;
+    var cheio = d.fullscreenElement || d.webkitFullscreenElement;
+    try {
+      if (cheio){ (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+      else if (el.requestFullscreen){ var p = el.requestFullscreen(); if (p && p.then) p.then(null, function(){ Sala.avisar('Este navegador não permitiu a tela cheia.'); }); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else Sala.avisar('Este navegador não tem tela cheia. Use a tecla F11.');
+    } catch (e) { Sala.avisar('Este navegador não permitiu a tela cheia.'); }
+  };
+  $('btImprimir').onclick = function(){
+    var t = TOPICOS[atual];
+    var tmp = document.createElement('div');
+    tmp.innerHTML = $('conteudo').innerHTML;
+    var tira = tmp.querySelectorAll('.naoImprime');
+    for (var i = 0; i < tira.length; i++) tira[i].parentNode.removeChild(tira[i]);
+    Sala.imprimir('<div style="font-size:12pt;line-height:1.4"><div style="font-size:10pt;color:#555;border-bottom:1px solid #999;margin-bottom:6px">Quadro da redação · ' + NIVEIS[nivel] + '</div>' + tmp.innerHTML + '</div>');
+  };
+  document.addEventListener('keydown', function(ev){
+    var tg = ev.target && ev.target.tagName;
+    if (tg === 'SELECT' || tg === 'INPUT' || tg === 'TEXTAREA') return;
+    var k = ev.key || '', c = ev.keyCode;
+    if (k === 'ArrowRight' || k === 'Right' || k === 'PageDown' || c === 39 || c === 34){ ev.preventDefault(); ir(atual + 1); }
+    else if (k === 'ArrowLeft' || k === 'Left' || k === 'PageUp' || c === 37 || c === 33){ ev.preventDefault(); ir(atual - 1); }
+  });
+
+  // ---------- início ----------
+  var pn = param('nivel'), pt = param('topico'), ptipo = param('tipo'), pe = param('esqueleto');
+  var sn = lerLS('nivel');
+  nivel = NIVEIS[pn] ? pn : (NIVEIS[sn] ? sn : '67');
+  $('selNivel').value = nivel;
+  var st = lerLS('topico');
+  atual = idx(pt) >= 0 ? idx(pt) : (idx(st) >= 0 ? idx(st) : 0);
+  esqAtual = esqPorId(lerLS('esq')) ? lerLS('esq') : null;
+  var MAPA = {
+    narrativo: {'67': 'narrativo', '89': 'narrativo', 'ejaf': 'narrativo', 'ejam': 'narrativo'},
+    argumentativo: {'67': 'opiniao', '89': 'artigo', 'ejaf': 'opiniao', 'ejam': 'artigo'},
+    dissertativo: {'67': 'expositivo', '89': 'argumentativo-escolar', 'ejaf': 'expositivo', 'ejam': 'enem'},
+    generos: {'67': 'noticia', '89': 'carta-aberta', 'ejaf': 'email', 'ejam': 'carta-aberta'}
+  };
+  if (ptipo && MAPA[ptipo]){ atual = idx('esqueletos'); esqAtual = MAPA[ptipo][nivel]; }
+  if (pe && esqPorId(pe)){ atual = idx('esqueletos'); esqAtual = pe; }
+  var z = parseInt(lerLS('zoom'), 10); if (z >= 14 && z <= 44) zoom = z;
+  if (estreito() || lerLS('menu') === '0') $('menu').className = 'fechado';
+  aplicarZoom();
+  desenhar(false);
+  window.QUADRO = {topicos: function(){ var a = []; for (var i = 0; i < TOPICOS.length; i++) a.push(TOPICOS[i].id); return a; }, esqueletos: function(){ var a = []; for (var i = 0; i < ESQ.length; i++) a.push(ESQ[i].id); return a; }};   // usado nos testes
+})();
+</script>
+</body>
+</html>

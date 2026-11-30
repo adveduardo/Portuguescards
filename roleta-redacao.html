@@ -195,6 +195,7 @@
         <button type="button" class="bt" id="btVotar">🗳️ A turma escolhe</button>
         <button type="button" class="bt" id="btTrocarRoda">🔀 Outros temas</button>
         <button type="button" class="bt" id="btCarta">🃏 Carta-desafio</button>
+        <button type="button" class="bt" id="btQuadro">📋 Quadro da redação</button>
       </div>
     </div>
     <div class="resultado" id="resultado"></div>
@@ -217,6 +218,7 @@
     <button type="button" class="bt claro" id="btTela">🖥️ Tela cheia</button>
     <button type="button" class="bt claro" id="btProposta">📋 Ver a proposta</button>
     <button type="button" class="bt claro" id="btImprimirEsc">🖨️ Imprimir</button>
+    <button type="button" class="bt claro" id="btEsqueleto">🦴 Esqueleto</button>
     <button type="button" class="bt ouro" id="btEncerrar">⏹ Encerrar</button>
   </div>
 </section>
@@ -289,6 +291,10 @@
   <button type="button" class="bt" id="btAplauso">👏 Aplausos</button><button type="button" class="bt" id="btEstrela">⭐ Bolinha no Pote</button><button type="button" class="bt claro" id="btFecharLeitura">Fechar</button></div>
   <div class="ja" id="leituraJa"></div>
 </div></div>
+<div id="ovQuadro" style="display:none;position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:80;background:#fff">
+  <button type="button" id="btFecharQuadro" style="position:absolute;bottom:62px;right:14px;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2;font-size:18px;font-weight:bold;padding:8px 14px;border-radius:12px;border:0;background:#ffd54a;cursor:pointer">✖ Voltar à redação</button>
+  <iframe id="frQuadro" title="Quadro da redação" style="width:100%;height:100%;border:0"></iframe>
+</div>
 <div id="banner">💡 NOVA DICA!</div>
 <button type="button" id="btCheia">🖥️ Tela cheia</button>
 
@@ -1172,6 +1178,20 @@
     }});
   };
   $('meuTipo').onchange = function(){ $('rotMeuIni').style.display = this.value === 'narrativo' ? '' : 'none'; };
+
+  // ---------- quadro da redação (tópicos, conectivos e esqueletos) ----------
+  function abrirQuadro(comTema){
+    var u = 'quadro-redacao.html?nivel=' + ano.grupo, t = comTema ? escolhido : null;
+    if (t){ var esq = {'notícia': 'noticia', 'e-mail formal': 'email', 'carta pessoal': 'email', 'carta aberta': 'carta-aberta'}[t.genero || ''];
+      u += esq ? '&esqueleto=' + esq : '&tipo=' + t.tipo; }
+    else u += '&topico=esqueletos' + (cfg.tipo !== 'todos' ? '&tipo=' + cfg.tipo : '');
+    if (rodando && total){ rodando = false; quadroPausou = true; $('btPausa').textContent = '▶️ Continuar'; atualizar(); }
+    $('frQuadro').src = u; $('ovQuadro').style.display = 'block';
+  }
+  var quadroPausou = false;
+  $('btEsqueleto').onclick = function(){ abrirQuadro(true); };
+  $('btQuadro').onclick = function(){ abrirQuadro(false); };
+  $('btFecharQuadro').onclick = function(){ $('ovQuadro').style.display = 'none'; $('frQuadro').src = 'about:blank'; if (quadroPausou){ quadroPausou = false; rodando = true; ultimoTick = Date.now(); $('btPausa').textContent = '⏸ Pausar'; atualizar(); } };
 
   // ---------- início ----------
   var x = new XMLHttpRequest();
