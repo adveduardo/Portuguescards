@@ -43,10 +43,15 @@
   <div class="cartao">
     <h2>2. Quem joga</h2>
     <label>Equipes: <select id="selEquipes"><option value="0" selected>A turma toda junta</option><option value="2">2 equipes</option><option value="3">3 equipes</option><option value="4">4 equipes</option></select></label>
-    <label>Quantas palavras: <select id="selQtd"><option value="8" selected>8</option><option value="12">12</option><option value="0">todas</option></select></label>
+    <label>Quantas palavras: <select id="selQtd"><option value="5">5</option><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option><option value="20">20</option><option value="0">todas</option></select></label>
     <label>Peças a mais (para despistar): <select id="selExtras"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
     <label><input type="checkbox" id="chkSom" checked> Sons e voz</label>
-    <p class="dica">Junte as peças (prefixo, radical e sufixo) para formar a palavra que combina com a dica. Toque numa peça já colocada para devolvê-la.</p>
+    <div id="filtrosSil" hidden>
+      <label>Família silábica: <select id="selFamilia"></select></label>
+      <label>Tipo de sílaba: <select id="selTipoSil"></select></label>
+      <div id="infoFiltro" class="dica"></div>
+    </div>
+    <p class="dica" id="dicaComo">Junte as peças (prefixo, radical e sufixo) para formar a palavra que combina com a dica. Toque numa peça já colocada para devolvê-la.</p>
   </div>
   <button id="btnComecar" class="principal">▶️ Começar</button>
 </section>
@@ -87,15 +92,77 @@ function carregar(d, origem){
   if (!palavras.length) return AV.avisar('Nenhuma palavra válida (cada uma precisa de "palavra", "partes" e "dica").');
   dados = {titulo: d.titulo || 'Monte a palavra', palavras, extras: Array.isArray(d.pecasExtras) ? d.pecasExtras.map(String) : []};
   $('infoJson').textContent = `${dados.titulo} • ${palavras.length} palavras` + (origem ? ` • ${origem}` : '');
+  prepararFiltros();
 }
+
+// ---------- filtros por família silábica e tipo de sílaba (aparecem quando as peças são sílabas) ----------
+const semAcento = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+const FAMILIAS = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'QU', 'R', 'S', 'T', 'V', 'W', 'X', 'Z', 'CH', 'LH', 'NH', 'GU'];
+const TIPOS_SIL = [
+  ['simples', '🟢 Só sílabas simples (BO-LA, PA-TO)'],
+  ['chlhnh', '🔵 CH, LH, NH (CHU-VA, FI-LHO, NI-NHO)'],
+  ['qugu', '🔵 QU e GU (QUEI-JO, GUI-TAR-RA)'],
+  ['rrss', '🔵 RR e SS (CAR-RO, PÁS-SA-RO)'],
+  ['encontro', '🟣 Encontros BR, CR, PL… (PRA-TO, BLU-SA)'],
+  ['final', '🟠 R, L, S ou Z no fim da sílaba (MAR, SOL, LÁ-PIS)'],
+  ['nasal', '🟠 Sílabas nasais: M, N, Ã (CAN-TO, POM-BO, MÃO)'],
+  ['ditongo', '🟡 Ditongos: AI, EI, OU, ÃO (PEI-XE, CHA-PÉU)']];
+function familiaDe(sil){ const m = semAcento(sil).match(/^(CH|LH|NH|QU|GU(?=[EI])|[BCDFGHJKLMNPRSTVWXZ])/); return m ? m[1] : null; }
+function marcar(p){
+  const t = new Set(), pal = semAcento(p.palavra);
+  p.partes.forEach(s => {
+    const b = semAcento(s);
+    if (/^[BCDFGHJLMNPRSTVXZ]?[AEIOU]$/.test(b)) return;
+    if (/^(CH|LH|NH)/.test(b)) t.add('chlhnh');
+    if (/^(QU|GU[EI])/.test(b)) t.add('qugu');
+    if (/^[BCDFGPTV][RL]/.test(b)) t.add('encontro');
+    if (/[AEIOU][RLSZX]$/.test(b)) t.add('final');
+    if (/[AEIOU][MN]$/.test(b) || /[ÃÕ]/.test(String(s).toUpperCase())) t.add('nasal');
+    if (/[AEIOU][AEIOU]/.test(b.replace(/QU/g, 'Q').replace(/GU/g, 'G'))) t.add('ditongo');
+  });
+  if (/RR|SS/.test(pal)) t.add('rrss');
+  if (!t.size) t.add('simples');
+  p.tipos = t; p.familias = new Set(p.partes.map(familiaDe).filter(Boolean));
+}
+let filtroSil = false;
+function prepararFiltros(){
+  const partes = dados.palavras.flatMap(p => p.partes);
+  filtroSil = partes.length > 0 && partes.filter(x => /[AEIOUÁÉÍÓÚÂÊÔÃÕ]/i.test(x) && x.length >= 2).length / partes.length >= 0.7;
+  $('filtrosSil').hidden = !filtroSil;
+  $('dicaComo').textContent = filtroSil ? 'Junte as sílabas na ordem certa para formar a palavra da figura. Toque numa sílaba já colocada para devolvê-la. Use a família e o tipo de sílaba para treinar o que a turma está estudando.'
+    : 'Junte as peças (prefixo, radical e sufixo) para formar a palavra que combina com a dica. Toque numa peça já colocada para devolvê-la.';
+  if (!filtroSil) return;
+  dados.palavras.forEach(marcar);
+  let salvo = {}; try { salvo = JSON.parse(localStorage.getItem('montar_filtros') || '{}'); } catch (e) {}
+  const conta = f => dados.palavras.filter(f).length;
+  $('selFamilia').innerHTML = '<option value="">Todas as famílias</option>' + FAMILIAS.map(F => [F, conta(p => p.familias.has(F))]).filter(x => x[1])
+    .map(([F, q]) => `<option value="${F}">Família do ${F} (${F === 'QU' ? 'QUA, QUE, QUI, QUO' : F === 'GU' ? 'GUE, GUI' : ['A', 'E', 'I', 'O', 'U'].map(v => F + v).join(', ')}) • ${q}</option>`).join('');
+  $('selTipoSil').innerHTML = '<option value="">Todos os tipos de sílaba</option>' + TIPOS_SIL.map(([k, r]) => [k, r, conta(p => p.tipos.has(k))]).filter(x => x[2])
+    .map(([k, r, q]) => `<option value="${k}">${r} • ${q}</option>`).join('');
+  if (salvo.f && $('selFamilia').querySelector(`option[value="${salvo.f}"]`)) $('selFamilia').value = salvo.f;
+  if (salvo.t && $('selTipoSil').querySelector(`option[value="${salvo.t}"]`)) $('selTipoSil').value = salvo.t;
+  mostrarFiltro();
+}
+function filtradas(){
+  if (!filtroSil) return dados.palavras;
+  const F = $('selFamilia').value, T = $('selTipoSil').value;
+  return dados.palavras.filter(p => (!F || p.familias.has(F)) && (!T || p.tipos.has(T)));
+}
+function mostrarFiltro(){
+  const l = filtradas();
+  $('infoFiltro').textContent = l.length ? `${l.length} palavra${l.length > 1 ? 's' : ''} com esta escolha. Ex.: ${l.slice(0, 4).map(p => p.partes.join('-')).join(', ')}` : 'Nenhuma palavra com esta combinação. Escolha outra família ou outro tipo.';
+  try { localStorage.setItem('montar_filtros', JSON.stringify({f: $('selFamilia').value, t: $('selTipoSil').value})); } catch (e) {}
+}
+$('selFamilia').onchange = mostrarFiltro; $('selTipoSil').onchange = mostrarFiltro;
 AV.prepararSeletorJson({tipo: 'morfo-montar', select: $('selArquivo'), botaoAbrir: $('btnAbrirJson'), input: $('arquivoJson'), aoCarregar: carregar});
 $('btnModelo').onclick = () => AV.baixarArquivo('dados/morfo-montar.json', 'modelo-monte-a-palavra.json');
 
 function comecar(){
   if (!dados) return AV.avisar('Carregue um JSON.');
   AV.som = $('chkSom').checked;
-  const q = +$('selQtd').value;
-  fila = M.embaralhar(dados.palavras); if (q) fila = fila.slice(0, q);
+  const q = +$('selQtd').value, base = filtradas();
+  if (!base.length) return AV.avisar('Nenhuma palavra com esta família e este tipo de sílaba.');
+  fila = M.embaralhar(base); if (q) fila = fila.slice(0, q);
   total = fila.length; n = 0;
   placar = M.criarPlacar($('barraEquipes'), +$('selEquipes').value);
   AV.mostrarTela('tJogo'); listaRod = fila.slice();
@@ -108,7 +175,8 @@ function proxima(){
   atual = fila.shift(); n++; resolvido = false; tentativas = 0;
   colocadas = atual.partes.map(() => null);
   // peças: as certas + algumas de outras palavras ou da lista de extras
-  const outras = [...new Set(dados.extras.concat(dados.palavras.flatMap(p => p.partes)))].filter(x => !atual.partes.includes(x));
+  const fonte = filtroSil && filtradas().length >= 6 ? filtradas() : dados.palavras;   // com filtro, as peças a mais são da mesma família/tipo
+  const outras = [...new Set(dados.extras.concat(fonte.flatMap(p => p.partes)))].filter(x => !atual.partes.includes(x));
   const proprios = atual.distratores.filter(x => !atual.partes.includes(x));
   const resto = M.embaralhar(outras.filter(x => !proprios.includes(x))).slice(0, Math.max(0, +$('selExtras').value - proprios.length));
   pecas = M.embaralhar(atual.partes.concat(proprios, resto)).map((t, i) => ({t, i}));
