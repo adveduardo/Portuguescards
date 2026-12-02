@@ -143,10 +143,15 @@ $('btnModelo').onclick = () => AV.baixarArquivo('dados/bingo-fonologia.json', 'm
 document.querySelectorAll('input[name=modo]').forEach(r => r.onchange = () => { $('painelConexao').hidden = r.value !== 'ipads' || !r.checked; });
 
 // ---------- Cartelas ----------
+function tamanhoCartela(){   // 4 × 4 precisa de 16 casas; com menos (ex.: 10 classes), usa 3 × 3
+  const t = +$('selTamanho').value;
+  if (dados && dados.palavras.length < t * t){ AV.avisar('Esta cartela tem só ' + dados.palavras.length + ' casas: usando 3 × 3.'); return 3; }
+  return t;
+}
 function novaCartela(t){ return embaralhar(dados.palavras).slice(0, t * t); }
 $('btnImprimir').onclick = () => {
   if (!dados) return AV.avisar('Carregue um JSON.');
-  const t = +$('selTamanho').value, qtd = +$('selQtdImp').value;
+  const t = tamanhoCartela(), qtd = +$('selQtdImp').value;
   const cards = Array.from({length: qtd}, (_, k) => {
     const c = novaCartela(t);
     return `<div class="card"><div class="tit">🎱 ${AV.esc(dados.titulo)} <span>Cartela ${k + 1}</span></div><table>` +
@@ -198,7 +203,7 @@ function aoMudar(){
 function comecar(){
   rodada++; n = 0; chamadaAtual = null; historico = []; vencedores = []; pausado = false; cartelas = {};
   $('resultadoBg').hidden = true; $('respostaBg').hidden = true;
-  const t = +$('selTamanho').value;
+  const t = tamanhoCartela();
   $('tituloJogo').textContent = '🎱 ' + dados.titulo + (comIpads ? ` • Sala ${sala}` : ' • cartelas impressas');
   $('numChamada').textContent = ''; $('chamadaTexto').textContent = 'Clique em "Próxima chamada" para começar';
   $('historicoBg').innerHTML = ''; $('vencedorBg').hidden = true; $('btnChamar').disabled = false;
