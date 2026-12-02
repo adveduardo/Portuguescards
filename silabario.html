@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silabário falado</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2b2550;background:#f4f6fb}
+  .palco{min-height:100vh;padding:10px 12px 30px}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:28px;color:#2d4a8a}
+  h1 small{display:block;font-size:14px;font-weight:normal;color:#5d6785}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:12px;color:#2b2550;background:#fff;padding:8px 12px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(43,37,80,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(43,37,80,.15)}
+  button.on{background:#2d4a8a;color:#fff}
+  label{font-size:15px;margin:3px 8px 3px 0;display:inline-block}
+  .barra{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin:6px 0}
+  .abas button{font-size:16px}
+  .opcoes{background:#fff;border-radius:14px;padding:6px 10px;margin:6px 0;box-shadow:0 2px 6px rgba(43,37,80,.06)}
+  .legenda{font-size:14px;color:#5d6785;margin:4px 0}
+  .legenda b{color:#1d7a4a}
+
+  .corpo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+  .grade{-webkit-box-flex:1;-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
+  .linha{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:stretch;align-items:stretch;margin:0 0 6px;border-radius:14px;padding:3px;background:#e7ebf4}
+  .linha.estudada{background:#d5f0df}
+  .rot{width:4.6rem;-webkit-flex:0 0 4.6rem;flex:0 0 4.6rem;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+    font-weight:bold;font-size:1.1rem;color:#5d6785;text-align:center;line-height:1.1;padding:2px}
+  .linha.estudada .rot{color:#1d7a4a}
+  .cel{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;margin:0 3px;min-width:0;font-size:1.9rem;font-weight:bold;padding:8px 2px;border-radius:12px;background:#fff;position:relative;letter-spacing:1px;
+    box-shadow:0 3px 0 rgba(43,37,80,.12);color:#2b2550}
+  .cel.vazia{background:transparent;box-shadow:none;cursor:default}
+  .cel.vogal{color:#c0392b}
+  .cel .marca{position:absolute;right:5px;top:3px;font-size:.42em;color:#b4530b;font-weight:bold;letter-spacing:0}
+  .cel.atual{background:#ffe066;box-shadow:0 0 0 4px #f5b700}
+  .cel.esp{background:#fff4e0}
+
+  .painel{width:350px;-webkit-flex:0 0 350px;flex:0 0 350px;margin-left:12px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(43,37,80,.1);position:-webkit-sticky;position:sticky;top:8px}
+  .painel .fechar{float:right;display:none}
+  .silGrande{font-size:4.2rem;font-weight:bold;text-align:center;color:#2d4a8a;cursor:pointer;line-height:1.1;margin:4px 0}
+  .nota{font-size:15px;background:#fff4e0;border-radius:10px;padding:6px 10px;margin:6px 0;color:#7b4a12}
+  .pals{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  .pal{display:block;width:100%;text-align:left;font-size:1.6rem;padding:6px 10px;margin:3px 0;background:#f4f6fb;letter-spacing:1px}
+  .pal .emo{display:inline-block;width:2.2rem;text-align:center;font-size:1.5rem;vertical-align:middle}
+  .pal small{display:block;font-size:.55em;font-weight:normal;color:#5d6785;margin-left:2.4rem;letter-spacing:2px}
+  .pal mark{background:#ffe066;color:#b4300b;border-radius:6px;padding:0 2px}
+  .vazioMsg{color:#5d6785;font-size:16px;text-align:center;margin:12px 0}
+  .contagem{font-size:14px;color:#5d6785;text-align:center}
+
+  /* uma família por vez */
+  .familia .grade .linha{display:none}
+  .familia .grade .linha.mostrar{display:-webkit-box;display:-webkit-flex;display:flex;padding:10px;border-radius:24px}
+  .familia .grade .linha.mostrar .rot{width:8rem;-webkit-flex:0 0 8rem;flex:0 0 8rem;font-size:2.4rem}
+  .familia .grade .linha.mostrar .cel{font-size:4.5rem;font-size:9vw;padding:22px 2px;border-radius:22px;margin:0 6px}
+  .familia .corpo{display:block}
+  .familia .painel{width:auto;margin:12px 0 0;position:static}
+  .familia .pal{width:auto;margin:4px;-webkit-flex:1 1 280px;flex:1 1 280px}
+  .navFam{display:none;text-align:center;margin:8px 0}
+  .familia .navFam{display:block}
+  .navFam button{font-size:22px;padding:10px 20px}
+  .navFam span{font-size:18px;color:#5d6785;margin:0 10px}
+
+  @media (max-width:820px){
+    .corpo{display:block}
+    .painel{position:fixed;left:6px;right:6px;bottom:6px;top:auto;width:auto;margin:0;max-height:48vh;overflow:auto;-webkit-overflow-scrolling:touch;z-index:20;display:none}
+    .painel.aberto{display:block}
+    .painel .fechar{display:inline-block}
+    .familia .painel{position:static;max-height:none;display:block}
+    .familia .painel .fechar{display:none}
+    .cel{font-size:1.35rem;padding:7px 1px}
+    .rot{width:3.2rem;-webkit-flex:0 0 3.2rem;flex:0 0 3.2rem;font-size:.95rem}
+    .familia .grade .linha.mostrar .rot{width:4rem;-webkit-flex:0 0 4rem;flex:0 0 4rem;font-size:1.6rem}
+    .silGrande{font-size:3rem}
+    .pal{font-size:1.3rem}
+  }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+</head>
+<body>
+<div class="palco" id="palco">
+  <div class="topo">
+    <h1>🔤 Silabário falado<small>Toque numa sílaba para ouvir e ver palavras que a usam.</small></h1>
+    <button type="button" id="bSom"></button>
+    <button type="button" id="bMenos" title="Diminuir">A−</button>
+    <button type="button" id="bMais" title="Aumentar">A+</button>
+  </div>
+  <div class="barra abas" id="abas"></div>
+  <div class="opcoes">
+    <div class="barra">
+      <button type="button" id="mTudo">▦ Mostrar tudo</button>
+      <button type="button" id="mFam">🔍 Uma família por vez</button>
+      <button type="button" id="bCaixa">abc</button>
+      <label><input type="checkbox" id="cOcultar"> Ocultar famílias ainda não estudadas</label>
+      <label><input type="checkbox" id="cPalEst"> Palavras só com famílias já estudadas</label>
+    </div>
+    <div class="legenda" id="legenda"></div>
+  </div>
+  <div class="navFam"><button type="button" id="fAnt">◀ Família anterior</button><span id="fInfo"></span><button type="button" id="fProx">Próxima família ▶</button></div>
+  <div class="corpo">
+    <div class="grade" id="grade"></div>
+    <div class="painel" id="painel"><button type="button" class="fechar" id="pFechar">✕</button><div id="pConteudo"></div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var CHAVE = 'silabario_cfg';
+  var V = ['A', 'E', 'I', 'O', 'U'];
+  function cv(c){ return V.map(function(v){ return c + v; }); }
+  function lin(rot, cel, fam, modo, extra){
+    var l = {rot: rot, cel: cel, fam: fam, modo: modo || 'inicio', marcas: {}, nota: ''};
+    if (extra){ if (extra.marcas) l.marcas = extra.marcas; if (extra.nota) l.nota = extra.nota; }
+    return l;
+  }
+  var simples = [lin('Vogais', V, [], 'vogal')];
+  'B C Ç D F G H J L M N P QU R S T V X Z CH LH NH GU'.split(' ').forEach(function(f){
+    if (f === 'C') simples.push(lin('C', cv('C'), ['C'], 'inicio', {marcas: {CE: 'S', CI: 'S'}, nota: 'C antes de E e I tem som de S (CEBOLA, CIRCO). Com A, O, U, tem som de K (CASA, COPO).'}));
+    else if (f === 'Ç') simples.push(lin('Ç', ['ÇA', '', '', 'ÇO', 'ÇU'], ['C'], 'inicio', {nota: 'Ç tem som de S e só aparece antes de A, O e U (MAÇÃ, PALHAÇO, AÇÚCAR). Nunca começa palavra.'}));
+    else if (f === 'G') simples.push(lin('G', cv('G'), ['G'], 'inicio', {marcas: {GE: 'J', GI: 'J'}, nota: 'G antes de E e I tem som de J (GELO, GIRAFA). Com A, O, U, tem som de “guê” (GATO, GOTA).'}));
+    else if (f === 'H') simples.push(lin('H', cv('H'), ['H'], 'inicio', {nota: 'O H no começo da palavra não tem som: HORA se lê “ora”.'}));
+    else if (f === 'QU') simples.push(lin('QU', ['QUA', 'QUE', 'QUI', 'QUO', ''], ['QU'], 'inicio', {nota: 'Em QUE e QUI, o U quase sempre não é pronunciado (QUEIJO, QUIBE). Em QUA e QUO, o U é pronunciado (QUATRO).'}));
+    else if (f === 'GU') simples.push(lin('GU', ['', 'GUE', 'GUI', '', ''], ['GU'], 'inicio', {nota: 'Em GUE e GUI, o U quase sempre não é pronunciado (MANGUEIRA, GUITARRA): ele faz o G soar “guê”.'}));
+    else if (f === 'R') simples.push(lin('R', cv('R'), ['R'], 'inicio', {nota: 'R no começo da palavra tem som forte (RATO). Entre vogais é fraco (CARA); para som forte entre vogais, usamos RR (CARRO).'}));
+    else if (f === 'S') simples.push(lin('S', cv('S'), ['S'], 'inicio', {nota: 'S entre vogais tem som de Z (CASA). Para som de S entre vogais, usamos SS (PÁSSARO).'}));
+    else if (f === 'X') simples.push(lin('X', cv('X'), ['X'], 'inicio', {nota: 'O X pode ter vários sons: XÍCARA (ch), TÁXI (cs), EXAME (z), PRÓXIMO (ss).'}));
+    else simples.push(lin(f, cv(f), [f], 'inicio'));
+  });
+  var encontros = [];
+  'BR CR DR FR GR PR TR VR BL CL FL GL PL'.split(' ').forEach(function(f){
+    encontros.push(lin(f, cv(f), [f.charAt(0), f.charAt(1)], 'inicio'));
+  });
+  encontros[0].nota = 'Encontros consonantais: duas consoantes juntas na mesma sílaba (BRA-ÇO, PLA-CA).';
+  var nasais = [
+    lin('N no fim', ['AN', 'EN', 'IN', 'ON', 'UN'], ['N'], 'fim', {nota: 'O N no fim da sílaba deixa a vogal com som nasal, “pelo nariz” (CAN-TO, PON-TE).'}),
+    lin('M no fim', ['AM', 'EM', 'IM', 'OM', 'UM'], ['M'], 'fim', {nota: 'Antes de P e B usamos M, não N (CAM-PO, POM-BO). No fim da palavra também é M (BEM, BOM).'}),
+    lin('Til', ['Ã', '', '', 'Õ', ''], null, 'tem', {nota: 'O til (~) deixa a vogal nasal: MAÇÃ, LIMÕES.'}),
+    lin('ÃO ÃE ÕE', ['ÃO', 'ÃE', '', 'ÕE', ''], null, 'fim', {nota: 'Ditongos nasais: PÃO, MÃE, LIMÕES.'})
+  ];
+  var finais = [
+    lin('R no fim', ['AR', 'ER', 'IR', 'OR', 'UR'], ['R'], 'fim', {nota: 'Sílabas terminadas em R: MAR, CAR-TA, FLOR.'}),
+    lin('L no fim', ['AL', 'EL', 'IL', 'OL', 'UL'], ['L'], 'fim', {nota: 'Sílabas terminadas em L: SOL, PAS-TEL. No fim da sílaba o L soa parecido com U.'}),
+    lin('S no fim', ['AS', 'ES', 'IS', 'OS', 'US'], ['S'], 'fim', {nota: 'Sílabas terminadas em S: LÁ-PIS, ES-CO-LA, Ô-NI-BUS.'}),
+    lin('Z no fim', ['AZ', 'EZ', 'IZ', 'OZ', 'UZ'], ['Z'], 'fim', {nota: 'Sílabas terminadas em Z: NA-RIZ, LUZ, ARROZ.'})
+  ];
+  var ABAS = [
+    {id: 'simples', nome: 'Sílabas simples', linhas: simples},
+    {id: 'encontros', nome: 'Encontros (BR, PL…)', linhas: encontros},
+    {id: 'nasais', nome: 'Nasais (AN, AM, ÃO…)', linhas: nasais},
+    {id: 'finais', nome: 'Com R, L, S no fim', linhas: finais}
+  ];
+
+  var cfg = Sala.ler(CHAVE) || {};
+  var est = {aba: cfg.aba || 0, modo: cfg.modo || 'tudo', min: !!cfg.min, ocultar: !!cfg.ocultar, palEst: !!cfg.palEst, escala: cfg.escala || 1, r: 0, c: 0, pagina: 0, sil: null};
+  if (est.aba >= ABAS.length) est.aba = 0;
+  var banco = [], estudadas = Silabas.estudadas();
+  function guardar(){ Sala.gravar(CHAVE, {aba: est.aba, modo: est.modo, min: est.min, ocultar: est.ocultar, palEst: est.palEst, escala: est.escala}); }
+  function $(id){ return document.getElementById(id); }
+  function caixa(t){ return est.min ? String(t).toLowerCase() : String(t).toUpperCase(); }
+
+  // normaliza tirando acentos agudos/circunflexos, mas mantém Ã, Õ e Ç (que mudam o som)
+  var TIRA = {'Á': 'A', 'À': 'A', 'Â': 'A', 'É': 'E', 'Ê': 'E', 'Í': 'I', 'Ó': 'O', 'Ô': 'O', 'Ú': 'U', 'Ü': 'U'};
+  function norm(t){ t = String(t || '').toUpperCase(); var r = '', i; for (i = 0; i < t.length; i++) r += TIRA[t.charAt(i)] || t.charAt(i); return r; }
+
+  function linhaEstudada(l){
+    if (!l.fam) return false;
+    for (var i = 0; i < l.fam.length; i++) if (estudadas.indexOf(l.fam[i]) < 0) return false;
+    return true;
+  }
+  function linhasVisiveis(){
+    var ls = ABAS[est.aba].linhas, out = [], i;
+    for (i = 0; i < ls.length; i++) if (!est.ocultar || linhaEstudada(ls[i])) out.push(i);
+    return out;
+  }
+
+  // ---------- voz ----------
+  var FALA = {AN: 'ã', AM: 'ã', EN: 'em', EM: 'em', IN: 'im', IM: 'im', ON: 'om', OM: 'om', UN: 'um', UM: 'um', 'Ã': 'ã', 'Õ': 'õ', 'ÃO': 'ão', 'ÃE': 'ãe', 'ÕE': 'õe',
+    QUE: 'quê', QUI: 'qui', GUE: 'guê', GUI: 'gui', HA: 'há', HE: 'é', HI: 'í', HO: 'ó', HU: 'ú'};
+  var ABERTA = {a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú'};
+  function falarSilaba(s){
+    if (FALA[s]) return Sala.falar(FALA[s]);
+    var t = s.toLowerCase(), u = t.charAt(t.length - 1);
+    if (ABERTA[u]) t = t.slice(0, -1) + ABERTA[u];
+    else if (t.length === 2 && ABERTA[t.charAt(0)]) t = ABERTA[t.charAt(0)] + t.charAt(1);   // AR, ES…
+    Sala.falar(t);
+  }
+
+  // ---------- busca de palavras ----------
+  function buscar(sil, modo){
+    var S = norm(sil), exatas = [], comeca = [], lista = est.palEst ? Silabas.filtrar(banco, {estudadas: true}) : banco;
+    lista.forEach(function(p){
+      var i, pt, achou = null, nivel = 0;
+      for (i = 0; i < p.partes.length && nivel < 2; i++){
+        pt = norm(p.partes[i]);
+        if (modo === 'fim'){
+          if (pt.length >= S.length && pt.slice(pt.length - S.length) === S){ achou = {i: i, pos: pt.length - S.length}; nivel = 2; }
+        } else if (modo === 'tem'){
+          if (pt.indexOf(S) >= 0){ achou = {i: i, pos: pt.indexOf(S)}; nivel = 2; }
+        } else {
+          if (pt === S){ achou = {i: i, pos: 0}; nivel = 2; }
+          else if (!nivel && pt.indexOf(S) === 0){ achou = {i: i, pos: 0}; nivel = 1; }
+        }
+      }
+      if (achou){ achou.p = p; achou.len = S.length; (nivel === 2 ? exatas : comeca).push(achou); }
+    });
+    function ord(a, b){ return a.p.palavra.length - b.p.palavra.length || (a.p.palavra < b.p.palavra ? -1 : 1); }
+    exatas.sort(ord); comeca.sort(ord);
+    return exatas.concat(comeca);
+  }
+  function palavraHtml(a){
+    var h = '', k, pt;
+    for (k = 0; k < a.p.partes.length; k++){
+      pt = caixa(a.p.partes[k]);
+      if (k === a.i) h += Sala.esc(pt.slice(0, a.pos)) + '<mark>' + Sala.esc(pt.substr(a.pos, a.len)) + '</mark>' + Sala.esc(pt.slice(a.pos + a.len));
+      else h += Sala.esc(pt);
+    }
+    return h;
+  }
+
+  // ---------- desenho ----------
+  function desenharAbas(){
+    var h = '';
+    ABAS.forEach(function(a, i){ h += '<button type="button" data-aba="' + i + '"' + (i === est.aba ? ' class="on"' : '') + '>' + Sala.esc(a.nome) + '</button>'; });
+    $('abas').innerHTML = h;
+  }
+  function desenharGrade(){
+    var ls = ABAS[est.aba].linhas, vis = linhasVisiveis(), h = '';
+    if (!vis.length) h = '<p class="vazioMsg">Nenhuma família desta aba foi marcada como estudada. Desmarque “Ocultar famílias ainda não estudadas”.</p>';
+    vis.forEach(function(r){
+      var l = ls[r], ok = linhaEstudada(l);
+      h += '<div class="linha' + (ok ? ' estudada' : '') + (r === est.r ? ' mostrar' : '') + '" data-r="' + r + '"><div class="rot">' + (ok ? '✓ ' : '') + Sala.esc(caixa(l.rot)) + '</div>';
+      l.cel.forEach(function(s, c){
+        if (!s){ h += '<div class="cel vazia"></div>'; return; }
+        var m = l.marcas[s];
+        h += '<button type="button" class="cel' + (l.modo === 'vogal' ? ' vogal' : '') + (m ? ' esp' : '') + (r === est.r && c === est.c ? ' atual' : '') + '" data-r="' + r + '" data-c="' + c + '">' +
+          Sala.esc(caixa(s)) + (m ? '<span class="marca">som de ' + m + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
+    });
+    $('grade').innerHTML = h;
+    var p = $('palco'); p.className = 'palco' + (est.modo === 'familia' ? ' familia' : '');
+    $('mTudo').className = est.modo === 'tudo' ? 'on' : ''; $('mFam').className = est.modo === 'familia' ? 'on' : '';
+    $('bCaixa').innerHTML = est.min ? 'ABC' : 'abc'; $('bCaixa').title = est.min ? 'Mostrar em maiúsculas' : 'Mostrar em minúsculas';
+    var pos = vis.indexOf(est.r);
+    $('fInfo').innerHTML = vis.length ? 'Família ' + (pos + 1) + ' de ' + vis.length : '';
+  }
+  function legenda(){
+    var outros = estudadas.filter(function(f){ return Silabas.FAMILIAS.indexOf(f) >= 0; });
+    $('legenda').innerHTML = outros.length ?
+      '<b>✓ Verde</b> = família já estudada pela turma (' + Sala.esc(outros.join(', ')) + '). As vogais sempre contam. Use as setas do teclado para andar e Enter para ouvir.' :
+      'Nenhuma família foi marcada como estudada ainda (isso é escolhido em outra ferramenta de alfabetização). Use as setas do teclado para andar e Enter para ouvir.';
+  }
+  function desenharPainel(){
+    var l = ABAS[est.aba].linhas[est.r], s = l && l.cel[est.c], h = '';
+    if (!s){ $('pConteudo').innerHTML = '<p class="vazioMsg">Toque numa sílaba.</p>'; return; }
+    var achadas = buscar(s, l.modo), por = 8, tot = achadas.length, ini;
+    if (est.pagina * por >= tot) est.pagina = 0;
+    ini = est.pagina * por;
+    h += '<div class="silGrande" id="pSil" title="Ouvir de novo">' + Sala.esc(caixa(s)) + '</div>';
+    if (l.marcas[s]) h += '<div class="nota">Aqui o ' + Sala.esc(caixa(s.charAt(0))) + ' tem som de <b>' + Sala.esc(caixa(l.marcas[s])) + '</b>.</div>';
+    if (l.nota) h += '<div class="nota">' + Sala.esc(l.nota) + '</div>';
+    if (!banco.length) h += '<p class="vazioMsg">Carregando o banco de palavras…</p>';
+    else if (!tot) h += '<p class="vazioMsg">Nenhuma palavra do banco' + (est.palEst ? ' (só com famílias estudadas)' : '') + ' tem esta sílaba.</p>';
+    else {
+      h += '<div class="pals">';
+      achadas.slice(ini, ini + por).forEach(function(a, k){
+        h += '<button type="button" class="pal" data-k="' + (ini + k) + '"><span class="emo">' + Sala.esc(a.p.imagem || '') + '</span>' + palavraHtml(a) +
+          '<small>' + Sala.esc(a.p.partes.map(caixa).join('-')) + '</small></button>';
+      });
+      h += '</div><p class="contagem">' + (tot > por ? (ini + 1) + ' a ' + Math.min(tot, ini + por) + ' de ' : '') + tot + (tot === 1 ? ' palavra' : ' palavras') +
+        (tot > por ? ' <button type="button" id="pOutras">Outras palavras ▸</button>' : '') + '</p>';
+    }
+    $('pConteudo').innerHTML = h;
+    $('pConteudo').achadas = achadas;
+  }
+  function tudo(){ desenharGrade(); desenharPainel(); }
+
+  // ---------- seleção e navegação ----------
+  function escolher(r, c, falar){
+    est.r = r; est.c = c; est.pagina = 0; tudo();
+    if (window.innerWidth <= 820) $('painel').className = 'painel aberto';
+    var l = ABAS[est.aba].linhas[r];
+    if (falar && l && l.cel[c]) falarSilaba(l.cel[c]);
+    var el = document.querySelector('.cel.atual');
+    if (el && el.scrollIntoView && est.modo === 'tudo'){
+      var rc = el.getBoundingClientRect();
+      if (rc.top < 0 || rc.bottom > window.innerHeight) try { el.scrollIntoView(false); } catch (e) {}
+    }
+  }
+  function primeiraCel(r, c){
+    var cel = ABAS[est.aba].linhas[r].cel, d;
+    for (d = 0; d < 5; d++){ if (cel[c - d]) return c - d; if (cel[c + d]) return c + d; }
+    return 0;
+  }
+  function moverH(d){
+    var vis = linhasVisiveis(), pos = vis.indexOf(est.r), r = est.r, c = est.c, cel;
+    if (pos < 0){ if (vis.length) escolher(vis[0], primeiraCel(vis[0], 0), true); return; }
+    for (;;){
+      c += d; cel = ABAS[est.aba].linhas[r].cel;
+      if (c < 0 || c > 4){
+        if (est.modo === 'familia') return;
+        pos += d; if (pos < 0 || pos >= vis.length) return;
+        r = vis[pos]; c = d > 0 ? -1 : 5; continue;
+      }
+      if (ABAS[est.aba].linhas[r].cel[c]) break;
+    }
+    escolher(r, c, true);
+  }
+  function moverV(d, falar){
+    var vis = linhasVisiveis(), pos = vis.indexOf(est.r);
+    if (!vis.length) return;
+    pos = pos < 0 ? 0 : pos + d; if (pos < 0 || pos >= vis.length) return;
+    escolher(vis[pos], primeiraCel(vis[pos], est.c), falar !== false);
+  }
+  function ajustarLinha(){
+    var vis = linhasVisiveis();
+    if (vis.length && vis.indexOf(est.r) < 0){ est.r = vis[0]; est.c = primeiraCel(est.r, 0); }
+    if (!ABAS[est.aba].linhas[est.r]){ est.r = 0; est.c = 0; }
+    if (!ABAS[est.aba].linhas[est.r].cel[est.c]) est.c = primeiraCel(est.r, est.c);
+  }
+  function escala(){ document.documentElement.style.fontSize = Math.round(16 * est.escala) + 'px'; }
+
+  // ---------- eventos ----------
+  $('abas').onclick = function(e){
+    var b = e.target; while (b && b !== this && !b.getAttribute('data-aba')) b = b.parentNode;
+    if (!b || b === this) return;
+    est.aba = +b.getAttribute('data-aba'); est.r = 0; est.c = 0; est.pagina = 0; ajustarLinha(); guardar(); desenharAbas(); tudo();
+  };
+  $('grade').onclick = function(e){
+    var b = e.target; while (b && b !== this && !(b.className && /\bcel\b/.test(b.className))) b = b.parentNode;
+    if (!b || b === this || !b.getAttribute('data-c')) return;
+    escolher(+b.getAttribute('data-r'), +b.getAttribute('data-c'), true);
+  };
+  $('pConteudo').onclick = function(e){
+    var b = e.target; while (b && b !== this && !b.id && !b.getAttribute('data-k')) b = b.parentNode;
+    if (!b || b === this) return;
+    if (b.id === 'pSil'){ var l = ABAS[est.aba].linhas[est.r]; falarSilaba(l.cel[est.c]); return; }
+    if (b.id === 'pOutras'){ est.pagina++; desenharPainel(); return; }
+    var a = this.achadas && this.achadas[+b.getAttribute('data-k')];
+    if (a) Sala.falar(a.p.palavra.toLowerCase());
+  };
+  $('pFechar').onclick = function(){ $('painel').className = 'painel'; };
+  $('mTudo').onclick = function(){ est.modo = 'tudo'; guardar(); tudo(); };
+  $('mFam').onclick = function(){ est.modo = 'familia'; ajustarLinha(); guardar(); tudo(); window.scrollTo(0, 0); };
+  $('bCaixa').onclick = function(){ est.min = !est.min; guardar(); tudo(); };
+  $('fAnt').onclick = function(){ moverV(-1); };
+  $('fProx').onclick = function(){ moverV(1); };
+  $('cOcultar').onchange = function(){ est.ocultar = this.checked; ajustarLinha(); guardar(); tudo(); };
+  $('cPalEst').onchange = function(){ est.palEst = this.checked; est.pagina = 0; guardar(); desenharPainel(); };
+  $('bMais').onclick = function(){ est.escala = Math.min(2, Math.round((est.escala + 0.1) * 10) / 10); escala(); guardar(); };
+  $('bMenos').onclick = function(){ est.escala = Math.max(0.6, Math.round((est.escala - 0.1) * 10) / 10); escala(); guardar(); };
+  document.onkeydown = function(e){
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+    var k = e.keyCode;
+    if (k === 37){ moverH(-1); e.preventDefault(); }
+    else if (k === 39){ moverH(1); e.preventDefault(); }
+    else if (k === 38){ moverV(-1); e.preventDefault(); }
+    else if (k === 40){ moverV(1); e.preventDefault(); }
+    else if (k === 13 || k === 32){
+      var l = ABAS[est.aba].linhas[est.r]; if (l && l.cel[est.c]) falarSilaba(l.cel[est.c]);
+      e.preventDefault();
+    }
+  };
+  Sala.botaoSom($('bSom'));
+  window.addEventListener('storage', function(e){ if (e.key === 'alfa_familias_estudadas'){ estudadas = Silabas.estudadas(); legenda(); ajustarLinha(); tudo(); } });
+
+  $('cOcultar').checked = est.ocultar; $('cPalEst').checked = est.palEst;
+  escala(); ajustarLinha(); desenharAbas(); legenda(); tudo();
+  Silabas.carregar(function(l){ banco = l || []; desenharPainel(); });
+})();
+</script>
+</body>
+</html>

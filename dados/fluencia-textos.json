@@ -1,0 +1,47 @@
+{
+ "titulo": "Fluência de leitura: textos curtos originais",
+ "idioma": "pt-BR",
+ "niveis": [
+  {"nivel": 1, "nome": "Nível 1: frases simples (cerca de 20 palavras)"},
+  {"nivel": 2, "nome": "Nível 2: texto de 40 a 60 palavras"},
+  {"nivel": 3, "nome": "Nível 3: texto de 80 a 100 palavras"},
+  {"nivel": 4, "nome": "Nível 4: texto de 120 a 150 palavras"}
+ ],
+ "textos": [
+  {"id": "n1-pipoca", "nivel": 1, "publico": "criança", "titulo": "A pipoca",
+   "texto": "A mamãe fez pipoca. A pipoca pulou na panela. Lia e Davi comem pipoca no sofá da sala e riem."},
+  {"id": "n1-rita", "nivel": 1, "publico": "EJA", "titulo": "O dia de Rita",
+   "texto": "Rita toma café cedo. Depois, ela lava a roupa e vai a pé ao mercado. Na volta, ela lê o jornal."},
+  {"id": "n1-tito", "nivel": 1, "publico": "criança", "titulo": "O gato Tito",
+   "texto": "O gato Tito mora na casa da vovó. Ele toma leite, come bolo e dorme na cama dela o dia todo."},
+  {"id": "n1-zeca", "nivel": 1, "publico": "EJA", "titulo": "A feira do Zeca",
+   "texto": "No sábado, Zeca vai à feira. Ele compra batata, tomate e cebola. A sacola fica pesada, mas Zeca vai feliz."},
+
+  {"id": "n2-parque", "nivel": 2, "publico": "criança", "titulo": "O passeio ao parque",
+   "texto": "Hoje a turma foi ao parque. A professora levou uma caixa com lanche. As crianças correram, pularam e brincaram de roda. Depois, todos sentaram embaixo de uma árvore para comer. Na volta, Bia achou uma pena amarela no chão e guardou para mostrar à mãe."},
+  {"id": "n2-bilhete", "nivel": 2, "publico": "EJA", "titulo": "O bilhete de Dona Lúcia",
+   "texto": "Dona Lúcia tem sessenta anos e voltou a estudar. Ontem, ela escreveu um bilhete para o neto: \"Pedro, a comida está no forno. Volto às oito.\" O neto ficou muito feliz e guardou o bilhete na carteira. Dona Lúcia sorriu e disse que agora vai escrever todos os dias."},
+  {"id": "n2-horta", "nivel": 2, "publico": "criança", "titulo": "A horta da escola",
+   "texto": "Na escola, cada aluno plantou uma semente na horta. Rafa plantou alface, e Lia plantou cenoura. Todos os dias, eles regavam a terra com um regador azul. Um mês depois, as folhas verdes apareceram. A merendeira fez uma salada com a colheita, e a turma comeu tudo."},
+  {"id": "n2-identidade", "nivel": 2, "publico": "EJA", "titulo": "A carteira de identidade",
+   "texto": "Seu Antônio foi ao posto tirar a nova carteira de identidade. A moça pediu que ele assinasse o nome numa folha. Antes, ele só sabia colocar o dedo na tinta. Desta vez, ele pegou a caneta e escreveu devagar, letra por letra. Quando terminou, olhou o papel com orgulho."},
+
+  {"id": "n3-juju", "nivel": 3, "publico": "criança", "titulo": "A tartaruga Juju",
+   "texto": "Na sala do segundo ano mora uma tartaruga chamada Juju. Ela vive numa caixa grande, com água, pedras e folhas. Numa segunda-feira, a turma chegou e a caixa estava vazia. Todos ficaram preocupados e começaram a procurar. Olharam embaixo das mesas, atrás do armário e dentro da lixeira. Nada da Juju! Então, Caio ouviu um barulhinho perto da janela. Lá estava ela, tomando sol num cantinho quente. A professora explicou que as tartarugas gostam de calor. Desde aquele dia, a caixa da Juju fica perto da janela."},
+  {"id": "n3-entrevista", "nivel": 3, "publico": "EJA", "titulo": "A entrevista de emprego",
+   "texto": "Marta acordou cedo, vestiu a melhor roupa e pegou o ônibus para o centro da cidade. Ela tinha uma entrevista de emprego numa padaria. No caminho, leu de novo o anúncio que tinha guardado na bolsa: \"Precisa-se de atendente com experiência em caixa.\" Marta já tinha trabalhado numa mercearia por cinco anos. Na entrevista, o dono perguntou se ela sabia fazer contas e dar troco. Ela respondeu que sim e contou como organizava as vendas. No fim, ele apertou sua mão e disse: \"Pode começar na segunda-feira.\""},
+  {"id": "n3-chuva", "nivel": 3, "publico": "criança", "titulo": "Chuva de verão",
+   "texto": "Era uma tarde quente de verão. De repente, o céu ficou cinzento, e o vento começou a balançar as árvores do quintal. Mariana correu para tirar as roupas do varal, enquanto o irmão fechava as janelas. Logo caíram as primeiras gotas, grossas e barulhentas. Em poucos minutos, a rua virou um pequeno rio. Os dois ficaram na varanda, olhando a água descer pela calçada. Quando a chuva parou, um arco-íris apareceu no céu. Mariana pegou o caderno e desenhou as cores antes que ele sumisse."},
+  {"id": "n3-posto", "nivel": 3, "publico": "EJA", "titulo": "No posto de saúde",
+   "texto": "Seu Raimundo estava com dor nas costas havia uma semana. Na quarta-feira, ele foi ao posto de saúde do bairro. Na recepção, entregou o cartão do SUS e esperou ser chamado. Enquanto esperava, leu os cartazes da parede: um falava da vacina contra a gripe, e outro ensinava a lavar bem as mãos. Quando chegou sua vez, a médica examinou suas costas e fez algumas perguntas. Ela receitou um remédio e recomendou exercícios leves. Antes de sair, Seu Raimundo aproveitou para tomar a vacina."},
+
+  {"id": "n4-biblioteca", "nivel": 4, "publico": "criança", "titulo": "O mistério da biblioteca",
+   "texto": "Toda sexta-feira, a turma do terceiro ano visitava a biblioteca da escola. Numa dessas visitas, Dona Cida, a bibliotecária, contou que um livro tinha desaparecido da estante. Era um livro de capa vermelha, cheio de histórias de piratas. Joana e Téo resolveram investigar. Primeiro, olharam o caderno de empréstimos, mas o nome do livro não estava lá. Depois, procuraram atrás das cadeiras e entre as almofadas do cantinho de leitura. Não encontraram nada. Já estavam desistindo quando Téo viu uma pista: um marcador de página no chão, com o desenho de um navio. Os dois seguiram até a sala dos professores e bateram na porta. Lá dentro, o professor de Artes estava lendo o livro vermelho! Ele pediu desculpas, explicou que tinha esquecido de anotar o empréstimo e prometeu devolver a história no dia seguinte."},
+  {"id": "n4-receita", "nivel": 4, "publico": "EJA", "titulo": "O caderno de receitas",
+   "texto": "Quando era menina, Dona Graça via a avó cozinhar sem nunca olhar para um papel. As receitas da família estavam todas na memória dela: o bolo de milho, o feijão-tropeiro, o doce de abóbora. A avó morreu quando Graça tinha quinze anos, e muitas daquelas receitas se perderam. Graça não sabia escrever e, por isso, também guardava tudo de cabeça. No ano passado, ela se matriculou na turma da noite. No começo, segurar o lápis cansava a mão, e as letras saíam tortas. Com o tempo, as palavras foram ficando mais firmes. Hoje, Graça tem um caderno só de receitas, escrito por ela mesma, com os ingredientes, as medidas e o modo de fazer. Ela diz que o caderno vai ficar para os netos, para que ninguém da família esqueça o sabor da casa da avó."},
+  {"id": "n4-sapos", "nivel": 4, "publico": "criança", "titulo": "Os sapos da lagoa",
+   "texto": "Perto da escola existe uma pequena lagoa, e nela vivem muitos sapos. Durante o dia, eles ficam escondidos entre as plantas, porque o sol forte resseca a pele deles. Quando a noite chega, saem para caçar insetos, como mosquitos e moscas. Por isso, os sapos ajudam a controlar a quantidade desses bichinhos. Na época das chuvas, os machos coaxam bem alto para chamar as fêmeas. Depois, elas colocam os ovos na água. Dos ovos nascem os girinos, que têm cauda e respiram dentro da água, como os peixes. Aos poucos, os girinos ganham pernas, perdem a cauda e passam a viver também fora da água. Os sapos não fazem mal às pessoas, mas não devem ser apertados nem levados para casa. A melhor maneira de cuidar deles é manter a lagoa limpa e não jogar lixo perto da água."},
+  {"id": "n4-mutirao", "nivel": 4, "publico": "EJA", "titulo": "O mutirão da rua",
+   "texto": "Na Rua das Flores, havia um terreno abandonado que vivia cheio de entulho. Os moradores reclamavam do mau cheiro e dos mosquitos, mas ninguém sabia por onde começar. Um dia, Dona Rosa escreveu um aviso e colou no portão da padaria: \"Mutirão no domingo, às oito horas. Traga uma enxada ou uma vassoura.\" No domingo, apareceram mais de vinte pessoas. Uns recolheram o lixo, outros capinaram o mato, e as crianças ajudaram a separar as garrafas para a reciclagem. Seu Jorge, que é pedreiro, construiu dois bancos com tijolos que sobraram de uma obra. Na hora do almoço, cada família trouxe um prato, e todos comeram juntos debaixo de uma mangueira. Depois de alguns meses, o terreno virou uma pracinha com horta e flores. Agora, os vizinhos se encontram lá todo fim de tarde para conversar."}
+ ]
+}
