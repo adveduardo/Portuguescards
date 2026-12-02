@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alfabeto móvel</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2b2550;background:#f4f6fb}
+  .palco{min-height:100vh;padding:10px 12px 30px;max-width:1400px;margin:0 auto}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:28px;color:#2d4a8a}
+  h1 small{display:block;font-size:14px;font-weight:normal;color:#5d6785}
+  h2{font-size:20px;margin:4px 0 6px;color:#2d4a8a}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:12px;color:#2b2550;background:#fff;padding:8px 12px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(43,37,80,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(43,37,80,.15)}
+  button.on{background:#2d4a8a;color:#fff}
+  button[disabled]{opacity:.45;cursor:default}
+  select,input[type=text]{font:inherit;font-size:16px;padding:7px 9px;border:2px solid #d5dbea;border-radius:10px;background:#fff;color:#2b2550;max-width:100%}
+  label{font-size:15px;margin:3px 8px 3px 0;display:inline-block}
+  .barra{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin:4px 0}
+  .sep{width:12px}
+  .cartao{background:#fff;border-radius:16px;padding:8px 12px;margin:8px 0;box-shadow:0 2px 6px rgba(43,37,80,.06)}
+  .ditado{background:#fff8e1}
+  .ditado .estado{font-size:17px;margin:4px 6px}
+  .dica{text-align:center;font-size:6rem;line-height:1.1;margin:4px 0}
+  .dica small{display:block;font-size:16px;color:#5d6785}
+
+  .linhaMontada{background:#fff;border:4px dashed #b8c4d8;border-radius:22px;min-height:7.5rem;padding:10px;margin:8px 0;display:-webkit-box;display:-webkit-flex;display:flex;
+    -webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+  .linhaMontada .vazio{font-size:1.3rem;color:#8a93ad}
+  .pecaM{font-size:4.2rem;font-weight:bold;line-height:1;padding:.12em .18em;margin:4px 3px;border-radius:14px;background:#eef2fb;color:#2d4a8a;box-shadow:0 4px 0 rgba(43,37,80,.15);cursor:pointer;min-width:.9em;text-align:center}
+  .pecaM.vogal{color:#c0392b}
+  .pecaM.sil{background:#e3ecff}
+  .pecaM.espaco{background:transparent;box-shadow:none;min-width:1.2em;cursor:pointer}
+  .pecaM.cert{background:#d5f0df;color:#1d7a4a}
+  .pecaM.quase{background:#fff0c2;color:#9a6200}
+  .pecaM.errada{background:#fde0dc;color:#b42318}
+  .pecaM.falta{background:transparent;box-shadow:none;color:#b42318;border:3px dashed #e7a29a}
+  .acoes{-webkit-justify-content:center;justify-content:center}
+  .acoes button{font-size:1.25rem;padding:.55em .9em}
+  .acoes .ler{background:#22b573;color:#fff;box-shadow:0 4px 0 #168a56}
+  .acoes .conf{background:#f5b700;color:#2b2550;box-shadow:0 4px 0 #b88900}
+  .retorno{text-align:center;font-size:1.5rem;min-height:1.6em;margin:4px 0}
+  .retorno button{font-size:1rem}
+
+  .teclado{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+  .tecla{font-size:2.3rem;min-width:3.6rem;padding:.25em .2em;margin:4px;border-radius:14px;color:#2d4a8a;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tecla.vogal{color:#c0392b}
+  .tecla.acento{background:#fff4e0}
+  .tecla.sil{min-width:5.2rem}
+  .teclado.acentos{margin-top:6px;padding-top:6px;border-top:2px dashed #d5dbea}
+  .grupoSil{margin:4px 0}
+  .grupoSil b{display:block;font-size:14px;color:#5d6785;margin:2px 6px}
+  .fams{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:6px}
+  .fams button{font-size:14px;padding:5px 9px;margin:2px}
+  .fams button.est{border:2px solid #22b573}
+  .popAcento{position:absolute;z-index:30;background:#2b2550;border-radius:16px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap}
+  .popAcento button{font-size:2.3rem;min-width:3.4rem;margin:3px;color:#c0392b}
+
+  .formadas{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  .formada{font-size:1.5rem;padding:4px 6px 4px 12px;background:#f4f6fb;letter-spacing:1px}
+  .formada.ok{background:#d5f0df}
+  .formada i{font-style:normal;font-size:14px;color:#8a93ad;margin-left:8px;padding:2px 6px}
+  .nota{font-size:14px;color:#5d6785}
+
+  .modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(32,24,70,.55);z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+  .modal>div{background:#fff;max-width:900px;margin:20px auto;padding:14px;border-radius:18px}
+  .listaBanco{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+  .listaBanco button{font-size:1.15rem;background:#f4f6fb}
+
+  @media (max-width:700px){
+    .pecaM{font-size:2.6rem}
+    .tecla{font-size:1.6rem;min-width:2.6rem;margin:3px}
+    .tecla.sil{min-width:3.8rem}
+    .acoes button{font-size:1.05rem}
+    .dica{font-size:4rem}
+  }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+</head>
+<body>
+<div class="palco">
+  <div class="topo">
+    <h1>🔠 Alfabeto móvel<small>Toque nas peças para formar palavras. A voz lê o que foi formado.</small></h1>
+    <button type="button" id="bSom"></button>
+    <button type="button" id="bMenos" title="Diminuir">A−</button>
+    <button type="button" id="bMais" title="Aumentar">A+</button>
+  </div>
+  <div class="barra">
+    <button type="button" id="mLivre">✍️ Livre</button>
+    <button type="button" id="mDitado">🎧 Ditado</button>
+    <span class="sep"></span>
+    <button type="button" id="tLetras">🔤 Letras</button>
+    <button type="button" id="tSilabas">🎴 Sílabas</button>
+    <span class="sep"></span>
+    <button type="button" id="bCaixa">abc</button>
+    <label><input type="checkbox" id="cFalaPeca"> Falar a peça ao tocar</label>
+  </div>
+
+  <div class="cartao ditado" id="painelDitado" style="display:none">
+    <div class="barra">
+      <button type="button" id="dSortear">🎲 Sortear palavra</button>
+      <button type="button" id="dEscolher">📋 Escolher do banco</button>
+      <input type="text" id="dTexto" placeholder="ou digite uma palavra" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="width:200px">
+      <button type="button" id="dUsar">Usar</button>
+      <span class="sep"></span>
+      <button type="button" id="dDitar" disabled>🔊 Ditar de novo</button>
+      <button type="button" id="dDica" disabled>🖼️ Mostrar figura</button>
+    </div>
+    <div class="estado" id="dEstado">Escolha ou sorteie uma palavra. A voz vai ditá-la; a palavra não aparece na tela.</div>
+    <div class="dica" id="dFigura" style="display:none"></div>
+  </div>
+
+  <div class="linhaMontada" id="linha"></div>
+  <div class="barra acoes">
+    <button type="button" class="ler" id="aLer">🔊 Ler</button>
+    <button type="button" id="aApagar">⌫ Apagar</button>
+    <button type="button" id="aLimpar">✨ Limpar</button>
+    <button type="button" id="aEspaco">␣ Espaço</button>
+    <button type="button" id="aGuardar">📌 Guardar</button>
+    <button type="button" class="conf" id="aConferir" style="display:none">✔ Conferir</button>
+  </div>
+  <div class="retorno" id="retorno"></div>
+
+  <div class="cartao" id="areaTeclado"></div>
+
+  <div class="cartao">
+    <div class="barra"><h2 style="margin-right:auto">📝 Palavras formadas</h2>
+      <button type="button" id="fImprimir">🖨️ Imprimir</button>
+      <button type="button" id="fLimpar">🗑️ Limpar lista</button></div>
+    <div class="formadas" id="formadas"></div>
+    <p class="nota">Toque numa palavra para ouvir. Use “📌 Guardar” para pôr a palavra montada na lista; no ditado, os acertos entram sozinhos (com ✓).</p>
+  </div>
+</div>
+
+<div class="modal" id="modalBanco"><div>
+  <div class="barra"><h2 style="margin-right:auto">📋 Escolher palavra do banco</h2><button type="button" id="bFechar">✕ Fechar</button></div>
+  <div class="barra">
+    <select id="fFam"></select>
+    <select id="fTipo"></select>
+    <label><input type="checkbox" id="fEst"> Só famílias já estudadas</label>
+    <input type="text" id="fBusca" placeholder="procurar" autocomplete="off" style="width:150px">
+  </div>
+  <div class="nota" id="fInfo"></div>
+  <div class="listaBanco" id="listaBanco"></div>
+</div></div>
+
+<script>
+(function(){
+  'use strict';
+  var CHAVE = 'alfamovel_cfg', CHAVE_LISTA = 'alfamovel_formadas';
+  var V = ['A', 'E', 'I', 'O', 'U'];
+  var LETRAS = 'A B C Ç D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' ');
+  var ACENTOS = ['Á', 'Â', 'Ã', 'É', 'Ê', 'Í', 'Ó', 'Ô', 'Õ', 'Ú'];
+  var VARIANTES = {A: ['Á', 'Â', 'Ã', 'À'], E: ['É', 'Ê'], I: ['Í'], O: ['Ó', 'Ô', 'Õ'], U: ['Ú'], C: ['Ç']};
+  var EH_VOGAL = /^[AEIOUÁÀÂÃÉÊÍÓÔÕÚ]$/;
+  function cv(c){ return V.map(function(v){ return c + v; }); }
+
+  // famílias para o modo sílabas
+  var FAMS = [{id: 'VG', nome: 'Vogais', sil: V.slice(), fam: []}];
+  'B C Ç D F G H J L M N P QU R S T V X Z CH LH NH GU'.split(' ').forEach(function(f){
+    var s = cv(f), fam = [f];
+    if (f === 'Ç'){ s = ['ÇA', 'ÇO', 'ÇU']; fam = ['C']; }
+    if (f === 'QU') s = ['QUA', 'QUE', 'QUI', 'QUO'];
+    if (f === 'GU') s = ['GUA', 'GUE', 'GUI'];
+    FAMS.push({id: f, nome: f, sil: s, fam: fam});
+  });
+  'BR CR DR FR GR PR TR VR BL CL FL GL PL'.split(' ').forEach(function(f){ FAMS.push({id: f, nome: f, sil: cv(f), fam: [f.charAt(0), f.charAt(1)]}); });
+  FAMS.push({id: 'nN', nome: 'AN EN…', sil: ['AN', 'EN', 'IN', 'ON', 'UN'], fam: ['N']});
+  FAMS.push({id: 'nM', nome: 'AM EM…', sil: ['AM', 'EM', 'IM', 'OM', 'UM'], fam: ['M']});
+  FAMS.push({id: 'nT', nome: 'Ã ÃO ÕE', sil: ['Ã', 'ÃO', 'ÃE', 'ÕE', 'ÕES'], fam: null});
+  FAMS.push({id: 'fR', nome: 'AR ER…', sil: ['AR', 'ER', 'IR', 'OR', 'UR'], fam: ['R']});
+  FAMS.push({id: 'fL', nome: 'AL EL…', sil: ['AL', 'EL', 'IL', 'OL', 'UL'], fam: ['L']});
+  FAMS.push({id: 'fS', nome: 'AS ES…', sil: ['AS', 'ES', 'IS', 'OS', 'US'], fam: ['S']});
+  FAMS.push({id: 'fZ', nome: 'AZ EZ…', sil: ['AZ', 'EZ', 'IZ', 'OZ', 'UZ'], fam: ['Z']});
+
+  var estudadas = Silabas.estudadas();
+  function famEstudada(f){
+    if (!f.fam) return false;
+    for (var i = 0; i < f.fam.length; i++) if (estudadas.indexOf(f.fam[i]) < 0) return false;
+    return true;
+  }
+  function famsPadrao(){
+    var l = ['VG'];
+    FAMS.forEach(function(f){ if (f.id !== 'VG' && f.fam && f.fam.length === 1 && Silabas.FAMILIAS.indexOf(f.id) >= 0 && famEstudada(f)) l.push(f.id); });
+    if (l.length === 1) l.push('P', 'B');
+    return l.slice(0, 6);
+  }
+
+  var cfg = Sala.ler(CHAVE) || {};
+  var est = {modo: cfg.modo || 'livre', teclas: cfg.teclas || 'letras', min: !!cfg.min, falaPeca: !!cfg.falaPeca, escala: cfg.escala || 1,
+    fams: cfg.fams instanceof Array && cfg.fams.length ? cfg.fams : famsPadrao(), filtro: cfg.filtro || {familia: '', tipo: '', estudadas: false}};
+  var pecas = [], alvo = null, tentativas = 0, banco = [], formadas = Sala.ler(CHAVE_LISTA) || [];
+  if (!(formadas instanceof Array)) formadas = [];
+  function guardarCfg(){ Sala.gravar(CHAVE, {modo: est.modo, teclas: est.teclas, min: est.min, falaPeca: est.falaPeca, escala: est.escala, fams: est.fams, filtro: est.filtro}); }
+  function guardarLista(){ Sala.gravar(CHAVE_LISTA, formadas); }
+  function $(id){ return document.getElementById(id); }
+  function caixa(t){ return est.min ? String(t).toLowerCase() : String(t).toUpperCase(); }
+  function texto(){ return pecas.join('').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+  function avisoRet(h){ $('retorno').innerHTML = h || ''; }
+
+  // ---------- linha montada ----------
+  function desenharLinha(marcas){
+    var h = '';
+    if (!pecas.length && !marcas) h = '<span class="vazio">Toque nas ' + (est.teclas === 'letras' ? 'letras' : 'sílabas') + ' para formar uma palavra.</span>';
+    if (marcas){
+      marcas.forEach(function(m){ h += '<span class="pecaM ' + m.cls + '">' + (m.c === ' ' ? '&nbsp;' : Sala.esc(caixa(m.c))) + '</span>'; });
+    } else {
+      pecas.forEach(function(p, i){
+        var cls = p === ' ' ? 'espaco' : (p.length > 1 ? 'sil' : (EH_VOGAL.test(p) ? 'vogal' : ''));
+        h += '<span class="pecaM ' + cls + '" data-i="' + i + '" title="Toque para tirar">' + (p === ' ' ? '&nbsp;' : Sala.esc(caixa(p))) + '</span>';
+      });
+    }
+    $('linha').innerHTML = h;
+  }
+  function por(p){
+    if (pecas.length >= 40){ Sala.avisar('A linha está cheia.'); return; }
+    pecas.push(p); avisoRet(''); desenharLinha();
+    if (est.falaPeca && p !== ' ') falarPeca(p);
+  }
+  var ABERTA = {A: 'á', E: 'é', I: 'í', O: 'ó', U: 'ú'};
+  var FALA = {AN: 'ã', AM: 'ã', EN: 'em', EM: 'em', IN: 'im', IM: 'im', ON: 'om', OM: 'om', UN: 'um', UM: 'um', QUE: 'quê', GUE: 'guê', HE: 'é', HI: 'í', HO: 'ó', HU: 'ú', HA: 'há'};
+  function falarPeca(p){
+    if (FALA[p]) return Sala.falar(FALA[p]);
+    if (p.length === 1) return Sala.falar(ABERTA[p] || p.toLowerCase());
+    var u = p.charAt(p.length - 1);
+    Sala.falar(ABERTA[u] ? p.slice(0, -1).toLowerCase() + ABERTA[u] : p.toLowerCase());
+  }
+
+  // ---------- teclado ----------
+  function desenharTeclado(){
+    var h = '';
+    if (est.teclas === 'letras'){
+      h += '<div class="teclado">';
+      LETRAS.forEach(function(l){ h += '<button type="button" class="tecla' + (EH_VOGAL.test(l) ? ' vogal' : '') + '" data-p="' + l + '"' + (VARIANTES[l] ? ' data-longo="1"' : '') + '>' + Sala.esc(caixa(l)) + '</button>'; });
+      h += '</div><div class="teclado acentos">';
+      ACENTOS.forEach(function(l){ h += '<button type="button" class="tecla vogal acento" data-p="' + l + '">' + Sala.esc(caixa(l)) + '</button>'; });
+      h += '</div><p class="nota" style="text-align:center">Dica: segure uma vogal (ou o C) para ver os acentos. Num computador, dá para digitar no teclado.</p>';
+    } else {
+      h += '<div class="fams">';
+      FAMS.forEach(function(f){
+        h += '<button type="button" data-fam="' + f.id + '" class="' + (est.fams.indexOf(f.id) >= 0 ? 'on' : '') + (famEstudada(f) ? ' est' : '') + '" title="' + (famEstudada(f) ? 'Família já estudada' : '') + '">' + Sala.esc(caixa(f.nome)) + '</button>';
+      });
+      h += '</div>';
+      var algum = false;
+      FAMS.forEach(function(f){
+        if (est.fams.indexOf(f.id) < 0) return;
+        algum = true;
+        h += '<div class="grupoSil"><b>' + Sala.esc(caixa(f.nome)) + '</b><div class="teclado" style="-webkit-justify-content:flex-start;justify-content:flex-start">';
+        f.sil.forEach(function(s){ h += '<button type="button" class="tecla sil' + (f.id === 'VG' ? ' vogal' : '') + '" data-p="' + s + '">' + Sala.esc(caixa(s)) + '</button>'; });
+        h += '</div></div>';
+      });
+      if (!algum) h += '<p class="nota">Escolha acima uma ou mais famílias. As famílias com borda verde já foram estudadas pela turma.</p>';
+    }
+    $('areaTeclado').innerHTML = h;
+  }
+
+  // toque longo para acentos
+  var longo = false, tLongo = null, pop = null;
+  function fecharPop(){ if (pop && pop.parentNode) pop.parentNode.removeChild(pop); pop = null; }
+  function abrirPop(el){
+    var l = el.getAttribute('data-p'), vs = VARIANTES[l], h = '';
+    if (!vs) return;
+    fecharPop();
+    vs.forEach(function(v){ h += '<button type="button" data-v="' + v + '">' + Sala.esc(caixa(v)) + '</button>'; });
+    pop = document.createElement('div'); pop.className = 'popAcento'; pop.innerHTML = h;
+    document.body.appendChild(pop);
+    var r = el.getBoundingClientRect(), sx = window.pageXOffset || document.documentElement.scrollLeft, sy = window.pageYOffset || document.documentElement.scrollTop;
+    var left = r.left + sx + r.width / 2 - pop.offsetWidth / 2, maxL = document.documentElement.clientWidth - pop.offsetWidth - 6;
+    if (left > maxL) left = maxL; if (left < 6) left = 6;
+    pop.style.left = left + 'px'; pop.style.top = Math.max(6, r.top + sy - pop.offsetHeight - 8) + 'px';
+    pop.onclick = function(e){ var v = e.target.getAttribute && e.target.getAttribute('data-v'); if (v){ por(v); fecharPop(); } };
+  }
+  function teclaDe(t){ while (t && t !== document && !(t.getAttribute && t.getAttribute('data-p'))) t = t.parentNode; return t && t !== document ? t : null; }
+  function iniLongo(e){
+    var t = teclaDe(e.target); longo = false; clearTimeout(tLongo);
+    if (!t || !t.getAttribute('data-longo')) return;
+    tLongo = setTimeout(function(){ longo = true; abrirPop(t); }, 550);
+  }
+  function fimLongo(){ clearTimeout(tLongo); }
+  var area = $('areaTeclado');
+  area.addEventListener('touchstart', iniLongo, false);
+  area.addEventListener('touchend', fimLongo, false);
+  area.addEventListener('touchmove', fimLongo, false);
+  area.addEventListener('mousedown', iniLongo, false);
+  area.addEventListener('mouseup', fimLongo, false);
+  area.addEventListener('contextmenu', function(e){ if (teclaDe(e.target)) e.preventDefault(); }, false);
+  area.onclick = function(e){
+    var b = e.target; while (b && b !== this && !(b.getAttribute && (b.getAttribute('data-p') || b.getAttribute('data-fam')))) b = b.parentNode;
+    if (!b || b === this) return;
+    var f = b.getAttribute('data-fam');
+    if (f){
+      var i = est.fams.indexOf(f);
+      if (i >= 0) est.fams.splice(i, 1); else est.fams.push(f);
+      guardarCfg(); desenharTeclado(); return;
+    }
+    if (longo){ longo = false; return; }
+    por(b.getAttribute('data-p'));
+  };
+  document.addEventListener('click', function(e){
+    if (!pop) return;
+    var t = e.target; while (t && t !== pop) t = t.parentNode;
+    if (!t && !teclaDe(e.target)) fecharPop();
+  }, false);
+
+  // ---------- ações ----------
+  function ler(){
+    var t = texto();
+    if (!t){ Sala.avisar('Forme uma palavra primeiro.'); return; }
+    if (!Sala.somLigado()) Sala.avisar('O som está desligado (botão 🔇 no alto).');
+    Sala.falar(t.toLowerCase());
+  }
+  function apagar(){ if (pecas.length){ pecas.pop(); avisoRet(''); desenharLinha(); } }
+  function limpar(){ pecas = []; avisoRet(''); desenharLinha(); }
+  function guardarPalavra(ok){
+    var t = texto();
+    if (!t){ Sala.avisar('Forme uma palavra primeiro.'); return; }
+    formadas.push({t: t.toUpperCase(), ok: ok === true});
+    if (formadas.length > 300) formadas.shift();
+    guardarLista(); desenharFormadas();
+    if (ok !== true) Sala.avisar('Guardada na lista: ' + Sala.esc(caixa(t)));
+  }
+  $('linha').onclick = function(e){
+    var i = e.target.getAttribute && e.target.getAttribute('data-i');
+    if (i === null || i === undefined || i === ''){ return; }
+    pecas.splice(+i, 1); avisoRet(''); desenharLinha();
+  };
+  $('aLer').onclick = ler;
+  $('aApagar').onclick = apagar;
+  $('aLimpar').onclick = limpar;
+  $('aEspaco').onclick = function(){ if (pecas.length && pecas[pecas.length - 1] !== ' ') por(' '); };
+  $('aGuardar').onclick = function(){ guardarPalavra(false); };
+
+  // ---------- ditado ----------
+  function usarAlvo(p){
+    alvo = p; tentativas = 0; limpar();
+    $('dDitar').disabled = false; $('dDica').disabled = false;
+    $('dFigura').style.display = 'none'; $('dDica').innerHTML = '🖼️ Mostrar figura';
+    $('dEstado').innerHTML = '🎧 Palavra escolhida. Ouça e monte a palavra; depois toque em <b>✔ Conferir</b>.';
+    setTimeout(ditar, 250);
+  }
+  function ditar(){ if (alvo) Sala.falar(alvo.palavra.toLowerCase()); }
+  function poolFiltrado(){
+    var f = est.filtro;
+    return Silabas.filtrar(banco, {familia: f.familia || null, tipo: f.tipo || null, estudadas: !!f.estudadas});
+  }
+  $('dSortear').onclick = function(){
+    var l = poolFiltrado();
+    if (!l.length){ Sala.avisar(banco.length ? 'Nenhuma palavra com esse filtro (veja “Escolher do banco”).' : 'O banco de palavras ainda está carregando.'); return; }
+    var p, n = 0;
+    do { p = l[Math.floor(Math.random() * l.length)]; n++; } while (alvo && l.length > 1 && p.palavra === alvo.palavra && n < 10);
+    usarAlvo(p);
+  };
+  $('dUsar').onclick = function(){
+    var t = Sala.aparar($('dTexto').value).toUpperCase();
+    if (!t){ Sala.avisar('Digite uma palavra.'); return; }
+    var achada = null;
+    banco.forEach(function(p){ if (p.palavra === t) achada = p; });
+    $('dTexto').value = '';
+    usarAlvo(achada || {palavra: t, imagem: '', partes: [t]});
+  };
+  $('dTexto').onkeydown = function(e){ if (e.keyCode === 13) $('dUsar').onclick(); };
+  $('dDitar').onclick = ditar;
+  $('dDica').onclick = function(){
+    var f = $('dFigura');
+    if (f.style.display === 'none'){
+      f.innerHTML = alvo && alvo.imagem ? Sala.esc(alvo.imagem) + (alvo.dica ? '<small>' + Sala.esc(alvo.dica) + '</small>' : '') : '<small>Esta palavra não tem figura.' + (alvo && alvo.dica ? ' Dica: ' + Sala.esc(alvo.dica) : '') + '</small>';
+      f.style.display = 'block'; this.innerHTML = '🖼️ Esconder figura';
+    } else { f.style.display = 'none'; this.innerHTML = '🖼️ Mostrar figura'; }
+  };
+  function conferir(){
+    if (!alvo){ Sala.avisar('Primeiro escolha ou sorteie a palavra do ditado.'); return; }
+    var t = texto().toUpperCase(), a = alvo.palavra.toUpperCase();
+    if (!t){ Sala.avisar('Monte a palavra antes de conferir.'); return; }
+    tentativas++;
+    if (t === a){
+      guardarPalavra(true);
+      avisoRet('🎉 Muito bem! <b>' + Sala.esc(caixa(a)) + '</b> ' + Sala.esc(alvo.imagem || '') + ' <button type="button" id="rProx">🎲 Próxima palavra</button>');
+      desenharLinha(t.split('').map(function(c){ return {c: c, cls: c === ' ' ? 'espaco' : 'cert'}; }));
+      Sala.plim(); if (!window.PAINEL_CALMO) Sala.confete(60);
+      Sala.falar('Muito bem! ' + a.toLowerCase());
+      return;
+    }
+    var ta = Silabas.semAcento(t), aa = Silabas.semAcento(a), marcas = [], i, n = Math.max(t.length, a.length);
+    for (i = 0; i < n; i++){
+      if (i >= t.length) marcas.push({c: a.charAt(i), cls: 'falta'});
+      else if (t.charAt(i) === a.charAt(i)) marcas.push({c: t.charAt(i), cls: t.charAt(i) === ' ' ? 'espaco' : 'cert'});
+      else if (ta.charAt(i) === aa.charAt(i)) marcas.push({c: t.charAt(i), cls: 'quase'});
+      else marcas.push({c: t.charAt(i), cls: 'errada'});
+    }
+    for (i = 0; i < marcas.length; i++) if (marcas[i].cls === 'falta') marcas[i].c = '_';
+    var msg;
+    if (ta === aa) msg = '😊 Quase! As letras estão certas; confira os <b>acentos</b> (em amarelo).';
+    else if (t.length < a.length) msg = 'Ainda não. Está faltando letra. Ouça de novo com calma.';
+    else if (t.length > a.length) msg = 'Ainda não. Tem letra sobrando.';
+    else msg = 'Ainda não. Veja as letras em vermelho e tente de novo.';
+    avisoRet(msg + ' <button type="button" id="rVoltar">✏️ Continuar montando</button>' + (tentativas >= 2 ? ' <button type="button" id="rVer">👁 Ver a palavra</button>' : ''));
+    desenharLinha(marcas);
+  }
+  $('aConferir').onclick = conferir;
+  $('retorno').onclick = function(e){
+    var id = e.target.id;
+    if (id === 'rProx') $('dSortear').onclick();
+    else if (id === 'rVoltar'){ avisoRet(''); desenharLinha(); }
+    else if (id === 'rVer' && alvo){
+      avisoRet('A palavra era: <b>' + Sala.esc(caixa(alvo.palavra)) + '</b> ' + Sala.esc(alvo.imagem || '') + (alvo.partes && alvo.partes.length > 1 ? ' (' + Sala.esc(alvo.partes.map(caixa).join('-')) + ')' : '') +
+        ' <button type="button" id="rVoltar">✏️ Continuar montando</button> <button type="button" id="rProx">🎲 Próxima palavra</button>');
+      desenharLinha();
+      ditar();
+    }
+  };
+
+  // escolher do banco
+  function preencherFiltros(){
+    var h = '<option value="">Todas as famílias</option>';
+    Silabas.FAMILIAS.forEach(function(f){ h += '<option value="' + f + '">Família ' + f + (estudadas.indexOf(f) >= 0 ? ' ✓' : '') + '</option>'; });
+    $('fFam').innerHTML = h; $('fFam').value = est.filtro.familia || '';
+    h = '<option value="">Todos os tipos</option>';
+    Silabas.TIPOS.forEach(function(t){ h += '<option value="' + t[0] + '">' + Sala.esc(t[1]) + '</option>'; });
+    $('fTipo').innerHTML = h; $('fTipo').value = est.filtro.tipo || '';
+    $('fEst').checked = !!est.filtro.estudadas;
+  }
+  function desenharBanco(){
+    var busca = Silabas.semAcento(Sala.aparar($('fBusca').value)), l = poolFiltrado(), h = '';
+    if (busca) l = l.filter(function(p){ return Silabas.semAcento(p.palavra).indexOf(busca) >= 0; });
+    l.slice(0, 300).forEach(function(p){ h += '<button type="button" data-w="' + Sala.esc(p.palavra) + '">' + Sala.esc(p.imagem || '') + ' ' + Sala.esc(caixa(p.palavra)) + '</button>'; });
+    $('listaBanco').innerHTML = h || '<p class="nota">Nenhuma palavra com esse filtro.</p>';
+    $('fInfo').innerHTML = banco.length ? l.length + (l.length === 1 ? ' palavra' : ' palavras') + (l.length > 300 ? ' (mostrando 300; use a busca)' : '') + '. O “🎲 Sortear” usa estes mesmos filtros.' : 'Carregando o banco…';
+  }
+  function filtroMudou(){ est.filtro = {familia: $('fFam').value, tipo: $('fTipo').value, estudadas: $('fEst').checked}; guardarCfg(); desenharBanco(); }
+  $('fFam').onchange = filtroMudou; $('fTipo').onchange = filtroMudou; $('fEst').onchange = filtroMudou;
+  $('fBusca').oninput = desenharBanco; $('fBusca').onkeyup = desenharBanco;
+  $('dEscolher').onclick = function(){ preencherFiltros(); desenharBanco(); $('modalBanco').style.display = 'block'; };
+  $('bFechar').onclick = function(){ $('modalBanco').style.display = 'none'; };
+  $('modalBanco').onclick = function(e){ if (e.target === this) this.style.display = 'none'; };
+  $('listaBanco').onclick = function(e){
+    var b = e.target; while (b && b !== this && !b.getAttribute('data-w')) b = b.parentNode;
+    if (!b || b === this) return;
+    var w = b.getAttribute('data-w'), achada = null;
+    banco.forEach(function(p){ if (p.palavra === w) achada = p; });
+    $('modalBanco').style.display = 'none';
+    if (achada) usarAlvo(achada);
+  };
+
+  // ---------- palavras formadas ----------
+  function desenharFormadas(){
+    var h = '';
+    formadas.forEach(function(f, i){
+      h += '<button type="button" class="formada' + (f.ok ? ' ok' : '') + '" data-f="' + i + '">' + (f.ok ? '✓ ' : '') + Sala.esc(caixa(f.t)) + '<i data-x="' + i + '" title="Tirar da lista">✕</i></button>';
+    });
+    $('formadas').innerHTML = h || '<p class="nota">Nenhuma palavra guardada ainda.</p>';
+  }
+  $('formadas').onclick = function(e){
+    var x = e.target.getAttribute && e.target.getAttribute('data-x');
+    if (x !== null && x !== undefined && x !== ''){ formadas.splice(+x, 1); guardarLista(); desenharFormadas(); return; }
+    var b = e.target; while (b && b !== this && !b.getAttribute('data-f')) b = b.parentNode;
+    if (!b || b === this) return;
+    var f = formadas[+b.getAttribute('data-f')]; if (f) Sala.falar(f.t.toLowerCase());
+  };
+  $('fLimpar').onclick = function(){ if (formadas.length && confirm('Apagar todas as palavras da lista?')){ formadas = []; guardarLista(); desenharFormadas(); } };
+  $('fImprimir').onclick = function(){
+    if (!formadas.length){ Sala.avisar('A lista está vazia.'); return; }
+    var t = Sala.turma('auto'), d = new Date(), h = '<h1 style="font-size:26px;margin:0 0 4px">Palavras formadas</h1><p style="margin:0 0 14px;font-size:14px">' +
+      ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear() + (t.nome ? ' · ' + Sala.esc(t.nome) : '') + '</p><div>';
+    formadas.forEach(function(f){
+      h += '<span style="display:inline-block;font-size:30px;font-weight:bold;letter-spacing:3px;border:2px solid #999;border-radius:10px;padding:6px 14px;margin:6px">' + (f.ok ? '✓ ' : '') + Sala.esc(caixa(f.t)) + '</span>';
+    });
+    Sala.imprimir(h + '</div>');
+  };
+
+  // ---------- modos e opções ----------
+  function aplicarModos(){
+    $('mLivre').className = est.modo === 'livre' ? 'on' : ''; $('mDitado').className = est.modo === 'ditado' ? 'on' : '';
+    $('tLetras').className = est.teclas === 'letras' ? 'on' : ''; $('tSilabas').className = est.teclas === 'silabas' ? 'on' : '';
+    $('painelDitado').style.display = est.modo === 'ditado' ? 'block' : 'none';
+    $('aConferir').style.display = est.modo === 'ditado' ? '' : 'none';
+    $('bCaixa').innerHTML = est.min ? 'ABC' : 'abc'; $('bCaixa').title = est.min ? 'Usar letras maiúsculas' : 'Usar letras minúsculas';
+    $('cFalaPeca').checked = est.falaPeca;
+    document.documentElement.style.fontSize = Math.round(16 * est.escala) + 'px';
+  }
+  function tudo(){ aplicarModos(); desenharLinha(); desenharTeclado(); desenharFormadas(); }
+  $('mLivre').onclick = function(){ est.modo = 'livre'; guardarCfg(); avisoRet(''); tudo(); };
+  $('mDitado').onclick = function(){ est.modo = 'ditado'; guardarCfg(); avisoRet(''); tudo(); };
+  $('tLetras').onclick = function(){ est.teclas = 'letras'; guardarCfg(); tudo(); };
+  $('tSilabas').onclick = function(){ est.teclas = 'silabas'; guardarCfg(); tudo(); };
+  $('bCaixa').onclick = function(){ est.min = !est.min; guardarCfg(); var r = $('retorno').innerHTML; tudo(); if (r) avisoRet(''); };
+  $('cFalaPeca').onchange = function(){ est.falaPeca = this.checked; guardarCfg(); };
+  $('bMais').onclick = function(){ est.escala = Math.min(2, Math.round((est.escala + 0.1) * 10) / 10); guardarCfg(); aplicarModos(); };
+  $('bMenos').onclick = function(){ est.escala = Math.max(0.6, Math.round((est.escala - 0.1) * 10) / 10); guardarCfg(); aplicarModos(); };
+  Sala.botaoSom($('bSom'));
+
+  // teclado físico (projetor com computador)
+  function digitando(e){ var t = e.target && e.target.tagName; return t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA'; }
+  document.addEventListener('keydown', function(e){
+    if (digitando(e) || $('modalBanco').style.display === 'block') return;
+    if (e.keyCode === 8){ e.preventDefault(); apagar(); }
+    else if (e.keyCode === 13){ e.preventDefault(); if (est.modo === 'ditado' && alvo) conferir(); else ler(); }
+    else if (e.keyCode === 27) fecharPop();
+  }, false);
+  document.addEventListener('keypress', function(e){
+    if (digitando(e) || e.ctrlKey || e.metaKey || $('modalBanco').style.display === 'block') return;
+    var c = String.fromCharCode(e.charCode || e.which || 0).toUpperCase();
+    if (c === ' '){ e.preventDefault(); $('aEspaco').onclick(); return; }
+    if (/^[A-ZÇÁÀÂÃÉÊÍÓÔÕÚ]$/.test(c)){ e.preventDefault(); por(c); }
+  }, false);
+  window.addEventListener('storage', function(e){ if (e.key === 'alfa_familias_estudadas'){ estudadas = Silabas.estudadas(); desenharTeclado(); } });
+
+  tudo();
+  Silabas.carregar(function(l){ banco = l || []; if ($('modalBanco').style.display === 'block') desenharBanco(); });
+})();
+</script>
+</body>
+</html>
