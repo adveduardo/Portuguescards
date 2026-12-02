@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primeiras leituras</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#22304a;background:#f3f7ff}
+  .palco{min-height:100vh;padding:10px 12px 30px;background:#f3f7ff;background-image:linear-gradient(160deg,#eef6ff,#fff6ea)}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:30px;color:#1f5fa8}
+  h1 small{display:block;font-size:14px;font-weight:normal;color:#5b6b84}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:14px;color:#22304a;background:#fff;padding:9px 13px;margin:3px;font-size:16px;box-shadow:0 3px 0 rgba(34,48,74,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(34,48,74,.15)}
+  button[disabled]{opacity:.4;cursor:default}
+  button.ligado{background:#1f5fa8;color:#fff;box-shadow:0 3px 0 #123d6f}
+  #selEtapa{max-width:88vw}
+  select{font:inherit;font-size:16px;padding:7px 9px;border:2px solid #cfdcef;border-radius:10px;background:#fff;color:#22304a;max-width:100%}
+  label.marca{display:inline-block;margin:4px 8px;font-size:15px;cursor:pointer}
+  .barra{background:#fff;border-radius:18px;padding:8px 10px;margin:8px 0;box-shadow:0 3px 10px rgba(34,48,74,.07);text-align:center}
+  .barra .grupo{display:inline-block;margin:2px 6px;vertical-align:middle;max-width:100%}
+  .abas{text-align:center;margin:6px 0}
+  .abas button{font-size:19px;padding:10px 20px}
+  .info{text-align:center;font-size:15px;color:#5b6b84;margin:4px 0}
+  .fams{display:inline;font-weight:bold;color:#1f5fa8;letter-spacing:1px}
+  .cartao{background:#fff;border-radius:28px;box-shadow:0 6px 18px rgba(34,48,74,.1);padding:18px 16px;margin:10px auto;max-width:1200px;text-align:center}
+  .frase{font-weight:bold;line-height:1.35;font-size:58px;font-size:8.2vw;min-height:2.8em;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+    -webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;letter-spacing:2px}
+  .pal{display:inline-block;margin:0 .16em;cursor:pointer;border-radius:12px;white-space:nowrap}
+  .pal:hover{background:#eef5ff}
+  .pont{display:inline-block;white-space:pre}
+  .sil{display:inline-block;padding:0 .04em;border-radius:10px}
+  .s0{color:#1f5fa8}.s1{color:#d0461f}.s2{color:#1b8a4a}
+  .com-silabas .sil{background:#f4f7fc;margin:0 .03em}
+  .hif{display:inline-block;color:#b5bfd0;font-weight:normal;margin:0 .02em}
+  .contador{font-size:18px;color:#5b6b84;margin:4px 0 8px}
+  .controles button{font-size:20px;padding:12px 18px}
+  .controles .ler{background:#22b573;color:#fff;box-shadow:0 4px 0 #168a56;font-size:24px}
+  .vazio{font-size:22px;color:#5b6b84;padding:30px 10px;font-weight:normal;letter-spacing:0}
+  .livros{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+  .livro{width:210px;margin:8px;padding:14px 10px;border-radius:20px;background:#fff;box-shadow:0 4px 0 rgba(34,48,74,.12);text-align:center;font-size:18px;white-space:normal}
+  .livro .capa{font-size:64px;line-height:1.2;display:block}
+  .livro .tit{display:block;font-size:20px;margin:4px 0}
+  .livro .eti{display:block;font-size:13px;font-weight:normal;color:#5b6b84}
+  .livro.fora{opacity:.45}
+  .leitor .emoji{font-size:150px;font-size:22vh;line-height:1.15;margin:4px 0}
+  .leitor .titulo-livro{font-size:46px;font-size:7vw;font-weight:bold;color:#1f5fa8;margin:6px 0}
+  .leitor .frase{min-height:1.6em}
+  .pagnum{font-size:18px;color:#5b6b84}
+  .virar button{font-size:24px;padding:14px 22px}
+  .dica{font-size:14px;color:#5b6b84;margin:6px 0}
+  @media (max-width:700px){ h1{font-size:24px} .frase{font-size:40px;font-size:9vw} .controles button,.virar button{font-size:17px;padding:10px 12px} .livro{width:150px} }
+  @media (min-width:1300px){ .frase{font-size:104px} }
+  html.visual-calmo .pal:hover{background:none}
+</style>
+<script src="visual.js"></script>
+</head>
+<body>
+<div class="palco">
+  <div class="topo">
+    <h1>📖 Primeiras leituras<small>Frases e livrinhos só com as sílabas que a turma já conhece</small></h1>
+    <button id="btnSom" title="Som"></button>
+  </div>
+
+  <div class="barra">
+    <span class="grupo"><b>Etapa:</b> <select id="selEtapa"></select></span>
+    <span class="grupo" id="grupoAnteriores"><label class="marca"><input type="checkbox" id="chkAnteriores"> incluir as etapas anteriores</label></span>
+    <span class="grupo" id="grupoComplexas" style="display:none"><label class="marca"><input type="checkbox" id="chkComplexas"> incluir sílabas complexas (ditongos, nasais, encontros…)</label></span>
+    <span class="grupo"><button id="btnCaixa" title="Trocar entre letra maiúscula e minúscula">ABC → abc</button></span>
+    <div class="info" id="info"></div>
+  </div>
+
+  <div class="abas">
+    <button id="abaFrases" class="ligado">✏️ Frases</button>
+    <button id="abaLivros">📚 Livrinhos</button>
+  </div>
+
+  <div id="telaFrases">
+    <div class="cartao">
+      <div class="contador" id="contFrase"></div>
+      <div class="frase" id="frase"></div>
+      <div class="controles">
+        <button id="btnAnt" title="Frase anterior (seta para a esquerda)">⬅️ Anterior</button>
+        <button id="btnLer" class="ler" title="Ouvir a frase">🔊 ler</button>
+        <button id="btnSil" title="Separar as sílabas com cores">✂️ mostrar sílabas</button>
+        <button id="btnSorte" title="Frase sorteada">🎲 sortear</button>
+        <button id="btnProx" title="Próxima frase (seta para a direita)">Próxima ➡️</button>
+      </div>
+      <p class="dica">Toque numa palavra (ou numa sílaba, com as sílabas à mostra) para ouvir só ela.</p>
+    </div>
+  </div>
+
+  <div id="telaLivros" style="display:none">
+    <div id="estante">
+      <div class="info" id="infoLivros"></div>
+      <div class="livros" id="livros"></div>
+      <p class="info"><label class="marca"><input type="checkbox" id="chkTodosLivros"> mostrar também os livrinhos de etapas mais adiantadas</label></p>
+    </div>
+    <div id="leitor" class="cartao leitor" style="display:none">
+      <div class="pagnum" id="pagNum"></div>
+      <div class="emoji" id="pagEmoji"></div>
+      <div class="titulo-livro" id="pagTitulo"></div>
+      <div class="frase" id="pagTexto"></div>
+      <div class="virar">
+        <button id="pagAnt" title="Página anterior (seta para a esquerda)">◀️ Voltar</button>
+        <button id="pagLer" class="ligado" title="Ouvir a página">🔊 ler</button>
+        <button id="pagSil" title="Separar as sílabas com cores">✂️ sílabas</button>
+        <button id="pagProx" title="Próxima página (seta para a direita)">Virar ▶️</button>
+      </div>
+      <div style="margin-top:10px">
+        <button id="btnEstante">📚 Outros livrinhos</button>
+        <select id="selImpressao" title="Formato da impressão">
+          <option value="2">2 páginas por folha (A4 deitada)</option>
+          <option value="4">4 páginas por folha (A4 em pé, menor)</option>
+        </select>
+        <button id="btnImprimir">🖨️ Imprimir livrinho</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+<script>
+(function(){
+  'use strict';
+  var CHAVE = 'leituradec_cfg';
+  var LIVRES = ['É', 'E', 'O', 'A', 'OS', 'AS'];
+  var LETRAS = 'A-ZÁÉÍÓÚÂÊÔÃÕÀÇ', MINUSC = 'a-záéíóúâêôãõàç';
+  var cfg = Sala.ler(CHAVE) || {};
+  if (!cfg.etapa) cfg.etapa = 'estudadas';
+  var dados = null, etapas = [], perm = {}, lista = [], pos = 0, livros = [], livro = null, pag = 0;
+  function $(id){ return document.getElementById(id); }
+  function gravar(){ Sala.gravar(CHAVE, cfg); }
+  function tokens(t){   // palavras (com hífens de sílaba) e o que fica entre elas
+    var re = new RegExp('([' + LETRAS + MINUSC + '-]+)|([^' + LETRAS + MINUSC + '-]+)', 'g'), m, r = [];
+    while ((m = re.exec(t))) r.push({pal: !!m[1], txt: m[0]});
+    return r;
+  }
+
+  // ---------- maiúsculas / minúsculas ----------
+  function ehNome(w){ return dados.nomes.indexOf(w.replace(/-/g, '')) >= 0; }
+  function ajustaCaixa(t){   // t vem em MAIÚSCULAS
+    if (!cfg.minusc) return t;
+    var r = '', inicio = true, tk = tokens(t);
+    for (var i = 0; i < tk.length; i++){
+      if (tk[i].pal){
+        var w = tk[i].txt.toLowerCase();
+        if (inicio || ehNome(tk[i].txt)) w = w.charAt(0).toUpperCase() + w.substring(1);
+        r += w; inicio = false;
+      } else { r += tk[i].txt; if (/[.!?…]/.test(tk[i].txt)) inicio = true; }
+    }
+    return r;
+  }
+  function paraFala(t){ return t.replace(/-/g, '').toLowerCase(); }
+
+  // ---------- desenha uma frase (campo s: sílabas separadas por hífen) ----------
+  function desenhar(caixa, s, comSil){
+    var orig = tokens(s), vis = tokens(ajustaCaixa(s)), html = '', idx = 0;
+    for (var i = 0; i < orig.length; i++){
+      var o = orig[i].txt, v = vis[i] ? vis[i].txt : o;
+      if (!orig[i].pal){ html += '<span class="pont">' + Sala.esc(v) + '</span>'; continue; }
+      var so = o.split('-'), sv = v.split('-');
+      html += '<span class="pal" data-fala="' + Sala.esc(paraFala(o)) + '">';
+      for (var k = 0; k < sv.length; k++){
+        if (comSil && k > 0) html += '<span class="hif">-</span>';
+        html += '<span class="sil' + (comSil ? ' s' + (idx++ % 3) : '') + '" data-sil="' + Sala.esc(paraFala(so[k] || '')) + '">' + Sala.esc(sv[k]) + '</span>';
+      }
+      html += '</span>';
+    }
+    caixa.innerHTML = html;
+    caixa.className = 'frase' + (comSil ? ' com-silabas' : '');
+  }
+  function tocarPalavra(ev){
+    var e = ev.target || ev.srcElement, silaba = null;
+    while (e && e !== this){
+      if (cfg.silabas && e.getAttribute && e.getAttribute('data-sil')) silaba = e.getAttribute('data-sil');
+      if (e.getAttribute && e.getAttribute('data-fala')){ Sala.falar(silaba || e.getAttribute('data-fala')); return; }
+      e = e.parentNode;
+    }
+  }
+
+  // ---------- decodificável com as famílias permitidas (mesmas regras de silabas.js) ----------
+  function cabe(s, fams, tipos){
+    var palavras = s.match(new RegExp('[' + LETRAS + '-]+', 'g')) || [];
+    for (var i = 0; i < palavras.length; i++){
+      var pal = palavras[i].replace(/-/g, '');
+      if (LIVRES.indexOf(pal) >= 0) continue;
+      var p = {palavra: pal, partes: palavras[i].split('-')};
+      var f = Silabas.familias(p), t = Silabas.tipos(p), j;
+      for (j = 0; j < f.length; j++) if (fams.indexOf(f[j]) < 0) return false;
+      for (j = 0; j < t.length; j++) if (tipos.indexOf(t[j]) < 0) return false;
+    }
+    return true;
+  }
+  function permEstudadas(){
+    var est = Silabas.estudadas().slice(), tipos = ['simples'];
+    if (est.indexOf('QU') >= 0 || est.indexOf('GU') >= 0) tipos.push('qugu');
+    if (est.indexOf('CH') >= 0 || est.indexOf('LH') >= 0 || est.indexOf('NH') >= 0) tipos.push('chlhnh');
+    if (cfg.complexas) tipos = tipos.concat(['ditongo', 'nasal', 'final', 'encontro', 'rrss']);
+    return {fam: est, tip: tipos};
+  }
+  function indiceEtapa(id){ for (var i = 0; i < etapas.length; i++) if (etapas[i].id === id) return i; return -1; }
+  function nomeCurto(e){ return e.nome.replace(/ \(.*$/, ''); }
+
+  // ---------- seletor de etapas ----------
+  function montarEtapas(){
+    var fam = [], tip = ['simples'], h = '<option value="estudadas">⭐ Até as famílias já estudadas pela turma</option>';
+    etapas.forEach(function(e, i){
+      e.familias.forEach(function(f){ fam.push(f); });
+      e.tipos.forEach(function(t){ tip.push(t); });
+      perm[e.id] = {fam: fam.slice(), tip: tip.slice()};
+      var rot = (i + 1) + '. ' + (e.tipos.length ? e.nome : 'Vogais + ' + fam.join(', '));
+      h += '<option value="' + e.id + '">' + Sala.esc(rot) + '</option>';
+    });
+    $('selEtapa').innerHTML = h;
+    if (cfg.etapa !== 'estudadas' && indiceEtapa(cfg.etapa) < 0) cfg.etapa = 'estudadas';
+    $('selEtapa').value = cfg.etapa;
+  }
+
+  function atualizarLista(){
+    var est = cfg.etapa === 'estudadas', info;
+    $('grupoAnteriores').style.display = est ? 'none' : '';
+    $('grupoComplexas').style.display = est ? '' : 'none';
+    $('chkAnteriores').checked = !!cfg.anteriores;
+    $('chkComplexas').checked = !!cfg.complexas;
+    lista = [];
+    if (est){
+      var p = permEstudadas();
+      etapas.forEach(function(e){ e.frases.forEach(function(f){ if (cabe(f.s, p.fam, p.tip)) lista.push(f); }); });
+      info = p.fam.length ? 'Famílias já estudadas: <span class="fams">' + Sala.esc(p.fam.join(' ')) + '</span> (e as vogais)' :
+        'A turma ainda não tem famílias marcadas como estudadas. Marque-as numa atividade de sílabas do painel (valem para todas) ou escolha uma etapa acima.';
+    } else {
+      var k = indiceEtapa(cfg.etapa), e = etapas[k];
+      for (var i = cfg.anteriores ? 0 : k; i <= k; i++) lista = lista.concat(etapas[i].frases);
+      var cx = etapas.filter(function(x, j){ return j <= k && x.tipos.length; }).map(nomeCurto);
+      info = 'Sílabas permitidas: vogais + <span class="fams">' + Sala.esc(perm[e.id].fam.join(' ')) + '</span>' +
+        (cx.length ? ' · e também: ' + Sala.esc(cx.join('; ')) : ' · só sílabas simples');
+    }
+    $('info').innerHTML = info;
+    if (pos >= lista.length) pos = 0;
+    mostrarFrase();
+    montarEstante();
+  }
+
+  // ---------- frases ----------
+  function mostrarFrase(){
+    var f = lista[pos];
+    $('btnSil').className = cfg.silabas ? 'ligado' : '';
+    $('btnCaixa').className = cfg.minusc ? 'ligado' : '';
+    $('btnCaixa').innerHTML = cfg.minusc ? 'abc → ABC' : 'ABC → abc';
+    var sem = !f;
+    $('btnAnt').disabled = $('btnProx').disabled = $('btnLer').disabled = $('btnSorte').disabled = sem;
+    if (sem){
+      $('frase').innerHTML = '<div class="vazio">Nenhuma frase para estas famílias ainda. Escolha uma etapa no menu acima.</div>';
+      $('contFrase').innerHTML = '';
+      return;
+    }
+    $('contFrase').innerHTML = 'Frase ' + (pos + 1) + ' de ' + lista.length;
+    desenhar($('frase'), f.s, cfg.silabas);
+  }
+  function andar(d){ if (!lista.length) return; pos = (pos + d + lista.length) % lista.length; mostrarFrase(); }
+  function sortear(){
+    if (lista.length < 2) return;
+    var n = pos; while (n === pos) n = Math.floor(Math.random() * lista.length);
+    pos = n; mostrarFrase();
+  }
+
+  // ---------- livrinhos ----------
+  function livroCabe(l){
+    if (cfg.etapa === 'estudadas'){
+      var p = permEstudadas();
+      for (var i = 0; i < l.paginas.length; i++) if (!cabe(l.paginas[i].s, p.fam, p.tip)) return false;
+      return cabe(l.ts || '', p.fam, p.tip);
+    }
+    return indiceEtapa(l.etapa) <= indiceEtapa(cfg.etapa);
+  }
+  function rotuloEtapa(id){
+    var k = indiceEtapa(id), e = etapas[k];
+    return 'Etapa ' + (k + 1) + ': ' + (e.tipos.length ? nomeCurto(e) : 'até ' + e.id);
+  }
+  var PUBLICO = {criancas: 'crianças', eja: 'EJA', todos: 'crianças e EJA'};
+  function montarEstante(){
+    var h = '', n = 0, todos = $('chkTodosLivros').checked;
+    livros.forEach(function(l, i){
+      var ok = livroCabe(l);
+      if (ok) n++;
+      if (!ok && !todos) return;
+      h += '<button class="livro' + (ok ? '' : ' fora') + '" data-i="' + i + '"><span class="capa">' + l.capa + '</span><span class="tit">' + Sala.esc(ajustaCaixa(l.titulo)) +
+        '</span><span class="eti">' + Sala.esc(rotuloEtapa(l.etapa)) + ' · ' + PUBLICO[l.publico] + ' · ' + l.paginas.length + ' páginas</span></button>';
+    });
+    $('livros').innerHTML = h || '<div class="vazio">Ainda não há livrinho só com estas famílias. Marque “mostrar também os livrinhos de etapas mais adiantadas” ou escolha uma etapa maior.</div>';
+    $('infoLivros').innerHTML = n + (n === 1 ? ' livrinho cabe' : ' livrinhos cabem') + ' nesta etapa. Toque num livrinho para ler página por página.';
+  }
+  function abrirLivro(i){
+    livro = livros[i]; pag = 0;
+    $('estante').style.display = 'none'; $('leitor').style.display = '';
+    mostrarPagina();
+  }
+  function mostrarPagina(){
+    var total = livro.paginas.length + 2;   // capa + páginas + fim
+    $('pagSil').className = cfg.silabas ? 'ligado' : '';
+    $('pagAnt').disabled = pag === 0; $('pagProx').disabled = pag === total - 1;
+    if (pag === 0 || pag === total - 1){
+      var capa = pag === 0;
+      $('pagNum').innerHTML = capa ? 'Capa' : 'Fim';
+      $('pagEmoji').innerHTML = capa ? livro.capa : '⭐';
+      $('pagTitulo').style.display = '';
+      $('pagTitulo').innerHTML = capa ? Sala.esc(ajustaCaixa(livro.titulo)) : (cfg.minusc ? 'Fim' : 'FIM');
+      $('pagTexto').innerHTML = ''; $('pagTexto').className = 'frase';
+    } else {
+      var p = livro.paginas[pag - 1];
+      $('pagNum').innerHTML = 'Página ' + pag + ' de ' + livro.paginas.length;
+      $('pagEmoji').innerHTML = p.emoji;
+      $('pagTitulo').style.display = 'none';
+      desenhar($('pagTexto'), p.s, cfg.silabas);
+    }
+  }
+  function lerPagina(){
+    if (!livro) return;
+    if (pag === 0) Sala.falar(paraFala(livro.titulo));
+    else if (pag > livro.paginas.length) Sala.falar('fim');
+    else Sala.falar(paraFala(livro.paginas[pag - 1].t));
+  }
+
+  // ---------- impressão: A4 deitada com 2 páginas ou A4 em pé com 4, com linhas de corte ----------
+  function imprimirLivro(){
+    if (!livro) return;
+    var quatro = $('selImpressao').value === '4', esc = Sala.esc, porFolha = quatro ? 4 : 2;
+    var pags = [{capa: true}];
+    livro.paginas.forEach(function(p, i){ pags.push({p: p, n: i + 1}); });
+    pags.push({fim: true});
+    while (pags.length % porFolha) pags.push({branco: true});
+    function miolo(x){
+      if (!x || x.branco) return '<div class="lv-dentro"><div class="lv-emoji" style="opacity:.25">✏️</div><div class="lv-texto" style="font-size:14px;color:#777;font-weight:normal">Desenhe aqui a parte de que você mais gostou.</div></div>';
+      if (x.capa) return '<div class="lv-dentro"><div class="lv-emoji">' + livro.capa + '</div><div class="lv-tit">' + esc(ajustaCaixa(livro.titulo)) + '</div>' +
+        '<div class="lv-nome">' + (cfg.minusc ? 'Nome' : 'NOME') + ': ______________________</div></div>';
+      if (x.fim) return '<div class="lv-dentro"><div class="lv-emoji">⭐</div><div class="lv-tit">' + (cfg.minusc ? 'Fim' : 'FIM') + '</div>' +
+        '<div class="lv-nome" style="font-size:12px;color:#777">' + esc(rotuloEtapa(livro.etapa)) + '</div></div>';
+      return '<div class="lv-dentro"><div class="lv-emoji">' + x.p.emoji + '</div><div class="lv-texto">' + esc(ajustaCaixa(x.p.t)) + '</div><div class="lv-num">' + x.n + '</div></div>';
+    }
+    var h = '<style>' +
+      '@page{size:A4 ' + (quatro ? 'portrait' : 'landscape') + ';margin:8mm}' +
+      '.lv-folha{width:100%;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid}' +
+      '.lv-quebra{page-break-after:always;height:0;overflow:hidden}' +
+      '.lv-folha td{border:1px dashed #888;vertical-align:middle;text-align:center;padding:0;height:' + (quatro ? '136mm' : '184mm') + '}' +
+      '.lv-dentro{padding:6mm}' +
+      '.lv-emoji{font-size:' + (quatro ? 64 : 110) + 'px;line-height:1.2}' +
+      '.lv-texto{font-size:' + (quatro ? 21 : 32) + 'px;font-weight:bold;margin-top:6mm;line-height:1.35;letter-spacing:1px}' +
+      '.lv-tit{font-size:' + (quatro ? 26 : 40) + 'px;font-weight:bold;margin-top:5mm}' +
+      '.lv-nome{font-size:16px;margin-top:10mm}' +
+      '.lv-num{font-size:13px;color:#555;margin-top:5mm}' +
+      '</style>', i, j;
+    for (i = 0; i < pags.length; i += porFolha){
+      if (i > 0) h += '<div class="lv-quebra"></div>';
+      h += '<table class="lv-folha">';
+      for (j = 0; j < porFolha; j += 2) h += '<tr><td>' + miolo(pags[i + j]) + '</td><td>' + miolo(pags[i + j + 1]) + '</td></tr>';
+      h += '</table>';
+    }
+    Sala.imprimir(h);
+    Sala.avisar('Recorte nas linhas tracejadas, ponha as páginas em ordem e grampeie.');
+  }
+
+  // ---------- eventos ----------
+  $('selEtapa').onchange = function(){ cfg.etapa = this.value; pos = 0; gravar(); atualizarLista(); };
+  $('chkAnteriores').onchange = function(){ cfg.anteriores = this.checked; pos = 0; gravar(); atualizarLista(); };
+  $('chkComplexas').onchange = function(){ cfg.complexas = this.checked; pos = 0; gravar(); atualizarLista(); };
+  $('chkTodosLivros').onchange = montarEstante;
+  $('btnCaixa').onclick = function(){ cfg.minusc = !cfg.minusc; gravar(); mostrarFrase(); montarEstante(); if (livro) mostrarPagina(); };
+  $('btnSil').onclick = $('pagSil').onclick = function(){ cfg.silabas = !cfg.silabas; gravar(); mostrarFrase(); if (livro) mostrarPagina(); };
+  $('btnAnt').onclick = function(){ andar(-1); };
+  $('btnProx').onclick = function(){ andar(1); };
+  $('btnSorte').onclick = sortear;
+  $('btnLer').onclick = function(){ if (lista[pos]) Sala.falar(paraFala(lista[pos].t)); };
+  $('frase').onclick = tocarPalavra;
+  $('pagTexto').onclick = tocarPalavra;
+  $('pagAnt').onclick = function(){ if (livro && pag > 0){ pag--; mostrarPagina(); } };
+  $('pagProx').onclick = function(){ if (livro && pag < livro.paginas.length + 1){ pag++; mostrarPagina(); } };
+  $('pagLer').onclick = lerPagina;
+  $('btnEstante').onclick = function(){ livro = null; $('leitor').style.display = 'none'; $('estante').style.display = ''; montarEstante(); };
+  $('btnImprimir').onclick = imprimirLivro;
+  $('livros').onclick = function(ev){
+    var e = ev.target || ev.srcElement;
+    while (e && e !== this){ if (e.getAttribute && e.getAttribute('data-i') !== null){ abrirLivro(+e.getAttribute('data-i')); return; } e = e.parentNode; }
+  };
+  function aba(qual){
+    cfg.aba = qual; gravar();
+    $('abaFrases').className = qual === 'frases' ? 'ligado' : '';
+    $('abaLivros').className = qual === 'livros' ? 'ligado' : '';
+    $('telaFrases').style.display = qual === 'frases' ? '' : 'none';
+    $('telaLivros').style.display = qual === 'livros' ? '' : 'none';
+  }
+  $('abaFrases').onclick = function(){ aba('frases'); };
+  $('abaLivros').onclick = function(){ aba('livros'); };
+  document.onkeydown = function(ev){
+    var t = ev.target || ev.srcElement;
+    if (t && (t.tagName === 'SELECT' || t.tagName === 'INPUT')) return;
+    var k = ev.keyCode;
+    if (cfg.aba === 'livros'){
+      if (!livro) return;
+      if (k === 39) $('pagProx').onclick(); else if (k === 37) $('pagAnt').onclick();
+    } else if (k === 39) andar(1); else if (k === 37) andar(-1);
+  };
+  Sala.botaoSom($('btnSom'));
+
+  // ---------- carregar ----------
+  var x = new XMLHttpRequest();
+  x.open('GET', 'dados/leitura-decodificavel.json', true);
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    try { dados = JSON.parse(x.responseText); } catch (e) { dados = null; }
+    if (!dados){ $('frase').innerHTML = '<div class="vazio">Não consegui abrir as frases (dados/leitura-decodificavel.json).</div>'; return; }
+    etapas = dados.etapas; livros = dados.livrinhos;
+    montarEtapas();
+    aba(cfg.aba === 'livros' ? 'livros' : 'frases');
+    atualizarLista();
+  };
+  x.send();
+})();
+</script>
+</body>
+</html>

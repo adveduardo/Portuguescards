@@ -292,6 +292,8 @@ AV.prepararSeletorJson = ({tipo, tipos, select, botaoAbrir, input, aoCarregar: a
       }
       select.value = pedido;
     }
+    // jogo.html?usar=local: abre o JSON guardado neste navegador (ex.: gerado no Banco da alfabetização)
+    if (new URLSearchParams(location.search).get('usar') === 'local' && select.querySelector('option[value="__local"]')) select.value = '__local';
     if (select.options.length) select.onchange();
   });
   // JSON aberto do computador ou colado: fica guardado neste navegador como "📂 ..."

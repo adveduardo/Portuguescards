@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Começa igual, termina igual</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2b2550;background:#f4f6fb}
+  .palco{min-height:100vh;padding:10px 12px 30px}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:28px;color:#2d4a8a}
+  h1 small{display:block;font-size:14px;font-weight:normal;color:#5d6785}
+  h2{font-size:19px;margin:4px 0 8px;color:#2d4a8a}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:12px;color:#2b2550;background:#fff;padding:9px 13px;margin:3px;font-size:16px;box-shadow:0 3px 0 rgba(43,37,80,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(43,37,80,.15)}
+  button[disabled]{opacity:.45;cursor:default}
+  button.on{background:#2d4a8a;color:#fff}
+  button.principal{background:#1d7a4a;color:#fff;font-size:20px;padding:12px 22px}
+  select{font:inherit;font-size:16px;padding:7px 9px;border:2px solid #d8deec;border-radius:10px;background:#fff;color:#2b2550;max-width:100%}
+  label{font-size:16px;margin:4px 10px 4px 0;display:inline-block}
+  .cartao{background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;box-shadow:0 2px 6px rgba(43,37,80,.06)}
+  .dica{font-size:14px;color:#5d6785;margin:4px 0}
+  .aviso{color:#a0410d;font-weight:bold}
+  .barra{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin:6px 0}
+  .modos{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  .modos button{-webkit-flex:1 1 220px;flex:1 1 220px;text-align:left;padding:12px 14px;border:3px solid transparent;font-size:18px}
+  .modos button small{display:block;font-weight:normal;font-size:14px;color:#5d6785;margin-top:3px}
+  .modos button.on{background:#e6edff;color:#2b2550;border-color:#2d4a8a}
+  .modos button[disabled] small{color:#a0410d}
+  .tela{display:none}
+  .tela.ativa{display:block}
+
+  /* jogo */
+  .equipes{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin:2px 0 6px}
+  .eq{margin:3px 6px;padding:6px 16px;border-radius:14px;color:#fff;font-weight:bold;font-size:22px;opacity:.55;border:4px solid transparent}
+  .eq.vez{opacity:1;border-color:#2b2550;-webkit-transform:scale(1.06);transform:scale(1.06)}
+  .eq b{font-size:26px;margin-left:8px}
+  .info{text-align:center;font-size:20px;color:#5d6785;margin:2px 0}
+  .info b{color:#2b2550}
+  .pergunta{text-align:center;font-size:30px;font-weight:bold;margin:6px 0}
+  .zonaModelo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:4px 0 8px}
+  .modelo{background:#fff8d6;border:5px solid #f5b700;border-radius:24px;padding:4px 26px;text-align:center;cursor:pointer;margin:4px 10px;box-shadow:0 5px 0 rgba(43,37,80,.12)}
+  .modelo .emo{font-size:90px;font-size:10vh;line-height:1.15;display:block}
+  .cartas{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;max-width:1300px;margin:0 auto}
+  .carta{width:30%;max-width:330px;min-width:140px;margin:6px 8px;padding:6px 6px 8px;border-radius:24px;background:#fff;border:6px solid #fff;position:relative;text-align:center;
+    box-shadow:0 6px 0 rgba(43,37,80,.15);-webkit-transition:-webkit-transform .15s;transition:transform .15s}
+  .cartas.n4 .carta{width:22%}
+  .carta .emo{font-size:90px;font-size:11vh;line-height:1.2;display:block;font-weight:normal}
+  .carta.sel{border-color:#2d6be0;background:#e6efff;-webkit-transform:translateY(-6px);transform:translateY(-6px)}
+  .carta.certa{border-color:#1d7a4a;background:#d5f0df}
+  .carta.errada{border-color:#c0392b;background:#ffe1dc;opacity:.75;-webkit-animation:treme .4s;animation:treme .4s}
+  .carta.faltou{border-color:#e08a00;border-style:dashed;background:#fff4e0}
+  .carta .marca{position:absolute;right:10px;top:6px;font-size:34px}
+  @-webkit-keyframes treme{25%{-webkit-transform:translateX(-8px)}75%{-webkit-transform:translateX(8px)}}
+  @keyframes treme{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .pal{display:block;font-size:34px;font-weight:bold;letter-spacing:2px;margin-top:2px;color:#2b2550}
+  .modelo .pal{font-size:40px}
+  .pal.longa{font-size:26px;letter-spacing:0}
+  .modelo .pal.longa{font-size:32px}
+  .pal .hl{background:#ffd43b;border-radius:8px;padding:0 4px;color:#2b2550}
+  .pal .sep{color:#9aa3bd;margin:0 1px}
+  body.semEscrita .pal{display:none}
+  body.jogando .topo{display:none}
+  .pergunta.rot{margin:0 8px;font-size:26px}
+  .feedback{text-align:center;font-size:28px;font-weight:bold;min-height:40px;margin:6px 0}
+  .feedback.bom{color:#1d7a4a}
+  .feedback.ruim{color:#c0392b}
+  .acoes button{font-size:20px;padding:12px 18px}
+
+  /* fim */
+  .ranking{max-width:640px;margin:10px auto}
+  .lugar{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:#fff;border-radius:16px;margin:8px 0;padding:10px 16px;font-size:26px;font-weight:bold;box-shadow:0 3px 0 rgba(43,37,80,.12)}
+  .lugar .pos{width:80px;font-size:30px}
+  .lugar .nome{-webkit-box-flex:1;-webkit-flex:1;flex:1;padding:4px 12px;border-radius:10px;color:#fff}
+  .lugar .pts{margin-left:14px;white-space:nowrap}
+  .grande{text-align:center;font-size:40px;font-weight:bold;margin:20px 0 6px;color:#2d4a8a}
+  @media (max-width:700px){
+    .carta,.cartas.n4 .carta{width:44%;min-width:0;margin:5px}
+    .carta .emo,.modelo .emo{font-size:64px}
+    .pal,.pal.longa{font-size:20px;letter-spacing:0}
+    .modelo .pal,.modelo .pal.longa{font-size:24px}
+    .pergunta{font-size:22px}
+    .eq{font-size:17px;padding:4px 10px}
+  }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+</head>
+<body>
+<div class="palco">
+  <div class="topo">
+    <h1>🔊 Começa igual, termina igual<small>Consciência fonológica: ouvir e comparar sílabas com figuras.</small></h1>
+    <button type="button" id="bSom"></button>
+  </div>
+
+  <section id="tConfig" class="tela ativa">
+    <div class="cartao">
+      <h2>1. Escolha o jogo</h2>
+      <div class="modos" id="modos"></div>
+    </div>
+    <div class="cartao">
+      <h2>2. Palavras</h2>
+      <label>Família da sílaba: <select id="selFam"></select></label>
+      <label><input type="checkbox" id="chkEst"> Só famílias já estudadas</label>
+      <div class="dica" id="infoEst"></div>
+      <div class="dica" id="infoQtd"></div>
+    </div>
+    <div class="cartao">
+      <h2>3. Quem joga</h2>
+      <label>Equipes: <select id="selEquipes"><option value="0">A turma toda junta</option><option value="2">2 equipes</option><option value="3">3 equipes</option><option value="4">4 equipes</option></select></label>
+      <label><span id="rotRodadas">Rodadas</span>: <select id="selRodadas"><option value="5">5</option><option value="8">8</option><option value="12">12</option></select></label>
+      <label id="rotFiguras">Figuras por rodada: <select id="selFiguras"><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+      <br>
+      <label><input type="checkbox" id="chkEscrita"> Mostrar a palavra escrita (com a sílaba destacada)</label>
+      <label><input type="checkbox" id="chkMin"> Letra minúscula</label>
+      <p class="dica">Toque numa figura para ouvir a palavra e marcá-la. Depois, toque em “Conferir”. Acertou de primeira: ⭐⭐. Acertou depois: ⭐.</p>
+    </div>
+    <div class="barra"><button type="button" id="bComecar" class="principal">▶️ Começar</button></div>
+  </section>
+
+  <section id="tJogo" class="tela">
+    <div class="equipes" id="placar"></div>
+    <div class="info" id="info"></div>
+    <div class="pergunta" id="pergunta"></div>
+    <div class="zonaModelo" id="zonaModelo"></div>
+    <div class="cartas" id="cartas"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="barra acoes">
+      <button type="button" id="bOuvir">🔊 De novo</button>
+      <button type="button" id="bConferir" class="principal">✅ Conferir</button>
+      <button type="button" id="bResposta">👀 Mostrar resposta</button>
+      <button type="button" id="bProxima" class="principal">➡️ Próxima</button>
+    </div>
+    <div class="barra">
+      <button type="button" id="bEscrita">🔤 Palavra escrita</button>
+      <button type="button" id="bCaixa">abc</button>
+      <button type="button" id="bSom2"></button>
+      <button type="button" id="bSair">⏹️ Terminar</button>
+    </div>
+  </section>
+
+  <section id="tFim" class="tela">
+    <div class="grande" id="fimTitulo"></div>
+    <div class="ranking" id="ranking"></div>
+    <div class="barra">
+      <button type="button" id="bDeNovo" class="principal">🔁 Jogar de novo</button>
+      <button type="button" id="bOpcoes">⚙️ Mudar as opções</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var CHAVE = 'comecaIgual_cfg';
+  var MODOS = [
+    {id: 'comeca', nome: '🔊 Começa com a mesma sílaba', desc: 'Toque em todas as figuras que começam como o modelo (RA-TO, RÁ-DIO).', perg: 'Quais começam com a mesma sílaba?', rot: 'Começa como:'},
+    {id: 'termina', nome: '🎵 Termina com a mesma sílaba', desc: 'Rima silábica: toque nas que terminam como o modelo (GA-TO, PA-TO).', perg: 'Quais terminam com a mesma sílaba?', rot: 'Termina como:'},
+    {id: 'intruso', nome: '🔍 Qual é o intruso?', desc: 'Três figuras começam igual; uma não. Toque na diferente.', perg: 'Qual não começa igual às outras?', rot: ''},
+    {id: 'meio', nome: '🎯 Mesma sílaba no meio', desc: 'Toque nas que têm a sílaba do meio do modelo no meio (CA-MI-SA, FA-MÍ-LIA).', perg: 'Quais têm a mesma sílaba no meio?', rot: 'No meio, como:'}
+  ];
+  var CORES = ['#2d6be0', '#c0392b', '#1d7a4a', '#b8860b'];
+  var NOMES_EQ = ['Equipe Azul', 'Equipe Vermelha', 'Equipe Verde', 'Equipe Amarela'];
+  var MAX_TENTATIVAS = 3;
+
+  var salvo = Sala.ler(CHAVE) || {};
+  var cfg = {
+    modo: salvo.modo || 'comeca', familia: salvo.familia || '', estudadas: !!salvo.estudadas,
+    rodadas: salvo.rodadas || 8, figuras: salvo.figuras || 5, equipes: salvo.equipes || 0,
+    escrita: salvo.escrita !== false, min: !!salvo.min
+  };
+  var banco = [], jogo = null;
+  function $(id){ return document.getElementById(id); }
+  function gravar(){ Sala.gravar(CHAVE, cfg); }
+  function caixa(t){ return cfg.min ? String(t).toLowerCase() : String(t).toUpperCase(); }
+  function sorteio(n){ return Math.floor(Math.random() * n); }
+
+  // ---------- comparação de sílabas ----------
+  // Ignora acento agudo, grave e circunflexo (PÁ = PA, BÊ = BE). Mantém Ç, Ã e Õ, que mudam o som (ÇA ≠ CA, MÃ ≠ MA).
+  // Dígrafos ficam como estão na grafia: CHA ≠ CA, NHO ≠ NO, QUE ≠ QUE só quando iguais.
+  var TIRA = {'Á': 'A', 'À': 'A', 'Â': 'A', 'É': 'E', 'Ê': 'E', 'Í': 'I', 'Ó': 'O', 'Ô': 'O', 'Ú': 'U', 'Ü': 'U'};
+  function norm(s){ s = String(s || '').toUpperCase(); var r = '', i; for (i = 0; i < s.length; i++) r += TIRA[s.charAt(i)] || s.charAt(i); return r; }
+
+  function famDe(sil){ return Silabas.familiaDe(sil); }   // null = começa com vogal
+  function famOk(sil, estudadas){
+    var f = famDe(sil);
+    if (cfg.familia){
+      if (cfg.familia === 'VOG'){ if (f !== null) return false; }
+      else if (f !== cfg.familia) return false;
+    }
+    if (estudadas && f !== null && estudadas.indexOf(f) < 0) return false;
+    return true;
+  }
+
+  // posições que contam em cada modo
+  function posicoes(p, modo){
+    var n = p.n, L = n.length;
+    if (modo === 'termina') return [L - 1];
+    if (modo === 'meio'){ var r = [], i; for (i = 1; i < L - 1; i++) r.push(i); return r; }
+    return [0];
+  }
+  function temChave(p, modo, k){
+    var ps = posicoes(p, modo), i;
+    for (i = 0; i < ps.length; i++) if (p.n[ps[i]] === k) return true;
+    return false;
+  }
+  function chaveModelo(p, modo){
+    if (modo === 'meio') return p.n.length === 3 ? 1 : -1;
+    if (modo === 'termina') return p.n.length - 1;
+    return 0;
+  }
+
+  // grupos possíveis com os filtros atuais: {chave: {k, sil, membros:[...], modelos:[...]}}
+  function grupos(modo){
+    var est = cfg.estudadas ? Silabas.estudadas() : null, g = {}, lista = [], i, j, p, ps, k;
+    for (i = 0; i < banco.length; i++){
+      p = banco[i];
+      if (modo === 'meio' && p.n.length < 3) continue;
+      ps = posicoes(p, modo);
+      for (j = 0; j < ps.length; j++){
+        k = p.n[ps[j]];
+        if (!g[k]){ g[k] = {k: k, sil: p.partes[ps[j]], membros: [], modelos: [], emos: {}}; }
+        if (g[k].membros.indexOf(p) < 0 && !g[k].emos[p.imagem]){ g[k].membros.push(p); g[k].emos[p.imagem] = 1; }
+      }
+      j = chaveModelo(p, modo);
+      if (j >= 0){ k = p.n[j]; if (g[k] && g[k].membros.indexOf(p) >= 0) g[k].modelos.push(p); }
+    }
+    var minimo = modo === 'intruso' ? 3 : 2;
+    for (k in g) if (g.hasOwnProperty(k)){
+      if (g[k].membros.length < minimo) continue;
+      if (modo !== 'intruso' && !g[k].modelos.length) continue;
+      if (!famOk(g[k].sil, est)) continue;
+      lista.push(g[k]);
+    }
+    return lista;
+  }
+
+  // ---------- geração das rodadas ----------
+  function parecido(p, modo, gr){
+    // distrator "difícil": mesma letra inicial na sílaba comparada (CA × CO) ou mesma vogal final (TO × LO)
+    var ps = posicoes(p, modo), i, s;
+    for (i = 0; i < ps.length; i++){
+      s = p.n[ps[i]];
+      if (modo === 'termina'){ if (s.slice(-1) === gr.k.slice(-1)) return true; }
+      else if (s.charAt(0) === gr.k.charAt(0)) return true;
+    }
+    return false;
+  }
+  function distratores(modo, gr, qtd, usados, emos){
+    var cand = banco.filter(function(p){
+      if (emos[p.imagem] || usados.indexOf(p) >= 0) return false;
+      if (modo === 'meio'){ if (p.n.length < 3 || p.n.indexOf(gr.k) >= 0) return false; }
+      else if (temChave(p, modo, gr.k)) return false;
+      if (modo === 'intruso' && p.n[0].indexOf(gr.k) === 0) return false;   // no intruso, evita CAR-RO junto de CA-SA (diferentes, mas confundem quem está começando)
+      return true;
+    });
+    var dificeis = Sala.embaralhar(cand.filter(function(p){ return parecido(p, modo, gr); }));
+    var outros = Sala.embaralhar(cand.filter(function(p){ return !parecido(p, modo, gr); }));
+    var quero = Math.ceil(qtd / 2), r = [], fila, i;
+    fila = dificeis.slice(0, quero).concat(outros).concat(dificeis.slice(quero));
+    for (i = 0; i < fila.length && r.length < qtd; i++){
+      if (emos[fila[i].imagem]) continue;
+      emos[fila[i].imagem] = 1; r.push(fila[i]);
+    }
+    return r;
+  }
+  function gerarRodada(modo, gr){
+    var emos = {}, cartas = [], certos, d, modelo = null, membros, c, i;
+    if (modo === 'intruso'){
+      membros = Sala.embaralhar(gr.membros).slice(0, 3);
+      membros.forEach(function(p){ emos[p.imagem] = 1; });
+      d = distratores(modo, gr, 1, membros, emos);
+      if (d.length < 1) return null;
+      for (i = 0; i < 3; i++) cartas.push({p: membros[i], certa: false});
+      cartas.push({p: d[0], certa: true});
+    } else {
+      modelo = gr.modelos[sorteio(gr.modelos.length)];
+      emos[modelo.imagem] = 1;
+      membros = Sala.embaralhar(gr.membros.filter(function(p){ return p !== modelo && p.imagem !== modelo.imagem; }));
+      if (!membros.length) return null;
+      var n = cfg.figuras;
+      c = 1 + sorteio(Math.min(3, membros.length, n - 1));
+      certos = membros.slice(0, c);
+      certos.forEach(function(p){ emos[p.imagem] = 1; });
+      d = distratores(modo, gr, n - c, certos.concat([modelo]), emos);
+      if (d.length < n - c) return null;
+      certos.forEach(function(p){ cartas.push({p: p, certa: true}); });
+      d.forEach(function(p){ cartas.push({p: p, certa: false}); });
+    }
+    return {modo: modo, k: gr.k, modelo: modelo, cartas: Sala.embaralhar(cartas)};
+  }
+  function gerarTodas(total){
+    var gs = Sala.embaralhar(grupos(cfg.modo)), r = [], i = 0, tent = 0, rod, usadosModelo = {};
+    while (r.length < total && gs.length && tent < total * 20){
+      var gr = gs[i % gs.length]; i++; tent++;
+      rod = gerarRodada(cfg.modo, gr);
+      if (!rod) continue;
+      if (rod.modelo && usadosModelo[rod.modelo.palavra] && tent < total * 10) continue;
+      if (rod.modelo) usadosModelo[rod.modelo.palavra] = 1;
+      r.push(rod);
+      if (i % gs.length === 0) gs = Sala.embaralhar(gs);
+    }
+    return r;
+  }
+
+  // ---------- configuração ----------
+  function desenharModos(){
+    var h = '';
+    MODOS.forEach(function(m){
+      var n = grupos(m.id).length;
+      h += '<button type="button" data-m="' + m.id + '"' + (cfg.modo === m.id ? ' class="on"' : '') + (n ? '' : ' disabled') + '>' + m.nome +
+        '<small>' + (n ? Sala.esc(m.desc) : 'Sem palavras suficientes com estes filtros.') + '</small></button>';
+    });
+    $('modos').innerHTML = h;
+  }
+  function atualizarConfig(){
+    var est = Silabas.estudadas();
+    $('infoEst').innerHTML = est.length ? 'Famílias estudadas: ' + Sala.esc(est.join(', ')) + ' (e as vogais). O filtro vale para a sílaba comparada.' :
+      '<span class="aviso">Nenhuma família foi marcada como estudada ainda (ferramenta “Famílias já estudadas”). Valem só as vogais.</span>';
+    desenharModos();
+    var n = grupos(cfg.modo).length;
+    $('infoQtd').innerHTML = n ? 'Sílabas diferentes disponíveis neste jogo: <b>' + n + '</b>.' + (n < 4 ? ' <span class="aviso">Poucas: algumas vão se repetir.</span>' : '') :
+      '<span class="aviso">Não há palavras suficientes com estes filtros. Escolha outra família ou desmarque “Só famílias já estudadas”.</span>';
+    $('bComecar').disabled = !n;
+    $('rotFiguras').style.display = cfg.modo === 'intruso' ? 'none' : '';
+    $('rotRodadas').innerHTML = cfg.equipes ? 'Rodadas por equipe' : 'Rodadas';
+    gravar();
+  }
+  function montarConfig(){
+    var h = '<option value="">Todas</option><option value="VOG">Vogais (A, E, I, O, U)</option>';
+    Silabas.FAMILIAS.forEach(function(f){ h += '<option value="' + f + '">' + f + '</option>'; });
+    $('selFam').innerHTML = h;
+    $('selFam').value = cfg.familia;
+    $('chkEst').checked = cfg.estudadas;
+    $('selEquipes').value = String(cfg.equipes);
+    $('selRodadas').value = String(cfg.rodadas);
+    $('selFiguras').value = String(cfg.figuras);
+    $('chkEscrita').checked = cfg.escrita;
+    $('chkMin').checked = cfg.min;
+    $('modos').onclick = function(e){
+      var b = e.target; while (b && b !== this && !b.getAttribute('data-m')) b = b.parentNode;
+      if (!b || b === this || b.disabled) return;
+      cfg.modo = b.getAttribute('data-m'); atualizarConfig();
+    };
+    $('selFam').onchange = function(){ cfg.familia = this.value; atualizarConfig(); };
+    $('chkEst').onchange = function(){ cfg.estudadas = this.checked; atualizarConfig(); };
+    $('selEquipes').onchange = function(){ cfg.equipes = +this.value; atualizarConfig(); };
+    $('selRodadas').onchange = function(){ cfg.rodadas = +this.value; gravar(); };
+    $('selFiguras').onchange = function(){ cfg.figuras = +this.value; gravar(); };
+    $('chkEscrita').onchange = function(){ cfg.escrita = this.checked; gravar(); };
+    $('chkMin').onchange = function(){ cfg.min = this.checked; gravar(); };
+    atualizarConfig();
+  }
+
+  // ---------- jogo ----------
+  function tela(id){ if (id !== 'tJogo') document.body.className = ''; Sala.botaoSom($('bSom')); Sala.botaoSom($('bSom2')); ['tConfig', 'tJogo', 'tFim'].forEach(function(t){ $(t).className = 'tela' + (t === id ? ' ativa' : ''); }); window.scrollTo(0, 0); }
+  function modoAtual(){ for (var i = 0; i < MODOS.length; i++) if (MODOS[i].id === jogo.modo) return MODOS[i]; return MODOS[0]; }
+
+  function comecar(){
+    if (!grupos(cfg.modo).length){ Sala.avisar('Não há palavras suficientes com estes filtros.'); return; }
+    var total = cfg.rodadas * (cfg.equipes || 1);
+    var rodadas = gerarTodas(total);
+    if (!rodadas.length){ Sala.avisar('Não consegui montar rodadas com estes filtros.'); return; }
+    var pontos = [], i;
+    for (i = 0; i < (cfg.equipes || 1); i++) pontos.push(0);
+    jogo = {modo: cfg.modo, rodadas: rodadas, atual: -1, pontos: pontos, max: rodadas.length * 2};
+    tela('tJogo');
+    proxima();
+  }
+
+  function palavraHtml(p, destaque){
+    var h = '', i;
+    for (i = 0; i < p.partes.length; i++){
+      if (i) h += '<span class="sep">-</span>';
+      h += destaque.indexOf(i) >= 0 ? '<span class="hl">' + Sala.esc(caixa(p.partes[i])) + '</span>' : Sala.esc(caixa(p.partes[i]));
+    }
+    return '<span class="pal' + (p.palavra.length > 8 ? ' longa' : '') + '">' + h + '</span>';
+  }
+  function destaques(p, rod){
+    if (rod.modo === 'intruso') return [0];
+    var ps = posicoes(p, rod.modo), r = [], i;
+    for (i = 0; i < ps.length; i++) if (p.n[ps[i]] === rod.k) r.push(ps[i]);
+    if (!r.length && rod.modo !== 'meio') r = ps.slice(0, 1);   // distrator: destaca a sílaba comparada
+    return r;
+  }
+  function falarPalavra(p){ Sala.falar(p.palavra.toLowerCase()); }
+  function falarRodada(){
+    var rod = jogo && jogo.rodadas[jogo.atual];
+    if (!rod || !$('tJogo').className.match(/ativa/)) return;
+    if (rod.modelo) falarPalavra(rod.modelo);
+    else Sala.falar(rod.cartas.map(function(c){ return c.p.palavra.toLowerCase(); }).join(', '));
+  }
+
+  function desenharPlacar(){
+    var h = '', i, n = jogo.pontos.length;
+    if (n === 1) h = '<div class="eq vez" style="background:#2d4a8a">Turma <b>' + jogo.pontos[0] + ' ⭐</b></div>';
+    else for (i = 0; i < n; i++) h += '<div class="eq' + (i === vez() ? ' vez' : '') + '" style="background:' + CORES[i] + '">' + NOMES_EQ[i] + ' <b>' + jogo.pontos[i] + ' ⭐</b></div>';
+    $('placar').innerHTML = h;
+  }
+  function vez(){ return jogo.pontos.length > 1 ? jogo.atual % jogo.pontos.length : 0; }
+
+  function desenharRodada(){
+    var rod = jogo.rodadas[jogo.atual], m = modoAtual(), h = '';
+    document.body.className = 'jogando' + (cfg.escrita ? '' : ' semEscrita');
+    $('bEscrita').className = cfg.escrita ? 'on' : '';
+    $('bCaixa').innerHTML = cfg.min ? 'ABC' : 'abc';
+    $('info').innerHTML = 'Rodada <b>' + (jogo.atual + 1) + '</b> de ' + jogo.rodadas.length + (jogo.pontos.length > 1 ? ' · vez da <b style="color:' + CORES[vez()] + '">' + NOMES_EQ[vez()] + '</b>' : '');
+    $('pergunta').innerHTML = Sala.esc(m.perg);
+    if (rod.modelo){
+      $('zonaModelo').innerHTML = '<div class="pergunta rot">' + Sala.esc(m.rot) + '</div><div class="modelo" id="modeloCarta" title="Ouvir de novo"><span class="emo">' + rod.modelo.imagem + '</span>' +
+        palavraHtml(rod.modelo, destaques(rod.modelo, rod)) + '</div>';
+      $('modeloCarta').onclick = falarRodada;
+    } else $('zonaModelo').innerHTML = '';
+    rod.cartas.forEach(function(c, i){
+      var cl = 'carta' + (c.sel ? ' sel' : '') + (c.estado ? ' ' + c.estado : ''), marca = '';
+      if (c.estado === 'certa') marca = '✅'; else if (c.estado === 'errada') marca = '❌'; else if (c.estado === 'faltou') marca = '👉';
+      h += '<button type="button" class="' + cl + '" data-i="' + i + '"' + (rod.fim || c.estado === 'errada' ? ' disabled' : '') + '>' +
+        (marca ? '<span class="marca">' + marca + '</span>' : '') + '<span class="emo">' + c.p.imagem + '</span>' + palavraHtml(c.p, destaques(c.p, rod)) + '</button>';
+    });
+    $('cartas').className = 'cartas n' + rod.cartas.length;
+    $('cartas').innerHTML = h;
+    $('bConferir').style.display = rod.fim ? 'none' : '';
+    $('bResposta').style.display = rod.fim ? 'none' : '';
+    $('bProxima').style.display = rod.fim ? '' : 'none';
+    $('bProxima').innerHTML = jogo.atual + 1 >= jogo.rodadas.length ? '🏁 Ver o resultado' : '➡️ Próxima';
+    $('bConferir').disabled = !rod.cartas.some(function(c){ return c.sel; });
+    desenharPlacar();
+  }
+
+  function proxima(){
+    jogo.atual++;
+    if (jogo.atual >= jogo.rodadas.length){ fim(); return; }
+    var rod = jogo.rodadas[jogo.atual];
+    rod.tent = 0; rod.fim = false;
+    rod.cartas.forEach(function(c){ c.sel = false; c.estado = ''; });
+    $('feedback').innerHTML = ''; $('feedback').className = 'feedback';
+    desenharRodada();
+    setTimeout(falarRodada, 250);
+  }
+
+  function tocarCarta(i){
+    var rod = jogo.rodadas[jogo.atual], c = rod.cartas[i];
+    if (!c || rod.fim || c.estado === 'errada') return;
+    falarPalavra(c.p);
+    if (rod.modo === 'intruso'){ var era = c.sel; rod.cartas.forEach(function(x){ x.sel = false; }); c.sel = !era; }
+    else c.sel = !c.sel;
+    $('feedback').innerHTML = ''; $('feedback').className = 'feedback';
+    desenharRodada();
+  }
+
+  function feedback(t, bom){ $('feedback').innerHTML = t; $('feedback').className = 'feedback ' + (bom ? 'bom' : 'ruim'); }
+
+  function encerrar(estrelas){
+    var rod = jogo.rodadas[jogo.atual];
+    rod.fim = true; rod.estrelas = estrelas;
+    rod.cartas.forEach(function(c){
+      if (c.certa) c.estado = c.sel ? 'certa' : 'faltou';
+      else if (c.estado !== 'errada') c.estado = '';
+      c.sel = false;
+    });
+    if (estrelas) jogo.pontos[vez()] += estrelas;
+    desenharRodada();
+  }
+
+  function conferir(){
+    var rod = jogo.rodadas[jogo.atual], erradas = 0, faltam = 0;
+    if (rod.fim) return;
+    rod.cartas.forEach(function(c){ if (c.sel && !c.certa) erradas++; if (!c.sel && c.certa) faltam++; });
+    if (!erradas && !faltam){
+      var est = rod.tent === 0 ? 2 : 1;
+      Sala.plim();
+      if (!window.PAINEL_CALMO && est === 2) Sala.confete(40);
+      feedback(rod.tent === 0 ? 'Muito bem! De primeira! ⭐⭐' : 'Isso mesmo! ⭐', true);
+      encerrar(est);
+      return;
+    }
+    rod.tent++;
+    Sala.tom(220, 0.25, 0, 'triangle'); Sala.tom(175, 0.35, 0.18, 'triangle');
+    rod.cartas.forEach(function(c){ if (c.sel && !c.certa){ c.estado = 'errada'; c.sel = false; } });
+    if (rod.tent >= MAX_TENTATIVAS){
+      feedback('Vamos ver a resposta juntos.', false);
+      encerrar(0);
+      return;
+    }
+    var t;
+    if (rod.modo === 'intruso') t = 'Não é essa. Ouça de novo e tente outra vez!';
+    else if (erradas && faltam) t = 'Ainda não. Tem figura errada e falta encontrar outra.';
+    else if (erradas) t = erradas > 1 ? 'Quase! Essas não combinam. Tente de novo.' : 'Quase! Essa não combina. Tente de novo.';
+    else t = faltam > 1 ? 'Muito bem até aqui! Ainda faltam ' + faltam + ' figuras.' : 'Muito bem até aqui! Ainda falta 1 figura.';
+    feedback(t, false);
+    desenharRodada();
+  }
+
+  function mostrarResposta(){
+    var rod = jogo.rodadas[jogo.atual];
+    if (rod.fim) return;
+    rod.cartas.forEach(function(c){ c.sel = false; });
+    feedback(rod.modo === 'intruso' ? 'O intruso é a figura marcada com 👉.' : 'Resposta: as figuras marcadas com 👉.', false);
+    encerrar(0);
+  }
+
+  function fim(){
+    var n = jogo.pontos.length, h = '', i, ordem = [];
+    tela('tFim');
+    Sala.festa(); Sala.confete(110);
+    if (n === 1){
+      $('fimTitulo').innerHTML = '🏆 A turma terminou!';
+      h = '<div class="lugar"><span class="nome" style="background:#2d4a8a">Turma toda</span><span class="pts">' + jogo.pontos[0] + ' de ' + jogo.max + ' ⭐</span></div>';
+    } else {
+      for (i = 0; i < n; i++) ordem.push(i);
+      ordem.sort(function(a, b){ return jogo.pontos[b] - jogo.pontos[a] || a - b; });
+      var pos = 0;
+      $('fimTitulo').innerHTML = jogo.pontos[ordem[0]] === jogo.pontos[ordem[1]] ? '🏆 Empate no primeiro lugar!' : '🏆 ' + NOMES_EQ[ordem[0]] + ' venceu!';
+      ordem.forEach(function(e, k){
+        if (k === 0 || jogo.pontos[e] !== jogo.pontos[ordem[k - 1]]) pos = k + 1;
+        h += '<div class="lugar"><span class="pos">' + pos + 'º' + (pos === 1 ? ' 🏆' : '') + '</span><span class="nome" style="background:' + CORES[e] + '">' + NOMES_EQ[e] +
+          '</span><span class="pts">' + jogo.pontos[e] + ' ⭐</span></div>';
+      });
+    }
+    var acertos = jogo.rodadas.filter(function(r){ return r.estrelas; }).length;
+    h += '<p class="dica" style="text-align:center;font-size:18px">Rodadas acertadas: ' + acertos + ' de ' + jogo.rodadas.length + '.</p>';
+    $('ranking').innerHTML = h;
+  }
+
+  // ---------- ligações ----------
+  Sala.botaoSom($('bSom')); Sala.botaoSom($('bSom2'));
+  $('bComecar').onclick = comecar;
+  $('cartas').onclick = function(e){
+    var b = e.target; while (b && b !== this && !b.getAttribute('data-i')) b = b.parentNode;
+    if (b && b !== this) tocarCarta(+b.getAttribute('data-i'));
+  };
+  $('bConferir').onclick = conferir;
+  $('bResposta').onclick = mostrarResposta;
+  $('bProxima').onclick = proxima;
+  $('bOuvir').onclick = falarRodada;
+  $('bEscrita').onclick = function(){ cfg.escrita = !cfg.escrita; $('chkEscrita').checked = cfg.escrita; gravar(); desenharRodada(); };
+  $('bCaixa').onclick = function(){ cfg.min = !cfg.min; $('chkMin').checked = cfg.min; gravar(); desenharRodada(); };
+  $('bSair').onclick = function(){ if (confirm('Terminar o jogo agora e ver o resultado?')) fim(); };
+  $('bDeNovo').onclick = comecar;
+  $('bOpcoes').onclick = function(){ document.body.className = ''; tela('tConfig'); atualizarConfig(); };
+  window.addEventListener('storage', function(e){ if (e.key === 'alfa_familias_estudadas' && $('tConfig').className.indexOf('ativa') >= 0) atualizarConfig(); });
+
+  Silabas.carregar(function(l){
+    var vistas = {};
+    banco = [];
+    (l || []).forEach(function(p){
+      if (!p || !p.imagem || !p.partes || !p.partes.length || vistas[p.palavra]) return;
+      vistas[p.palavra] = 1;
+      banco.push({palavra: p.palavra, partes: p.partes, imagem: p.imagem, n: p.partes.map(norm)});
+    });
+    montarConfig();
+  });
+})();
+</script>
+</body>
+</html>

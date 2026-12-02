@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco da alfabetização</title>
+<style>
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#f3f6fb;color:#1f2a44}
+  .pag{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+  h1{margin:0 0 4px;color:#1f3a68;font-size:30px}
+  h2{margin:0 0 10px;color:#1f3a68;font-size:22px}
+  .sub{color:#4b5563;margin:0 0 14px;font-size:17px;line-height:1.45}
+  .cartao{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(31,58,104,.08);margin-bottom:14px}
+  .filtros{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px 18px;-webkit-align-items:flex-end;align-items:flex-end}
+  .filtros label{font-weight:bold;font-size:16px;display:block}
+  .filtros select{display:block;margin-top:4px;font:inherit;font-size:17px;padding:8px 10px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;max-width:100%}
+  .filtros .chk{font-weight:bold;font-size:17px;padding:10px 0}
+  .filtros .chk input{width:22px;height:22px;vertical-align:middle}
+  .filtros small{display:block;font-weight:normal;font-size:14px}
+  .filtros a{color:#1f3a68}
+  #conta{font-size:22px;font-weight:bold;color:#1f3a68;margin:14px 0 6px}
+  #conta.zero{color:#b91c1c}
+  .ex{font-size:20px;line-height:1.7}
+  .ex span{display:inline-block;background:#eef2ff;border-radius:10px;padding:2px 10px;margin:3px}
+  .jogos{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:12px}
+  .jogo{-webkit-box-flex:1;-webkit-flex:1 1 230px;flex:1 1 230px;border:3px solid #cbd5e1;background:#fff;border-radius:18px;padding:14px;text-align:left;font:inherit;cursor:pointer;color:#1f2a44}
+  .jogo b{display:block;font-size:21px;color:#1f3a68;margin-bottom:4px}
+  .jogo span{display:block;font-size:15px;color:#4b5563;line-height:1.35}
+  .jogo small{display:block;margin-top:8px;font-size:15px;font-weight:bold;color:#15803d}
+  .jogo:hover,.jogo:focus{border-color:#1f3a68}
+  .jogo.off{opacity:.55;cursor:default}
+  .jogo.off small{color:#b91c1c}
+  .nota{background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45;margin:0 0 14px}
+  @media (max-width:600px){ h1{font-size:24px} .filtros select{font-size:16px} .jogo{-webkit-flex-basis:100%;flex-basis:100%} }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+</head>
+<body>
+<div class="pag">
+  <h1>🔤 Banco da alfabetização</h1>
+  <p class="sub">Escolha as palavras do banco de sílabas (630 palavras) com os filtros e toque num jogo. O jogo abre já com essas palavras.</p>
+
+  <div class="cartao">
+    <h2>1. Quais palavras?</h2>
+    <div class="filtros">
+      <label>Família silábica<select id="selFamilia"></select></label>
+      <label>Tipo de sílaba<select id="selTipo"></select></label>
+      <label>Número de sílabas<select id="selNum">
+        <option value="">Todas</option><option value="2">2 sílabas</option><option value="3">3 sílabas</option><option value="4">4 sílabas ou mais</option>
+      </select></label>
+      <label>Quantidade<select id="selQtd">
+        <option value="12">12 palavras</option><option value="20" selected>20 palavras</option><option value="30">30 palavras</option><option value="50">50 palavras</option><option value="0">Todas</option>
+      </select></label>
+      <label>Letra nos jogos<select id="selCaixa"><option value="M">MAIÚSCULA (bastão)</option><option value="m">minúscula</option></select></label>
+      <div class="chk"><label><input type="checkbox" id="chkEst"> Só famílias já estudadas</label>
+        <small><a href="#" id="lnkEst">✏️ marcar as famílias estudadas</a></small></div>
+    </div>
+    <div id="conta"></div>
+    <div class="ex" id="ex"></div>
+  </div>
+
+  <div class="cartao">
+    <h2>2. Escolha o jogo</h2>
+    <p class="nota">💡 O jogo abre com a lista gerada já escolhida (aparece como <b>📂</b> no seletor do jogo). Para trocar o filtro, volte a esta página pelo menu e toque no jogo de novo. Cada toque sorteia outras palavras dentro do filtro. Nos jogos com figura (memória, caça-palavras, cruzadinha e “leia e escolha”), as palavras sem figura ficam de fora.</p>
+    <div class="jogos" id="jogos"></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var S = window.Silabas, banco = [], CHAVE = 'bancoalfa_filtros';
+  var CORES = ['#e74c3c', '#2f80ed', '#27ae60', '#8e44ad', '#e67e22'];
+  var NUM_EMOJI = {'2': '2️⃣', '3': '3️⃣', '4': '4️⃣', '5': '5️⃣'};
+
+  function embaralhar(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function exemplosFam(F){ return F === 'QU' ? 'QUA, QUE, QUI, QUO' : F === 'GU' ? 'GUE, GUI' : ['A', 'E', 'I', 'O', 'U'].map(function(v){ return F + v; }).join(', '); }
+  function caixa(t){ return $('selCaixa').value === 'm' ? String(t).toLowerCase() : String(t).toUpperCase(); }
+  function fig(p){ return p.imagem ? p.imagem + ' ' : ''; }
+
+  // ---------- filtros ----------
+  function filtros(){ return {f: $('selFamilia').value, t: $('selTipo').value, n: $('selNum').value, q: +$('selQtd').value, e: $('chkEst').checked, c: $('selCaixa').value}; }
+  function filtradas(){
+    var op = filtros(), n = +op.n;
+    return S.filtrar(banco, {familia: op.f, tipo: op.t, estudadas: op.e}).filter(function(p){
+      return !n || (n >= 4 ? p.partes.length >= 4 : p.partes.length === n);
+    });
+  }
+  function rotulo(){
+    var op = filtros(), r = [], i;
+    if (op.f) r.push('Família do ' + op.f);
+    if (op.t) for (i = 0; i < S.TIPOS.length; i++) if (S.TIPOS[i][0] === op.t) r.push(S.TIPOS[i][1].replace(/\s*\(.*\)$/, ''));
+    if (op.n) r.push(op.n === '4' ? '4 sílabas ou mais' : op.n + ' sílabas');
+    if (op.e) r.push('famílias estudadas');
+    return r.length ? r.join(' • ') : 'Todas as famílias';
+  }
+  function titulo(jogo){ return jogo + ' • ' + rotulo(); }
+  // sorteia a quantidade escolhida (comFigura: só palavras com emoji; sem repetir a figura)
+  function sorteio(comFigura, minimo){
+    var l = embaralhar(filtradas()), q = filtros().q, vistas = {};
+    if (comFigura) l = l.filter(function(p){ if (!p.imagem || vistas[p.imagem]) return false; vistas[p.imagem] = 1; return true; });
+    if (q) l = l.slice(0, Math.max(q, minimo || 0));
+    return l;
+  }
+
+  // ---------- geradores (cada um devolve {dados} ou {erro}) ----------
+  function listaPalavras(nome, comFigura){
+    var l = sorteio(comFigura);
+    if (l.length < 3) return {erro: comFigura ? 'Poucas palavras com figura' : 'Poucas palavras'};
+    return {n: l.length, dados: {titulo: titulo(nome), palavras: l.map(function(p){
+      var o = {palavra: p.palavra.toLowerCase(), silabas: p.partes.join('-').toLowerCase()};
+      if (p.imagem) o.emoji = p.imagem;
+      if (p.dica) o.dica = p.dica;
+      return o;
+    })}};
+  }
+  var G = {};
+  G.bingo = function(){
+    var F = filtros().f, l = sorteio(false, 16), cham = [], ids = {}, pal = [];
+    l.forEach(function(p){
+      var t = [];
+      if (F) p.partes.forEach(function(s){ if (S.familiaDe(s) === F && t.indexOf(s) < 0) t.push(s); });
+      if (!t.length) t.push(p.partes[0]);
+      t.forEach(function(s){ if (!ids[s]){ ids[s] = 1; cham.push({id: s, texto: (F && S.familiaDe(s) === F ? 'Tem a sílaba ' : 'Começa com ') + caixa(s)}); } });
+      pal.push({p: fig(p) + caixa(p.palavra), t: t});
+    });
+    if (pal.length < 9 || cham.length < 2) return {erro: 'Precisa de pelo menos 9 palavras'};
+    return {n: pal.length, dados: {titulo: titulo('Bingo'), chamadas: cham, palavras: pal}};
+  };
+  G.memPalavra = function(){
+    var l = sorteio(true, 12);
+    if (l.length < 3) return {erro: 'Precisa de 3 palavras com figura'};
+    return {n: l.length, dados: {titulo: titulo('Memória: figura e palavra'), relacao: 'figura e palavra',
+      pares: l.map(function(p){ return {a: p.imagem, b: caixa(p.palavra), explica: caixa(p.partes.join('-'))}; })}};
+  };
+  G.memSilaba = function(){
+    var F = filtros().f, q = filtros().q, lim = q ? Math.max(q, 12) : 9999, usadas = {}, pares = [];
+    var l = embaralhar(filtradas()).filter(function(p){ return p.imagem; });
+    if (F) l.sort(function(a, b){ return (S.familiaDe(b.partes[0]) === F ? 1 : 0) - (S.familiaDe(a.partes[0]) === F ? 1 : 0); });
+    l.forEach(function(p){
+      var s = S.semAcento(p.partes[0]);
+      if (usadas[s] || usadas[p.imagem] || pares.length >= lim) return;
+      usadas[s] = 1; usadas[p.imagem] = 1; pares.push({a: p.imagem, b: caixa(p.partes[0]), explica: caixa(p.partes.join('-'))});
+    });
+    if (pares.length < 3) return {erro: 'Precisa de 3 figuras com primeiras sílabas diferentes'};
+    return {n: pares.length, dados: {titulo: titulo('Memória: figura e sílaba'), relacao: 'figura e a primeira sílaba', pares: pares}};
+  };
+  G.escolha = function(){
+    var l = sorteio(true), comFig = banco.filter(function(p){ return p.imagem; });
+    if (!l.length) return {erro: 'Nenhuma palavra com figura'};
+    var rod = l.map(function(p){
+      var ini = S.semAcento(p.partes[0]), letra = ini.charAt(0), usados = {}, ops = [p.imagem], parecida = null;
+      usados[p.imagem] = 1;
+      var cand = embaralhar(comFig).filter(function(x){ return x.palavra !== p.palavra && x.imagem !== p.imagem; });
+      var sil = cand.filter(function(x){ return S.semAcento(x.partes[0]) === ini; }),
+          let1 = cand.filter(function(x){ return S.semAcento(x.palavra).charAt(0) === letra; });
+      sil.concat(let1, cand).forEach(function(x){
+        if (ops.length >= 4 || usados[x.imagem]) return;
+        usados[x.imagem] = 1; ops.push(x.imagem);
+        if (!parecida && S.semAcento(x.partes[0]) === ini) parecida = x;
+      });
+      return {enunciado: 'Leia a palavra e escolha a figura', destaque: caixa(p.palavra), opcoes: embaralhar(ops), correta: p.imagem,
+        explica: caixa(p.palavra) + ' ' + p.imagem + '. ' + (parecida ? 'Leia a palavra até o fim: ' + parecida.imagem + ' é ' + caixa(parecida.palavra) + '.' : caixa(p.partes.join('-')) + '.')};
+    });
+    return {n: rod.length, dados: {titulo: titulo('Leia e escolha a figura'), emoji: '📖', instrucao: 'Leia a palavra e escolha a figura', rodadas: rod}};
+  };
+  G.cestos = function(){
+    var l = sorteio(false), tem = {}, cestos = [], k;
+    var pal = l.map(function(p){ var c = String(Math.min(p.partes.length, 5)); tem[c] = 1; return {palavra: fig(p) + caixa(p.palavra), cesto: c}; });
+    for (k = 2; k <= 5; k++) if (tem[k]) cestos.push({id: String(k), nome: k === 5 ? '5 sílabas ou mais' : k + ' sílabas', emoji: NUM_EMOJI[k], cor: CORES[k - 1]});
+    if (cestos.length < 2) return {erro: 'Precisa de palavras com números de sílabas diferentes (use “Todas” em número de sílabas)'};
+    return {n: pal.length, dados: {titulo: titulo('Quantas sílabas?'), cestos: cestos, palavras: pal}};
+  };
+  G.caca = function(){ return listaPalavras('Caça-palavras', true); };
+  G.cruz = function(){ return listaPalavras('Cruzadinha', true); };
+  G.ditado = function(){ return listaPalavras('Ditado', false); };
+  G.forca = function(){ return listaPalavras('Forca', false); };
+  function montar(modo){
+    var op = filtros(), n = filtradas().length;
+    if (!n) return {erro: 'Nenhuma palavra com este filtro'};
+    return {n: n, montar: modo, arquivo: op.n === '2' ? 'alfa-montar-2silabas.json' : op.n === '3' ? 'alfa-montar-3silabas.json' : op.n === '4' ? 'alfa-montar-4silabas.json' : 'alfa-montar-silabas.json'};
+  }
+  G.montar = function(){ return montar('inteira'); };
+  G.falta = function(){ return montar('falta'); };
+
+  var JOGOS = [
+    {id: 'bingo', nome: '🎱 Bingo das sílabas', desc: 'Cartelas com as palavras; a chamada fala a sílaba.', chave: 'aovivo_json_bingo', url: 'bingo.html?arquivo=bingo-alfa-silabas.json&usar=local'},
+    {id: 'memPalavra', nome: '🃏 Memória: figura e palavra', desc: 'Pares de figura e palavra escrita.', chave: 'aovivo_json_memoria', url: 'memoria.html?arquivo=memoria-alfa-figuras.json&usar=local'},
+    {id: 'memSilaba', nome: '🃏 Memória: figura e sílaba', desc: 'Pares de figura e primeira sílaba.', chave: 'aovivo_json_memoria', url: 'memoria.html?arquivo=memoria-alfa-silabas.json&usar=local'},
+    {id: 'caca', nome: '🔍 Caça-palavras', desc: 'Para o telão ou impresso.', chave: 'palavras_lista_local', url: 'cacapalavras.html?usar=local'},
+    {id: 'cruz', nome: '✏️ Cruzadinha com figuras', desc: 'A figura é a pista de cada palavra.', chave: 'palavras_lista_local', url: 'cruzadinha.html?usar=local'},
+    {id: 'ditado', nome: '🔊 Ditado falado', desc: 'O computador fala; a turma escreve no caderno.', chave: 'palavras_lista_local', url: 'ditado.html?usar=local'},
+    {id: 'escolha', nome: '📖 Leia e escolha a figura', desc: 'Lê a palavra e toca na figura certa.', chave: 'aovivo_json_escolha-alfa', url: 'morfo-escolha.html?arquivo=alfa-palavra-figura.json&usar=local'},
+    {id: 'cestos', nome: '👏 Quantas sílabas?', desc: 'Cestos: coloque cada palavra no cesto do número de sílabas.', chave: 'aovivo_json_morfo-cestos', url: 'morfo-cestos.html?arquivo=alfa-cestos-silabas.json&usar=local'},
+    {id: 'forca', nome: '🔡 Forca', desc: 'Adivinhe a palavra letra por letra.', chave: 'palavras_lista_local', url: 'forca.html?usar=local'},
+    {id: 'montar', nome: '🔠 Monte a palavra', desc: 'Junte as sílabas para formar a palavra da figura.'},
+    {id: 'falta', nome: '❓ Sílaba que falta', desc: 'CA + ? + LO: complete com a sílaba certa.'}
+  ];
+
+  // ---------- tela ----------
+  function desenhar(){
+    var l = filtradas(), com = l.filter(function(p){ return p.imagem; }).length, op = filtros();
+    Sala.gravar(CHAVE, op);
+    $('conta').className = l.length ? '' : 'zero';
+    if (op.e && !S.estudadas().length) $('conta').textContent = 'Nenhuma família marcada como estudada ainda: toque em “✏️ marcar as famílias estudadas”.';
+    else $('conta').textContent = l.length ? l.length + ' palavra' + (l.length > 1 ? 's' : '') + ' com este filtro (' + com + ' com figura)' : 'Nenhuma palavra com este filtro. Escolha outra família ou outro tipo.';
+    $('ex').innerHTML = embaralhar(l).slice(0, 14).map(function(p){ return '<span>' + Sala.esc(fig(p) + caixa(p.partes.join('-'))) + '</span>'; }).join('');
+    $('jogos').innerHTML = JOGOS.map(function(j, i){
+      var r = G[j.id](), info = r.erro ? '⚠️ ' + r.erro : '✅ ' + (r.montar ? r.n + ' palavras no filtro' : r.n + (j.id === 'memPalavra' || j.id === 'memSilaba' ? ' pares' : ' palavra' + (r.n > 1 ? 's' : '')));
+      return '<button type="button" class="jogo' + (r.erro ? ' off' : '') + '" data-i="' + i + '"><b>' + j.nome + '</b><span>' + Sala.esc(j.desc) + '</span><small>' + Sala.esc(info) + '</small></button>';
+    }).join('');
+  }
+  function abrir(j){
+    var r = G[j.id]();
+    if (r.erro){ Sala.avisar(r.erro + '. Mude o filtro.'); return; }
+    if (r.montar){
+      var op = filtros();
+      Sala.gravar('montar_filtros', {f: op.f, t: op.t, e: op.e, m: r.montar});
+      location.href = 'morfo-montar.html?arquivo=' + r.arquivo + (r.montar === 'falta' ? '&modo=falta' : '');
+      return;
+    }
+    if (!Sala.gravar(j.chave, r.dados)){ Sala.avisar('Não foi possível guardar a lista neste navegador.'); return; }
+    location.href = j.url;
+  }
+  $('jogos').onclick = function(ev){
+    var el = ev.target;
+    while (el && el !== this && !(el.className && /\bjogo\b/.test(el.className))) el = el.parentNode;
+    if (!el || el === this) return;
+    abrir(JOGOS[+el.getAttribute('data-i')]);
+  };
+  $('lnkEst').onclick = function(ev){ ev.preventDefault(); location.href = 'familias-estudadas.html?voltar=banco-alfa.html'; };
+
+  S.carregar(function(l){
+    banco = l;
+    var conta = function(f){ return banco.filter(f).length; };
+    $('selFamilia').innerHTML = '<option value="">Todas as famílias</option>' + S.FAMILIAS.map(function(F){
+      var q = conta(function(p){ return S.familias(p).indexOf(F) >= 0; });
+      return q ? '<option value="' + F + '">Família do ' + F + ' (' + exemplosFam(F) + ') • ' + q + '</option>' : '';
+    }).join('');
+    $('selTipo').innerHTML = '<option value="">Todos os tipos</option>' + S.TIPOS.map(function(t){
+      var q = conta(function(p){ return S.tipos(p).indexOf(t[0]) >= 0; });
+      return q ? '<option value="' + t[0] + '">' + Sala.esc(t[1]) + ' • ' + q + '</option>' : '';
+    }).join('');
+    var s = Sala.ler(CHAVE) || {};
+    function pore(sel, v){ if (v != null && v !== '' && sel.querySelector('option[value="' + v + '"]')) sel.value = v; }
+    pore($('selFamilia'), s.f); pore($('selTipo'), s.t); pore($('selNum'), s.n); pore($('selQtd'), s.q); pore($('selCaixa'), s.c);
+    $('chkEst').checked = !!s.e;
+    ['selFamilia', 'selTipo', 'selNum', 'selQtd', 'selCaixa', 'chkEst'].forEach(function(id){ $(id).onchange = desenhar; });
+    desenhar();
+  });
+})();
+</script>
+</body>
+</html>

@@ -378,8 +378,10 @@ document.head.appendChild(css);
 
 (function carregarListaDoEndereco(){
   const arq = new URLSearchParams(location.search).get('lista');
-  if (!arq || !/^[\w.-]+\.json$/.test(arq)) return;
-  fetch('dados/' + arq + '?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  // pagina.html?usar=local: usa a lista guardada neste navegador (ex.: gerada no Banco da alfabetização)
+  const local = new URLSearchParams(location.search).get('usar') === 'local' ? ler('palavras_lista_local') : null;
+  if (!local && (!arq || !/^[\w.-]+\.json$/.test(arq))) return;
+  (local ? new Promise(ok => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => ok(local)) : ok(local)) : fetch('dados/' + arq + '?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); })).then(d => {
     if (Array.isArray(d.grupos)){   // lista com temas: cada grupo vira uma opção, e a primeira opção junta todos
       gruposUrl = d.grupos.map(g => { const y = interpretar(JSON.stringify({titulo: g.titulo || '', palavras: g.palavras || []})); y.titulo = g.titulo || 'Grupo'; return y; }).filter(y => y.itens.length);
       d = {titulo: d.titulo, idioma: d.idioma, palavras: [].concat(...(d.grupos || []).map(g => g.palavras || []))};
