@@ -470,7 +470,7 @@ function desenharOrdene(){
   mostrar('tOrdene');
   pintarTopo('topoOrdene');
   $('ordTitulo').innerHTML = esc(estado.tema || estado.titulo || '');
-  $('ordParte').innerHTML = (estado.parte ? esc(estado.parte) + ' • ' : '') + 'Toquem nas frases na ordem certa' + (estado.num ? ' • ' + estado.num + ' de ' + estado.total : '');
+  $('ordParte').innerHTML = (estado.parte ? esc(estado.parte) + ' • ' : '') + (estado.instrucao || 'Toquem nas frases na ordem certa') + (estado.num ? ' • ' + estado.num + ' de ' + estado.total : '');
   var h = '', i;
   for (i = 0; i < ord.itens.length; i++){
     var id = ord.sel[i];
@@ -507,7 +507,7 @@ function enviarOrdene(auto){
 function mostrarCorrecaoOrdene(){
   var res = (estado.resultado || {})[eq.id], certa = Rede.lista(estado.correta), h = '';
   for (var i = 0; i < certa.length; i++) h += '<div class="ordFim ' + (res && res.posicoes && res.posicoes.charAt(i) === '1' ? 'ok' : 'no') + '"><b>' + (i + 1) + 'º</b> ' + esc(certa[i]) + '</div>';
-  var msg = res ? (res.acertos === res.total ? '🌟 Parágrafo perfeito!' : '👍 ' + res.acertos + ' de ' + res.total + ' no lugar certo') : '😶 Não enviaram a tempo';
+  var msg = res ? (res.acertos === res.total ? (estado.perfeito || '🌟 Parágrafo perfeito!') : '👍 ' + res.acertos + ' de ' + res.total + ' no lugar certo') : '😶 Não enviaram a tempo';
   telaEspera(msg, res ? '+' + res.pontos + ' ponto' + (res.pontos === 1 ? '' : 's') + ' • a ordem certa é:' : 'A ordem certa é:', h);
 }
 

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluência de leitura</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2d2a4a;background:#f1f4fa}
+  .palco{min-height:100vh;padding:10px 12px 30px;background:#f1f4fa;background-image:linear-gradient(160deg,#f6f8fd,#eef5ef)}
+  .topo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  h1{margin:0 auto 0 0;font-size:30px;color:#2f5aa8}
+  h1 small{display:block;font-size:14px;font-weight:normal;color:#5f6478}
+  button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:14px;color:#2d2a4a;background:#fff;padding:9px 13px;margin:3px;font-size:15px;box-shadow:0 3px 0 rgba(45,42,74,.15)}
+  button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 1px 0 rgba(45,42,74,.15)}
+  button[disabled]{opacity:.45;cursor:default}
+  select,input[type=text],input[type=date],textarea,input[type=number]{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #d5dbe8;border-radius:10px;background:#fff;color:#2d2a4a;max-width:100%}
+  .turmaSel{margin:3px 6px;font-size:16px;font-weight:bold}
+  .abas{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px 0}
+  .abas button{-webkit-flex:1 1 auto;flex:1 1 auto;font-size:17px}
+  .abas button.ativo{background:#2f5aa8;color:#fff}
+  .painel{display:none}
+  .painel.ativo{display:block}
+  .form{background:#fff;border-radius:22px;padding:16px;max-width:860px;margin:0 auto;box-shadow:0 6px 18px rgba(45,42,74,.08)}
+  .linha{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+  .campo{margin:0 6px 12px;-webkit-flex:1 1 200px;flex:1 1 200px;min-width:0}
+  .campo label,.campo .rot{display:block;font-weight:bold;margin:0 0 4px}
+  .campo select,.campo input[type=text],.campo input[type=date]{width:100%}
+  .materiais{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px 10px}
+  .materiais button{-webkit-flex:1 1 200px;flex:1 1 200px;text-align:left;border:3px solid #e2e6f0;box-shadow:none;padding:10px 12px;font-size:18px}
+  .materiais button small{display:block;font-weight:normal;font-size:14px;color:#5f6478}
+  .materiais button.ativo{border-color:#2f5aa8;background:#eaf0fc}
+  .opcoes{background:#f6f8fc;border-radius:16px;padding:12px 6px 2px;margin-bottom:12px}
+  .chk{display:block;font-weight:normal;margin:6px 0;font-size:16px}
+  .dica{font-size:14px;color:#5f6478;margin:6px 0}
+  .previa{font-size:17px;line-height:1.6;background:#fff;border:2px dashed #d5dbe8;border-radius:12px;padding:8px 10px;margin:4px 6px 12px;max-height:160px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .selo{display:inline-block;background:#fff3c4;color:#7a5a00;border-radius:10px;padding:2px 8px;font-size:14px;font-weight:bold}
+  .grande{background:#2f5aa8;color:#fff;font-size:21px;padding:13px 24px;border-radius:18px;box-shadow:0 4px 0 #1d3f80}
+  .verde{background:#2e7d32;color:#fff;box-shadow:0 4px 0 #1b5e20}
+  .vermelho{background:#c62828;color:#fff;box-shadow:0 4px 0 #8e1b1b}
+  .tabela{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+  .tabela th,.tabela td{padding:8px 10px;border-bottom:1px solid #e6eaf2;text-align:left;font-size:16px;vertical-align:top}
+  .tabela th{background:#eef2fa}
+  .tabela tr.clica{cursor:pointer}
+  .tabela tr.clica:hover td{background:#f6f8fd}
+  .rolar{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sobe{color:#2e7d32;font-weight:bold}
+  .desce{color:#c62828;font-weight:bold}
+  /* tela de leitura */
+  .tela{position:fixed;left:0;top:0;right:0;bottom:0;background:#fffdf8;z-index:30;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+  .barra{position:-webkit-sticky;position:sticky;top:0;background:#fffdf8;border-bottom:3px solid #ece6d6;padding:6px 10px;z-index:2;
+    display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  .barra .quem{font-weight:bold;font-size:18px;margin-right:auto;min-width:0}
+  .barra .quem small{display:block;font-weight:normal;font-size:14px;color:#5f6478}
+  .relogio{font-size:40px;font-weight:bold;font-family:Consolas,Menlo,monospace;min-width:120px;text-align:center;color:#2f5aa8;margin:0 8px}
+  .relogio.fim{color:#c62828}
+  .contaErros{font-size:18px;font-weight:bold;color:#c62828;margin:0 8px}
+  .aviso{background:#eaf0fc;color:#1d3f80;border-radius:14px;padding:8px 12px;margin:10px 12px 0;font-size:16px}
+  .aviso.forte{background:#fff3c4;color:#5a4300;font-size:18px;font-weight:bold}
+  .modos button.ativo{background:#2f5aa8;color:#fff}
+  .area{padding:16px 18px 40px;font-size:40px;line-height:1.7}
+  .area.lista{text-align:left}
+  .area.lista .pal{display:inline-block;min-width:4.2em;margin:4px 8px;padding:2px 10px}
+  .area.texto{font-size:34px;line-height:1.8;max-width:1200px;margin:0 auto}
+  .pal{cursor:pointer;border-radius:10px;padding:0 4px;border:3px solid transparent;-webkit-user-select:none;user-select:none}
+  .pal.erro{background:#ffd6d6;border-color:#e53935;color:#b71c1c;text-decoration:line-through}
+  .pal.ultima{border-color:#2f5aa8;background:#dce8ff;box-shadow:0 0 0 3px #2f5aa8}
+  .pal.depois{opacity:.3}
+  .rotuloInv{display:inline-block;background:#7b1fa2;color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;font-weight:bold;margin-left:4px}
+  .titTexto{font-size:.7em;font-weight:bold;color:#5f6478;margin:0 0 8px}
+  /* resultado */
+  .resultado{max-width:900px;margin:0 auto;padding:12px 14px 40px}
+  .numeros{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+  .num{-webkit-flex:1 1 150px;flex:1 1 150px;margin:6px;background:#fff;border-radius:18px;padding:10px 12px;text-align:center;box-shadow:0 4px 12px rgba(45,42,74,.08)}
+  .num b{display:block;font-size:44px;color:#2f5aa8;line-height:1.1}
+  .num span{font-size:15px;color:#5f6478}
+  .num.destaque{background:#2f5aa8}
+  .num.destaque b,.num.destaque span{color:#fff}
+  .nivel{background:#fff;border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:0 4px 12px rgba(45,42,74,.08);font-size:18px}
+  .nota{font-size:14px;color:#5f6478;margin-top:6px}
+  .resultado textarea{width:100%;min-height:70px}
+  /* janela do aluno */
+  .fundoEscuro{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(30,28,50,.55);display:none;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch}
+  .janela{background:#fff;max-width:980px;margin:20px auto;border-radius:24px;padding:16px;position:relative}
+  .janela h2{margin:0 0 10px;font-size:24px;color:#2f5aa8;padding-right:100px}
+  .fechar{position:absolute;right:12px;top:12px}
+  .grafico{width:100%;height:260px;display:block;background:#fbfcff;border:2px solid #e6eaf2;border-radius:14px}
+  .faixas input{width:80px}
+  @media (max-width:600px){
+    h1{font-size:24px} .abas button{font-size:15px} .relogio{font-size:30px;min-width:90px}
+    .area{font-size:30px;padding:10px 10px 30px} .area.texto{font-size:24px} .num b{font-size:34px}
+  }
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+</head>
+<body>
+<div class="palco">
+  <div class="topo">
+    <h1>📖 Fluência de leitura <small>Avaliação individual: o aluno lê em voz alta e você marca os erros.</small></h1>
+    <label class="turmaSel">Turma: <select id="selFonte" aria-label="Lista da turma"></select></label>
+    <button type="button" id="btCopia" title="Baixar cópia de segurança">💾 Cópia</button>
+    <button type="button" id="btRestaurar" title="Restaurar uma cópia">⬆️ Restaurar</button>
+    <button type="button" id="btSom">🔊</button>
+  </div>
+  <div class="abas" id="abas">
+    <button type="button" data-aba="pNova" class="ativo">▶️ Nova avaliação</button>
+    <button type="button" data-aba="pTurma">👥 Resultados da turma</button>
+    <button type="button" data-aba="pFaixas">⚙️ Faixas e ajuda</button>
+  </div>
+
+  <!-- ===== nova avaliação ===== -->
+  <div class="painel ativo" id="pNova">
+    <div class="form">
+      <div class="linha">
+        <div class="campo"><label for="fAluno">Aluno</label><select id="fAluno"></select>
+          <input type="text" id="fAlunoTxt" maxlength="50" placeholder="Nome do aluno" style="display:none;width:100%;margin-top:6px"></div>
+        <div class="campo"><label for="fTurma">Turma (rótulo)</label><input type="text" id="fTurma" maxlength="40" placeholder="ex.: 2º ano B, EJA I"></div>
+        <div class="campo" style="-webkit-flex:0 1 180px;flex:0 1 180px"><label for="fData">Data</label><input type="date" id="fData"></div>
+      </div>
+      <span class="rot" style="display:block;font-weight:bold;margin:0 0 6px">O que o aluno vai ler?</span>
+      <div class="materiais" id="materiais">
+        <button type="button" data-mat="palavras" class="ativo">🔤 Lista de palavras<small>Palavras do banco de sílabas</small></button>
+        <button type="button" data-mat="pseudo">💡 Palavras inventadas<small>Pseudopalavras (ex.: BAVO, TIFU): mostram se o aluno decodifica</small></button>
+        <button type="button" data-mat="texto">📄 Texto curto<small>16 textos em 4 níveis</small></button>
+      </div>
+
+      <div class="opcoes" id="opPalavras">
+        <div class="linha">
+          <div class="campo"><label for="fFamilia">Família silábica</label><select id="fFamilia"></select></div>
+          <div class="campo" id="campoTipo"><label for="fTipo">Tipo de sílaba</label><select id="fTipo"></select></div>
+          <div class="campo"><label for="fSilabas">Tamanho das palavras</label><select id="fSilabas"></select></div>
+          <div class="campo" style="-webkit-flex:0 1 150px;flex:0 1 150px"><label for="fQtd">Quantidade</label>
+            <select id="fQtd"><option value="20">20 palavras</option><option value="30">30 palavras</option><option value="40">40 palavras</option><option value="50">50 palavras</option><option value="60">60 palavras</option></select></div>
+        </div>
+        <div style="margin:0 6px"><label class="chk"><input type="checkbox" id="fEstudadas"> Só famílias já estudadas <span class="dica" id="infoEstudadas"></span></label></div>
+        <div class="dica" style="margin:0 6px" id="infoLista"></div>
+        <div class="previa" id="previa"></div>
+        <div style="margin:0 6px 8px"><button type="button" id="btSortear">🎲 Sortear outra lista</button></div>
+      </div>
+
+      <div class="opcoes" id="opTexto" style="display:none">
+        <div class="linha">
+          <div class="campo"><label for="fNivel">Nível</label><select id="fNivel"></select></div>
+          <div class="campo"><label for="fTexto">Texto</label><select id="fTexto"></select></div>
+        </div>
+        <div class="previa" id="previaTexto"></div>
+      </div>
+
+      <div class="linha">
+        <div class="campo"><label for="fTempo">Tempo de leitura</label>
+          <select id="fTempo"><option value="60">1 minuto</option><option value="90">1 minuto e meio</option><option value="120">2 minutos</option><option value="150">2 minutos e meio</option><option value="180">3 minutos</option></select></div>
+        <div class="campo"><label for="fCaixa">Letra</label>
+          <select id="fCaixa"><option value="alta">MAIÚSCULA (bastão)</option><option value="baixa">minúscula</option></select></div>
+      </div>
+      <button type="button" class="grande" id="btIr">▶️ Ir para a leitura</button>
+      <p class="dica">Na próxima tela, o aluno lê as palavras em letras grandes. Você toca em <b>Começar</b>, toca nas palavras lidas com erro e, ao final do tempo, toca na última palavra que ele leu.</p>
+    </div>
+  </div>
+
+  <!-- ===== resultados da turma ===== -->
+  <div class="painel" id="pTurma">
+    <div class="linha" style="-webkit-align-items:center;align-items:center;margin-bottom:6px">
+      <div class="campo" style="-webkit-flex:0 1 260px;flex:0 1 260px;margin-bottom:4px"><label for="fFiltroTurma">Mostrar</label><select id="fFiltroTurma"></select></div>
+      <div style="margin:0 6px"><button type="button" id="btImprimirTurma">🖨️ Imprimir tabela</button></div>
+    </div>
+    <div class="rolar" id="tabelaTurma"></div>
+    <p class="dica">Toque num aluno para ver o gráfico da evolução e todas as avaliações dele. A coluna “Evolução” compara o último resultado com o anterior.</p>
+  </div>
+
+  <!-- ===== faixas e ajuda ===== -->
+  <div class="painel" id="pFaixas">
+    <div class="form">
+      <h2 style="margin-top:0;color:#2f5aa8">Como funciona</h2>
+      <ul style="font-size:16px;line-height:1.5;padding-left:20px">
+        <li><b>Palavras lidas</b>: da primeira palavra até a última que o aluno leu no tempo.</li>
+        <li><b>Erros</b>: palavras que você marcou (trocou, omitiu, não conseguiu ler ou precisou de ajuda; você decide o critério e mantém o mesmo em todas as avaliações).</li>
+        <li><b>PCPM</b> (palavras corretas por minuto) = (palavras lidas − erros) ÷ minutos de leitura.</li>
+        <li><b>Precisão</b> = palavras corretas ÷ palavras lidas × 100.</li>
+      </ul>
+      <h2 style="color:#2f5aa8">Faixas de referência (só indicativas)</h2>
+      <p style="font-size:16px">As faixas abaixo servem apenas para dar um nome descritivo ao resultado. <b>Não são metas nem referências oficiais.</b>
+        Ajuste-as como achar melhor: quem interpreta o resultado é você, considerando a idade, o material lido (palavras inventadas e listas costumam ser lidas mais devagar que textos) e a caminhada de cada aluno.</p>
+      <div class="faixas" id="faixas"></div>
+      <button type="button" id="btSalvarFaixas" class="verde">✔ Guardar faixas</button>
+      <button type="button" id="btPadraoFaixas">↺ Voltar ao padrão</button>
+      <p class="dica">Tudo fica guardado só neste aparelho. Use 💾 Cópia para levar o histórico para outro aparelho.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== tela de leitura ===== -->
+<div class="tela" id="telaLeitura">
+  <div class="barra">
+    <div class="quem" id="leQuem"></div>
+    <span class="contaErros" id="leErros">Erros: 0</span>
+    <span class="relogio" id="leRelogio">1:00</span>
+    <button type="button" class="verde" id="btComecar">▶️ Começar</button>
+    <button type="button" id="btPausar" style="display:none">⏸️ Pausar</button>
+    <button type="button" id="btParar" style="display:none" title="Parar a leitura agora">⏹️ Parar</button>
+    <button type="button" id="btLeuTudo" style="display:none" title="O aluno terminou antes do tempo">✅ Leu tudo</button>
+    <button type="button" id="btMenor" title="Diminuir letra" aria-label="Diminuir letra">A−</button>
+    <button type="button" id="btMaior" title="Aumentar letra" aria-label="Aumentar letra">A+</button>
+    <button type="button" id="btSair">✖ Sair</button>
+  </div>
+  <div class="aviso" id="leAviso"></div>
+  <div class="modos" id="leModos" style="display:none;margin:6px 12px 0">
+    <button type="button" data-modo="ultima" class="ativo">👆 Marcar a última palavra lida</button>
+    <button type="button" data-modo="erro">❌ Corrigir erros</button>
+    <button type="button" class="grande" id="btResultado">📊 Ver resultado</button>
+  </div>
+  <div class="area" id="area"></div>
+  <div class="resultado" id="resultado" style="display:none"></div>
+</div>
+
+<!-- ===== janela do aluno ===== -->
+<div class="fundoEscuro" id="janAluno">
+  <div class="janela">
+    <button type="button" class="fechar" id="btFecharAluno">✖ Fechar</button>
+    <h2 id="alunoTitulo"></h2>
+    <canvas id="grafico" class="grafico" width="900" height="260" aria-label="Gráfico das palavras corretas por minuto ao longo do tempo"></canvas>
+    <p class="dica" id="alunoResumo"></p>
+    <div class="rolar" id="alunoSessoes"></div>
+    <div style="margin-top:10px">
+      <button type="button" id="btImprimirAluno">🖨️ Imprimir ficha</button>
+      <button type="button" id="btAvaliarAluno" class="verde">▶️ Nova avaliação deste aluno</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = Sala.esc, CH_HIST = 'fluencia_historico', CH_CFG = 'fluencia_config';
+  var FAIXAS_PADRAO = [20, 50, 90];
+  var NOMES_FAIXA = ['Leitura ainda muito pausada (decifrando)', 'Leitura pausada, palavra por palavra', 'Leitura com alguma fluidez', 'Leitura fluente para este material'];
+  var MATERIAL = {palavras: '🔤 Lista de palavras', pseudo: '💡 Palavras inventadas', texto: '📄 Texto'};
+  var hist = Sala.ler(CH_HIST), cfg = Sala.ler(CH_CFG);
+  var banco = [], textos = [], niveis = [], lista = [], alunoAberto = null;
+  var mat = 'palavras';
+  var leit = null;   // estado da leitura em andamento
+
+  function arrumar(){
+    if (!hist || typeof hist !== 'object' || !hist.alunos || typeof hist.alunos !== 'object') hist = {alunos: {}};
+    if (!cfg || typeof cfg !== 'object') cfg = {};
+    cfg.fonte = cfg.fonte || 'auto';
+    if (!(cfg.faixas instanceof Array) || cfg.faixas.length !== 3) cfg.faixas = FAIXAS_PADRAO.slice();
+    cfg.tempo = cfg.tempo || 60; cfg.caixa = cfg.caixa || 'alta'; cfg.qtd = cfg.qtd || 30; cfg.silabas = cfg.silabas || 'mix';
+    cfg.tamanho = cfg.tamanho || 1;
+  }
+  arrumar();
+  function salvarHist(){ Sala.gravar(CH_HIST, hist); }
+  function salvarCfg(){ Sala.gravar(CH_CFG, cfg); }
+  function dataBR(v){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (v || ''); }
+  function dataCurta(v){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? m[3] + '/' + m[2] : (v || ''); }
+  function turma(){ return Sala.turma(cfg.fonte); }
+  function caixa(t){ return cfg.caixa === 'baixa' ? String(t).toLowerCase() : String(t).toUpperCase(); }
+  function caixaTexto(t){ return cfg.caixa === 'baixa' ? String(t) : String(t).toUpperCase(); }
+  function relogioTxt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function num(n){ return String(n).replace('.', ','); }
+  function minutosTxt(seg){ var m = Math.floor(seg / 60), s = Math.round(seg % 60); if (s === 60){ m++; s = 0; } return (m ? m + ' min' : '') + (m && s ? ' ' : '') + (s || !m ? s + ' s' : ''); }
+
+  // ---------- abas ----------
+  function abrirAba(id){
+    var bs = $('abas').getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++){ var on = bs[i].getAttribute('data-aba') === id; bs[i].className = on ? 'ativo' : ''; $(bs[i].getAttribute('data-aba')).className = 'painel' + (on ? ' ativo' : ''); }
+    if (id === 'pTurma') desenharTurma();
+    if (id === 'pFaixas') desenharFaixas();
+  }
+  $('abas').onclick = function(e){ var a = e.target.getAttribute && e.target.getAttribute('data-aba'); if (a) abrirAba(a); };
+
+  // ---------- turma e alunos ----------
+  function nomesHistorico(){ var l = []; for (var n in hist.alunos) if (hist.alunos.hasOwnProperty(n) && hist.alunos[n].length) l.push(n); return l.sort(function(a, b){ return a.localeCompare(b); }); }
+  function preencherAlunos(escolher){
+    var t = turma(), atual = escolher || alunoEscolhido(), h = '', vistos = {};
+    if (t.nomes.length){
+      h += '<optgroup label="' + esc(t.nome || 'Turma') + '">';
+      t.nomes.forEach(function(n){ vistos[n] = 1; h += '<option value="' + esc(n) + '">' + esc(n) + (t.ausentes[n] ? ' (faltou hoje)' : '') + '</option>'; });
+      h += '</optgroup>';
+    }
+    var outros = nomesHistorico().filter(function(n){ return !vistos[n]; });
+    if (outros.length){ h += '<optgroup label="Já avaliados">'; outros.forEach(function(n){ vistos[n] = 1; h += '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }); h += '</optgroup>'; }
+    if (atual && !vistos[atual]) h += '<option value="' + esc(atual) + '">' + esc(atual) + '</option>';
+    h += '<option value="__outro">✏️ Escrever outro nome…</option>';
+    $('fAluno').innerHTML = h;
+    if (atual) $('fAluno').value = atual;
+    if (!atual || $('fAluno').value !== atual) $('fAluno').value = $('fAluno').options[0].value;
+    mostrarTxtAluno();
+    if (!$('fTurma').value) $('fTurma').value = t.nome || '';
+  }
+  function mostrarTxtAluno(){ var outro = $('fAluno').value === '__outro'; $('fAlunoTxt').style.display = outro ? '' : 'none'; }
+  function alunoEscolhido(){ var v = $('fAluno').value; if (v === '__outro') return Sala.aparar($('fAlunoTxt').value); return v || ''; }
+  $('fAluno').onchange = function(){ mostrarTxtAluno(); if (this.value === '__outro') $('fAlunoTxt').focus(); };
+  Sala.preencherFontes($('selFonte'), cfg.fonte);
+  $('selFonte').onchange = function(){ cfg.fonte = this.value; salvarCfg(); $('fTurma').value = turma().nome || ''; preencherAlunos(); desenharTurma(); };
+
+  // ---------- material ----------
+  $('materiais').onclick = function(e){
+    var el = e.target; while (el && el !== this && !el.getAttribute('data-mat')) el = el.parentNode;
+    if (!el || el === this) return;
+    mat = el.getAttribute('data-mat'); pintarMaterial(); sortear();
+  };
+  function pintarMaterial(){
+    var bs = $('materiais').getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-mat') === mat ? 'ativo' : '';
+    $('opPalavras').style.display = mat === 'texto' ? 'none' : '';
+    $('opTexto').style.display = mat === 'texto' ? '' : 'none';
+    $('campoTipo').style.display = mat === 'palavras' ? '' : 'none';
+    var sil = $('fSilabas').value || cfg.silabas;
+    $('fSilabas').innerHTML = '<option value="mix">2, 3 e 4 sílabas misturadas</option><option value="2">2 sílabas</option><option value="3">3 sílabas</option>' +
+      (mat === 'palavras' ? '<option value="4">4 sílabas ou mais</option>' : '');
+    $('fSilabas').value = sil; if ($('fSilabas').value !== sil) $('fSilabas').value = 'mix';
+    if (mat === 'pseudo') $('fSilabas').options[0].text = '2 e 3 sílabas misturadas';
+  }
+  function preencherFiltros(){
+    var h = '<option value="">Todas as famílias</option>';
+    Silabas.FAMILIAS.forEach(function(f){ h += '<option value="' + f + '">Família do ' + f + '</option>'; });
+    $('fFamilia').innerHTML = h;
+    h = '<option value="">Todos os tipos</option>';
+    Silabas.TIPOS.forEach(function(t){ h += '<option value="' + t[0] + '">' + esc(t[1]) + '</option>'; });
+    $('fTipo').innerHTML = h;
+    var est = Silabas.estudadas();
+    $('infoEstudadas').innerHTML = est.length ? '(' + esc(est.join(', ')) + ')' : '(nenhuma família marcada ainda: escolha-as na ferramenta das famílias silábicas)';
+    $('fQtd').value = String(cfg.qtd); $('fTempo').value = String(cfg.tempo); $('fCaixa').value = cfg.caixa;
+  }
+  ['fFamilia', 'fTipo', 'fSilabas', 'fQtd', 'fEstudadas'].forEach(function(id){ $(id).onchange = function(){ cfg.qtd = +$('fQtd').value; cfg.silabas = $('fSilabas').value; salvarCfg(); sortear(); }; });
+  $('fTempo').onchange = function(){ cfg.tempo = +this.value; salvarCfg(); };
+  $('fCaixa').onchange = function(){ cfg.caixa = this.value; salvarCfg(); sortear(); mostrarTexto(); };
+  $('btSortear').onclick = sortear;
+
+  function qtdSilabas(p){ return p.partes.length; }
+  function listaPalavras(){
+    var op = {familia: $('fFamilia').value, tipo: $('fTipo').value, estudadas: $('fEstudadas').checked};
+    var l = Silabas.filtrar(banco, op), sil = $('fSilabas').value, n = +$('fQtd').value;
+    l = l.filter(function(p){ var q = qtdSilabas(p); return sil === 'mix' || (sil === '4' ? q >= 4 : q === +sil); });
+    var disp = l.length;
+    l = Sala.embaralhar(l).slice(0, n);
+    if (sil === 'mix') l.sort(function(a, b){ return qtdSilabas(a) - qtdSilabas(b); });   // das mais curtas às mais longas
+    return {itens: l.map(function(p){ return p.palavra; }), disponiveis: disp};
+  }
+
+  // ----- palavras inventadas -----
+  var REAIS_EXTRA = ('BOBO BOBA BEBE BEBO BICO BOLO BUCHO CABO CACO CADA CAFE CAJU CALO CAMA CANO CAPA CARA CARO CASO CAVA CEBO CEDO CELA CERA COLA COME COMO COPO CORO COSE COTA CUBO DADA DADO DAMA DATA DEDO DEVE DIA DICA DOCE DOMA DONO DUDU FACA FADA FALA FAMA FAVA FAZ FEIO FERA FICA FILA FINO FITA FOCA FOFO FOGO FOME FUGA FUMO FURO GADO GALO GELO GOLA GOMA GOTA GULA JACA JOGO JUBA JUTA LAGO LAMA LATA LAVA LEVA LIGA LIMA LIXO LOBO LOGO LONA LOTE LUA LUTA LUVA MACA MALA MAPA MATA MEDO MELO MESA META MIMO MOCA MODA MOLA MOLE MURO MUDA MUDO NABO NADA NAVE NEVE NOJO NOTA NOVO NOVE NUCA NUVEM PACA PAGO PAPO PATO PAVÃO PECA PEGA PELO PENA PERU PESO PIA PIPA PISO POÇO PODE POTE POVO PULO PUXA RABO RALO RAMO RATO REDE REMO RICO RIMA RODA ROLO ROSA ROTA RUA RUGA RUMO SABE SACO SAGU SALA SAPO SECO SEDE SELO SOFA SOPA SUCO SUJO TACO TAPA TATU TELA TIGELA TIJOLO TIME TINA TIPO TOCA TODO TOMATE TUBO TUDO VACA VALE VAGA VAZIO VELA VELHO VIDA VIDE VILA VINHO VIRA VOCE VOVO XALE ZERO MOÇA ' +
+    'BATATA BONECA CAMELO CANECA CAVALO GALINHA GAVETA JANELA MACACO MALETA MENINO MOLECA PANELA PETECA PIJAMA SAPATO SACOLA TOMADA BURACO CABELO CADEIRA FUMAÇA GELADO LADO NADO MOTO MUDA PADARIA PELADO SALADA SEMANA VERDADE BIGODE BUZINA CAMISA CENOURA CIDADE COMIDA FIVELA GORILA LEQUE MOQUECA PAPEL PEPINO PIPOCA REMÉDIO TELEFONE VIOLA ' +
+    'SOJA LUPA PULA BULE BODE BOTA CALA CEIA DOCA FOLE GUIZO JATO LAJE LOJA MAGO MECHA MITO MOFO NATA NETO NINHO PILHA PINHA RALA REZA ROLHA SAIA SENHA SOMA SUMO TAXA TELHA TOGA TOPO TUFO TULE VELHA VETO ZONA FOFA NOVA BELA BALA BICA BIFE CENA CHAVE DUNA GOLE LIXA MOLHO RIXA SETE TOLO TETO FILHO FOLHA GALHO MILHO BICHO CACHO FECHO MACHO NICHO MOELA LULA PALHA MALHA BOLHA TOCHA DUCHA FICHA FUGI FUJA MEXE MEXO PEIXE BAIXO ROXO FIXO CAIXA LIXO TIGRE NADA DEDO DUPLA GATA LOBA MULA PATA RATA SAPA FOCO JOGA VOTO VOLTA BICO CAQUI QUEDA QUEIJO FOGUETE GUERRA').split(' ');
+  var FEIAS = ['CU', 'PUTA', 'PUTO', 'PICA', 'PIRO', 'PIRU', 'ROLA', 'XOTA', 'XOXO', 'BUCE', 'CACE', 'TETA', 'PINTO', 'BUNDA', 'PENI', 'VAGI', 'MERDA', 'BOSTA', 'COCO', 'XIXI', 'PIPI', 'MAMA', 'CACA', 'XERE', 'VIADO', 'VEADO', 'NEGO', 'NEGA', 'FEDE', 'FEDO', 'VACA', 'BICHA', 'GAGO', 'GAGA', 'LELE', 'LOLO', 'PORRA', 'CORNO', 'PELADA', 'BOBA', 'BOBO', 'BURRO', 'MOCOT', 'TOBA', 'TORA', 'CAGA', 'CAGO', 'MIJA', 'MIJO', 'PEIDA', 'SACO', 'GOZA', 'GOZO', 'FODE', 'FODA', 'SEXO', 'XANA', 'PUTI', 'CUZ', 'GAYS'];
+  var silabasCV = null;
+  function prepararSilabas(){
+    var vistos = {}; silabasCV = [];
+    banco.forEach(function(p){ p.partes.forEach(function(s){
+      s = String(s).toUpperCase();
+      if (vistos[s] || !/^((CH|LH|NH)[AEIOU]|(QU|GU)[EI]|[BCDFGJLMNPRSTVXZ][AEIOU])$/.test(s)) return;
+      vistos[s] = 1; silabasCV.push(s);
+    }); });
+  }
+  function ehFeia(w){ for (var i = 0; i < FEIAS.length; i++) if (w.indexOf(FEIAS[i]) >= 0) return true; return false; }
+  function listaPseudo(){
+    if (!silabasCV) prepararSilabas();
+    var fam = $('fFamilia').value, est = $('fEstudadas').checked ? Silabas.estudadas() : null;
+    var pool = silabasCV.filter(function(s){ var f = Silabas.familiaDe(s); return f !== 'H' && (!est || est.indexOf(f) >= 0 || f === fam); });
+    var daFam = fam ? pool.filter(function(s){ return Silabas.familiaDe(s) === fam; }) : pool;
+    var n = +$('fQtd').value, sil = $('fSilabas').value, reais = {}, feitas = {}, out = [], tent = 0;
+    banco.forEach(function(p){ reais[Silabas.semAcento(p.palavra)] = 1; });
+    REAIS_EXTRA.forEach(function(w){ reais[Silabas.semAcento(w)] = 1; });
+    if (pool.length < 3 || !daFam.length) return {itens: [], disponiveis: 0};
+    function sorteia(l){ return l[Math.floor(Math.random() * l.length)]; }
+    while (out.length < n && tent < n * 400){
+      tent++;
+      var q = sil === 'mix' ? (Math.random() < 0.6 ? 2 : 3) : +sil, partes = [], k;
+      for (k = 0; k < q; k++) partes.push(sorteia(pool));
+      if (fam){
+        var tem = false; for (k = 0; k < q; k++) if (Silabas.familiaDe(partes[k]) === fam) tem = true;
+        if (!tem) partes[Math.floor(Math.random() * q)] = sorteia(daFam);
+      }
+      if (/^(LH|NH)/.test(partes[0])) continue;   // LH e NH não começam palavra
+      var repetida = false; for (k = 1; k < q; k++) if (partes[k] === partes[k - 1]) repetida = true;
+      if (repetida) continue;
+      var w = partes.join('');
+      if (reais[w] || feitas[w] || ehFeia(w)) continue;
+      feitas[w] = 1; out.push(w);
+    }
+    if (sil === 'mix') out.sort(function(a, b){ return a.length - b.length; });
+    return {itens: out, disponiveis: out.length};
+  }
+
+  function sortear(){
+    if (mat === 'texto'){ mostrarTexto(); return; }
+    var r = mat === 'pseudo' ? listaPseudo() : listaPalavras(), n = +$('fQtd').value;
+    lista = r.itens;
+    var info = '';
+    if ($('fEstudadas').checked && !Silabas.estudadas().length) info = '⚠️ Nenhuma família foi marcada como estudada. Desmarque “Só famílias já estudadas” ou marque as famílias na ferramenta das famílias silábicas. ';
+    if (!lista.length) info += 'Nenhuma palavra com esses filtros. Experimente outra família ou outro tamanho.';
+    else if (lista.length < n) info += 'Com esses filtros só há ' + lista.length + (lista.length === 1 ? ' palavra.' : ' palavras.') + ' A lista terá ' + lista.length + '.';
+    else info += lista.length + ' palavras' + (mat === 'palavras' ? ' sorteadas entre ' + r.disponiveis + ' do banco.' : ' inventadas.');
+    if (mat === 'pseudo') info = '<span class="selo">💡 palavras inventadas: não existem em português</span> ' + info;
+    $('infoLista').innerHTML = info;
+    $('previa').innerHTML = lista.length ? esc(lista.map(caixa).join(' · ')) : '<span class="dica">—</span>';
+  }
+
+  // ----- textos -----
+  function preencherNiveis(){
+    var h = ''; niveis.forEach(function(n){ h += '<option value="' + n.nivel + '">' + esc(n.nome) + '</option>'; });
+    $('fNivel').innerHTML = h; preencherTextos();
+  }
+  function preencherTextos(){
+    var nv = +$('fNivel').value, h = '';
+    textos.forEach(function(t){ if (t.nivel === nv) h += '<option value="' + esc(t.id) + '">' + esc(t.titulo) + ' (' + (t.publico === 'EJA' ? 'EJA/adultos' : 'crianças') + ', ' + palavrasDe(t.texto).length + ' palavras)</option>'; });
+    $('fTexto').innerHTML = h; mostrarTexto();
+  }
+  function textoEscolhido(){ var id = $('fTexto').value; for (var i = 0; i < textos.length; i++) if (textos[i].id === id) return textos[i]; return null; }
+  function palavrasDe(t){ return Sala.aparar(t).split(' '); }
+  function mostrarTexto(){ var t = textoEscolhido(); $('previaTexto').innerHTML = t ? '<b>' + esc(t.titulo) + '</b><br>' + esc(caixaTexto(t.texto)) : '<span class="dica">Carregando os textos…</span>'; }
+  $('fNivel').onchange = preencherTextos;
+  $('fTexto').onchange = mostrarTexto;
+
+  // ---------- leitura ----------
+  $('btIr').onclick = function(){
+    var nome = alunoEscolhido();
+    if (!nome){ Sala.avisar('Escolha ou escreva o nome do aluno.'); return; }
+    var itens, rotulo, extra = {};
+    if (mat === 'texto'){
+      var t = textoEscolhido(); if (!t){ Sala.avisar('Escolha um texto.'); return; }
+      itens = palavrasDe(t.texto); rotulo = 'Texto: ' + t.titulo + ' (nível ' + t.nivel + ')'; extra = {textoId: t.id, titulo: t.titulo, nivel: t.nivel};
+    } else {
+      if (!lista.length){ Sala.avisar('A lista está vazia. Mude os filtros.'); return; }
+      itens = lista.slice();
+      var fam = $('fFamilia').value, desc = [];
+      if (fam) desc.push('família do ' + fam);
+      if (mat === 'palavras' && $('fTipo').value) desc.push($('fTipo').options[$('fTipo').selectedIndex].text.split(' (')[0]);
+      if ($('fEstudadas').checked) desc.push('famílias estudadas');
+      rotulo = (mat === 'pseudo' ? 'Palavras inventadas' : 'Lista de palavras') + ' (' + itens.length + (desc.length ? ', ' + desc.join(', ') : '') + ')';
+    }
+    leit = {aluno: nome, turma: Sala.aparar($('fTurma').value), data: $('fData').value || Sala.hoje(), tipo: mat, rotulo: rotulo, extra: extra,
+      itens: itens, erros: {}, ultima: -1, limite: +$('fTempo').value, gasto: 0, inicio: 0, rodando: false, fase: 'antes', modo: 'erro', timer: null};
+    abrirLeitura();
+  };
+  function abrirLeitura(){
+    var h = '';
+    $('leQuem').innerHTML = esc(leit.aluno) + '<small>' + esc(MATERIAL[leit.tipo]) + (leit.tipo === 'pseudo' ? ' <span class="rotuloInv">palavras inventadas</span>' : '') + (leit.extra.titulo ? ': ' + esc(leit.extra.titulo) : '') + '</small>';
+    if (leit.tipo === 'texto') h += '<div class="titTexto">' + esc(caixaTexto(leit.extra.titulo)) + '</div>';
+    leit.itens.forEach(function(w, i){ h += '<span class="pal" data-i="' + i + '">' + esc(leit.tipo === 'texto' ? caixaTexto(w) : caixa(w)) + '</span>' + (leit.tipo === 'texto' ? ' ' : ''); });
+    $('area').className = 'area ' + (leit.tipo === 'texto' ? 'texto' : 'lista');
+    $('area').innerHTML = h; $('area').style.display = '';
+    $('resultado').style.display = 'none';
+    tamanhoLetra();
+    $('telaLeitura').style.display = 'block'; $('telaLeitura').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    pintarControles(); pintarRelogio(); contarErros();
+  }
+  function tamanhoLetra(){ var base = leit && leit.tipo === 'texto' ? 34 : 40; if (window.innerWidth < 600) base = leit && leit.tipo === 'texto' ? 24 : 30; $('area').style.fontSize = Math.round(base * cfg.tamanho) + 'px'; }
+  $('btMenor').onclick = function(){ cfg.tamanho = Math.max(0.6, Math.round((cfg.tamanho - 0.1) * 10) / 10); salvarCfg(); tamanhoLetra(); };
+  $('btMaior').onclick = function(){ cfg.tamanho = Math.min(2, Math.round((cfg.tamanho + 0.1) * 10) / 10); salvarCfg(); tamanhoLetra(); };
+
+  function pintarControles(){
+    var f = leit.fase;
+    $('btComecar').style.display = f === 'antes' || (f === 'lendo' && !leit.rodando) ? '' : 'none';
+    $('btComecar').innerHTML = f === 'antes' ? '▶️ Começar' : '▶️ Continuar';
+    $('btPausar').style.display = f === 'lendo' && leit.rodando ? '' : 'none';
+    $('btParar').style.display = f === 'lendo' ? '' : 'none';
+    $('btLeuTudo').style.display = f === 'lendo' ? '' : 'none';
+    $('leModos').style.display = f === 'ultima' ? '' : 'none';
+    $('leAviso').style.display = f === 'resultado' ? 'none' : '';
+    $('leAviso').className = 'aviso' + (f === 'ultima' ? ' forte' : '');
+    if (f === 'antes') $('leAviso').innerHTML = 'Quando o aluno estiver pronto, toque em <b>▶️ Começar</b>. Durante a leitura, toque numa palavra para marcar <b>erro</b>; toque de novo para desfazer.';
+    else if (f === 'lendo') $('leAviso').innerHTML = leit.rodando ? 'Toque nas palavras lidas com erro (toque de novo para desfazer). Se o aluno terminar antes do tempo, toque em <b>✅ Leu tudo</b>.' : '⏸️ Leitura pausada: o tempo não está contando.';
+    else if (f === 'ultima') $('leAviso').innerHTML = leit.modo === 'ultima' ? '⏱️ Fim da leitura! Toque na <b>última palavra que o aluno leu</b> e depois em 📊 Ver resultado.' : 'Toque nas palavras para marcar ou desmarcar erros. Depois volte para “Marcar a última palavra lida” ou veja o resultado.';
+    var bs = $('leModos').getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++) if (bs[i].getAttribute('data-modo')) bs[i].className = bs[i].getAttribute('data-modo') === leit.modo ? 'ativo' : '';
+    $('btMenor').style.display = $('btMaior').style.display = f === 'resultado' ? 'none' : '';
+  }
+  function gastoAgora(){ return leit.gasto + (leit.rodando ? (Date.now() - leit.inicio) / 1000 : 0); }
+  function pintarRelogio(){
+    var resta = leit.limite - gastoAgora();
+    $('leRelogio').innerHTML = relogioTxt(resta);
+    $('leRelogio').className = 'relogio' + (resta <= 0 ? ' fim' : '');
+  }
+  function tique(){
+    if (!leit || !leit.rodando) return;
+    if (gastoAgora() >= leit.limite){ terminar('tempo'); return; }
+    pintarRelogio();
+  }
+  $('btComecar').onclick = function(){
+    if (leit.fase === 'antes'){ leit.fase = 'lendo'; Sala.falar('Pode começar.'); }
+    leit.rodando = true; leit.inicio = Date.now();
+    clearInterval(leit.timer); leit.timer = setInterval(tique, 200);
+    pintarControles(); pintarRelogio();
+  };
+  $('btPausar').onclick = function(){ leit.gasto = gastoAgora(); leit.rodando = false; clearInterval(leit.timer); pintarControles(); pintarRelogio(); };
+  $('btParar').onclick = function(){ terminar('parar'); };
+  $('btLeuTudo').onclick = function(){ terminar('tudo'); };
+  function terminar(como){
+    leit.gasto = Math.min(leit.limite, gastoAgora()); leit.rodando = false; clearInterval(leit.timer);
+    leit.fase = 'ultima'; leit.modo = 'ultima';
+    if (como === 'tempo'){ leit.gasto = leit.limite; Sala.plim(); Sala.falar('Tempo!'); }
+    if (como === 'tudo') marcarUltima(leit.itens.length - 1);
+    else marcarUltima(-1);
+    pintarControles(); pintarRelogio();
+    if (como === 'tudo') mostrarResultado();
+  }
+  function marcarUltima(i){
+    leit.ultima = i;
+    var sp = $('area').getElementsByTagName('span');
+    for (var k = 0; k < sp.length; k++){
+      var idx = +sp[k].getAttribute('data-i');
+      sp[k].className = 'pal' + (leit.erros[idx] ? ' erro' : '') + (i >= 0 && idx === i ? ' ultima' : '') + (i >= 0 && idx > i ? ' depois' : '');
+    }
+  }
+  function contarErros(){
+    var n = 0; for (var k in leit.erros) if (leit.erros.hasOwnProperty(k) && leit.erros[k] && (leit.ultima < 0 || +k <= leit.ultima)) n++;
+    $('leErros').innerHTML = 'Erros: ' + n; return n;
+  }
+  $('area').onclick = function(e){
+    var el = e.target; while (el && el !== this && !el.getAttribute('data-i')) el = el.parentNode;
+    if (!el || el === this || !leit) return;
+    var i = +el.getAttribute('data-i');
+    if (leit.fase === 'antes'){ Sala.avisar('Toque primeiro em ▶️ Começar.'); return; }
+    if (leit.fase === 'ultima' && leit.modo === 'ultima'){ marcarUltima(i); contarErros(); return; }
+    if (leit.fase === 'lendo' || leit.fase === 'ultima'){
+      if (leit.erros[i]) delete leit.erros[i]; else leit.erros[i] = 1;
+      marcarUltima(leit.ultima); contarErros();
+    }
+  };
+  $('leModos').onclick = function(e){ var m = e.target.getAttribute && e.target.getAttribute('data-modo'); if (m){ leit.modo = m; pintarControles(); } };
+  $('btResultado').onclick = function(){
+    if (leit.ultima < 0){ Sala.avisar('Toque na última palavra que o aluno leu.'); leit.modo = 'ultima'; pintarControles(); return; }
+    mostrarResultado();
+  };
+
+  function calcular(l){
+    var lidas = l.ultima + 1, erros = 0, errosPal = [], k;
+    for (k = 0; k < lidas; k++) if (l.erros[k]){ erros++; errosPal.push(l.itens[k].replace(/^[^\wÀ-ÿ]+|[^\wÀ-ÿ]+$/g, '')); }
+    var seg = Math.max(1, Math.round(l.gasto * 10) / 10), corretas = lidas - erros;
+    return {lidas: lidas, erros: erros, corretas: corretas, seg: seg, pcpm: Math.round(corretas * 60 / seg), precisao: lidas ? Math.round(corretas * 100 / lidas) : 0, errosPal: errosPal};
+  }
+  function faixa(pcpm){ var f = cfg.faixas; return pcpm <= f[0] ? 0 : pcpm <= f[1] ? 1 : pcpm <= f[2] ? 2 : 3; }
+  function precisaoTxt(p){ return p >= 95 ? 'quase sem erros' : p >= 90 ? 'alguns erros' : 'muitos erros: talvez o material esteja difícil para este momento'; }
+  function mostrarResultado(){
+    var r = calcular(leit); leit.r = r; leit.fase = 'resultado';
+    pintarControles();
+    $('area').style.display = 'none';
+    var h = '<h2 style="margin:4px 0 8px;color:#2f5aa8">📊 Resultado de ' + esc(leit.aluno) + '</h2>' +
+      '<p class="dica" style="font-size:16px">' + esc(leit.rotulo) + (leit.tipo === 'pseudo' ? ' <span class="rotuloInv">palavras inventadas</span>' : '') + ' · ' + dataBR(leit.data) + ' · tempo de leitura: ' + minutosTxt(r.seg) + '</p>' +
+      '<div class="numeros">' +
+      '<div class="num"><b id="rLidas">' + r.lidas + '</b><span>palavras lidas</span></div>' +
+      '<div class="num"><b id="rErros" style="color:#c62828">' + r.erros + '</b><span>erros</span></div>' +
+      '<div class="num destaque"><b id="rPcpm">' + r.pcpm + '</b><span>palavras corretas por minuto (PCPM)</span></div>' +
+      '<div class="num"><b id="rPrecisao">' + r.precisao + '%</b><span>precisão</span></div></div>' +
+      '<div class="nivel">Descrição: <b id="rNivel">' + esc(NOMES_FAIXA[faixa(r.pcpm)]) + '</b> · precisão: ' + esc(precisaoTxt(r.precisao)) +
+      '<div class="nota">ℹ️ Estas descrições usam faixas apenas indicativas (ajustáveis em ⚙️ Faixas e ajuda). Não são referências oficiais: quem interpreta o resultado é você.' +
+      (leit.tipo === 'pseudo' ? ' Palavras inventadas costumam ser lidas mais devagar que palavras conhecidas.' : '') + '</div></div>' +
+      (r.errosPal.length ? '<p style="font-size:17px"><b>Palavras com erro:</b> ' + esc(r.errosPal.map(leit.tipo === 'texto' ? caixaTexto : caixa).join(', ')) + '</p>' : '<p style="font-size:17px">Nenhum erro marcado.</p>') +
+      '<label for="rObs" style="font-weight:bold;display:block;margin:8px 0 4px">Observações (opcional: entonação, pausas, autocorreções…)</label><textarea id="rObs" maxlength="400"></textarea>' +
+      '<div style="margin-top:10px"><button type="button" class="grande verde" id="btGuardar">💾 Guardar no histórico</button>' +
+      '<button type="button" id="btCorrigir">↩️ Voltar e corrigir as marcações</button><button type="button" id="btDescartar">🗑️ Descartar</button></div>';
+    $('resultado').innerHTML = h; $('resultado').style.display = '';
+    $('telaLeitura').scrollTop = 0;
+    $('btGuardar').onclick = guardar;
+    $('btCorrigir').onclick = function(){ leit.fase = 'ultima'; leit.modo = 'ultima'; $('resultado').style.display = 'none'; $('area').style.display = ''; marcarUltima(leit.ultima); pintarControles(); };
+    $('btDescartar').onclick = function(){ if (confirm('Descartar esta avaliação sem guardar?')) fecharLeitura(); };
+  }
+  function guardar(){
+    var r = leit.r, s = {id: 's' + new Date().getTime() + Math.floor(Math.random() * 1000), criado: new Date().getTime(), data: leit.data, turma: leit.turma,
+      tipo: leit.tipo, material: leit.rotulo, limite: leit.limite, seg: r.seg, total: leit.itens.length, lidas: r.lidas, erros: r.erros, corretas: r.corretas,
+      pcpm: r.pcpm, precisao: r.precisao, errosPal: r.errosPal, obs: Sala.aparar($('rObs').value)};
+    if (leit.extra.textoId){ s.textoId = leit.extra.textoId; s.nivel = leit.extra.nivel; }
+    (hist.alunos[leit.aluno] = hist.alunos[leit.aluno] || []).push(s);
+    salvarHist();
+    var nome = leit.aluno;
+    fecharLeitura();
+    Sala.avisar('Avaliação guardada.');
+    preencherAlunos(nome);
+    abrirAluno(nome);
+  }
+  function fecharLeitura(){
+    if (leit) clearInterval(leit.timer);
+    leit = null; $('telaLeitura').style.display = 'none'; document.body.style.overflow = '';
+    if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  $('btSair').onclick = function(){
+    if (leit && leit.fase !== 'antes' && !confirm('Sair da leitura? O que foi marcado será perdido.')) return;
+    fecharLeitura();
+  };
+
+  // ---------- histórico ----------
+  function sessoesDe(nome){
+    return (hist.alunos[nome] || []).slice().sort(function(a, b){ return a.data < b.data ? -1 : a.data > b.data ? 1 : (a.criado || 0) - (b.criado || 0); });
+  }
+  function rotulosTurma(){ var l = []; nomesHistorico().forEach(function(n){ (hist.alunos[n] || []).forEach(function(s){ if (s.turma && l.indexOf(s.turma) < 0) l.push(s.turma); }); }); return l.sort(); }
+  function preencherFiltroTurma(){
+    var atual = $('fFiltroTurma').value || 'lista', t = turma(), h = '';
+    if (t.nomes.length) h += '<option value="lista">Alunos da lista (' + esc(t.nome) + ')</option>';
+    h += '<option value="todos">Todos os alunos avaliados</option>';
+    rotulosTurma().forEach(function(r){ h += '<option value="r:' + esc(r) + '">Turma “' + esc(r) + '”</option>'; });
+    $('fFiltroTurma').innerHTML = h; $('fFiltroTurma').value = atual; if ($('fFiltroTurma').value !== atual) $('fFiltroTurma').value = $('fFiltroTurma').options[0].value;
+  }
+  $('fFiltroTurma').onchange = function(){ desenharTurma(); };
+  function linhasTurma(){
+    var f = $('fFiltroTurma').value, t = turma(), nomes;
+    if (f === 'lista') nomes = t.nomes.slice();
+    else if (f.indexOf('r:') === 0){ var r = f.slice(2); nomes = nomesHistorico().filter(function(n){ return (hist.alunos[n] || []).some(function(s){ return s.turma === r; }); }); }
+    else nomes = nomesHistorico();
+    return nomes.map(function(n){ var l = sessoesDe(n); return {nome: n, sess: l, ult: l[l.length - 1] || null, ant: l[l.length - 2] || null}; });
+  }
+  function evolucao(o, html){
+    if (!o.ult || !o.ant) return '—';
+    var d = o.ult.pcpm - o.ant.pcpm;
+    if (!html) return d > 0 ? '+' + d : d < 0 ? String(d) : '=';
+    return d > 0 ? '<span class="sobe">▲ +' + d + '</span>' : d < 0 ? '<span class="desce">▼ ' + d + '</span>' : '= 0';
+  }
+  function desenharTurma(){
+    preencherFiltroTurma();
+    var linhas = linhasTurma();
+    if (!linhas.length){ $('tabelaTurma').innerHTML = '<p class="dica">Ainda não há avaliações guardadas. Faça a primeira em ▶️ Nova avaliação. Com a turma cadastrada na 📋 Chamada ou no 🎲 Sorteador, os nomes aparecem aqui.</p>'; return; }
+    var h = '<table class="tabela" id="tabTurma"><tr><th>Aluno</th><th>Última avaliação</th><th>Material</th><th>PCPM</th><th>Precisão</th><th>Erros</th><th>Evolução</th><th>Avaliações</th></tr>';
+    linhas.forEach(function(o){
+      var u = o.ult;
+      h += '<tr class="clica" data-aluno="' + esc(o.nome) + '"><td><b>' + esc(o.nome) + '</b></td>' +
+        (u ? '<td>' + dataBR(u.data) + '</td><td>' + esc(u.material) + '</td><td><b>' + u.pcpm + '</b></td><td>' + u.precisao + '%</td><td>' + u.erros + '</td><td>' + evolucao(o, true) + '</td><td>' + o.sess.length + '</td>'
+          : '<td colspan="7" class="dica">ainda não avaliado</td>') + '</tr>';
+    });
+    $('tabelaTurma').innerHTML = h + '</table>';
+  }
+  $('tabelaTurma').onclick = function(e){ var el = e.target; while (el && el !== this && el.getAttribute('data-aluno') === null) el = el.parentNode; if (el && el !== this) abrirAluno(el.getAttribute('data-aluno')); };
+  var CSS_IMPR = '<style>table{border-collapse:collapse;width:100%;font-size:12pt}th,td{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}h1{font-size:18pt;margin:0 0 4px}p{margin:4px 0}</style>';
+  $('btImprimirTurma').onclick = function(){
+    var linhas = linhasTurma(), sel = $('fFiltroTurma');
+    if (!linhas.length){ Sala.avisar('Não há resultados para imprimir.'); return; }
+    var h = CSS_IMPR + '<h1>Fluência de leitura: resultados da turma</h1><p>' + esc(sel.options[sel.selectedIndex].text) + ' · impresso em ' + dataBR(Sala.hoje()) + '</p>' +
+      '<table><tr><th>Aluno</th><th>Data</th><th>Material</th><th>Lidas</th><th>Erros</th><th>PCPM</th><th>Precisão</th><th>Evolução</th><th>Nº de avaliações</th></tr>';
+    linhas.forEach(function(o){ var u = o.ult;
+      h += '<tr><td>' + esc(o.nome) + '</td>' + (u ? '<td>' + dataBR(u.data) + '</td><td>' + esc(u.material) + '</td><td>' + u.lidas + '</td><td>' + u.erros + '</td><td><b>' + u.pcpm + '</b></td><td>' + u.precisao + '%</td><td>' + evolucao(o, false) + '</td><td>' + o.sess.length + '</td>' : '<td colspan="8">ainda não avaliado</td>') + '</tr>'; });
+    h += '</table><p style="font-size:10pt">PCPM = palavras corretas por minuto. Evolução = diferença de PCPM em relação à avaliação anterior. Os resultados servem para acompanhar cada aluno; não há metas oficiais nesta ferramenta.</p>';
+    Sala.imprimir(h);
+  };
+
+  // ---------- página do aluno ----------
+  function abrirAluno(nome){
+    alunoAberto = nome;
+    var l = sessoesDe(nome), t = turma();
+    $('alunoTitulo').innerHTML = (t.indice[nome] !== undefined ? t.bicho(nome) + ' ' : '') + esc(nome);
+    $('janAluno').style.display = 'block';
+    if (l.length){
+      var u = l[l.length - 1], melhor = 0; l.forEach(function(s){ if (s.pcpm > melhor) melhor = s.pcpm; });
+      $('alunoResumo').innerHTML = l.length + (l.length === 1 ? ' avaliação' : ' avaliações') + ' · última: ' + u.pcpm + ' PCPM em ' + dataBR(u.data) + ' · maior resultado: ' + melhor + ' PCPM';
+    } else $('alunoResumo').innerHTML = 'Ainda não há avaliações deste aluno.';
+    var h = '';
+    if (l.length){
+      h = '<table class="tabela" id="tabAluno"><tr><th>Data</th><th>Material</th><th>Tempo</th><th>Lidas</th><th>Erros</th><th>PCPM</th><th>Precisão</th><th>Palavras com erro</th><th></th></tr>';
+      l.slice().reverse().forEach(function(s){
+        h += '<tr><td>' + dataBR(s.data) + (s.turma ? '<br><small class="dica">' + esc(s.turma) + '</small>' : '') + '</td><td>' + esc(s.material) + (s.obs ? '<br><small class="dica">💬 ' + esc(s.obs) + '</small>' : '') + '</td><td>' + minutosTxt(s.seg) + '</td><td>' + s.lidas + '</td><td>' + s.erros + '</td><td><b>' + s.pcpm + '</b></td><td>' + s.precisao + '%</td><td>' + esc((s.errosPal || []).join(', ')) + '</td>' +
+          '<td><button type="button" data-apagar="' + esc(s.id) + '" title="Apagar esta avaliação" aria-label="Apagar esta avaliação">✖</button></td></tr>';
+      });
+      h += '</table>';
+    }
+    $('alunoSessoes').innerHTML = h;
+    desenharGrafico($('grafico'), l);
+  }
+  $('alunoSessoes').onclick = function(e){
+    var id = e.target.getAttribute && e.target.getAttribute('data-apagar'); if (!id || !alunoAberto) return;
+    if (!confirm('Apagar esta avaliação do histórico?')) return;
+    hist.alunos[alunoAberto] = (hist.alunos[alunoAberto] || []).filter(function(s){ return s.id !== id; });
+    if (!hist.alunos[alunoAberto].length) delete hist.alunos[alunoAberto];
+    salvarHist(); abrirAluno(alunoAberto); desenharTurma();
+  };
+  $('btFecharAluno').onclick = function(){ $('janAluno').style.display = 'none'; alunoAberto = null; };
+  $('janAluno').onclick = function(e){ if (e.target === this){ this.style.display = 'none'; alunoAberto = null; } };
+  $('btAvaliarAluno').onclick = function(){ var n = alunoAberto; $('janAluno').style.display = 'none'; abrirAba('pNova'); preencherAlunos(n); try { window.scrollTo(0, 0); } catch (e) {} };
+  $('btImprimirAluno').onclick = function(){
+    var nome = alunoAberto, l = sessoesDe(nome), img = '';
+    try { img = $('grafico').toDataURL('image/png'); } catch (e) {}
+    var h = CSS_IMPR + '<h1>Fluência de leitura: ' + esc(nome) + '</h1><p>' + esc($('alunoResumo').textContent) + '</p>' +
+      (img && l.length ? '<img src="' + img + '" style="width:100%;max-width:720px;border:1px solid #ccc;margin:6px 0">' : '') +
+      '<table><tr><th>Data</th><th>Turma</th><th>Material</th><th>Tempo</th><th>Lidas</th><th>Erros</th><th>PCPM</th><th>Precisão</th><th>Palavras com erro</th><th>Observações</th></tr>';
+    l.forEach(function(s){ h += '<tr><td>' + dataBR(s.data) + '</td><td>' + esc(s.turma || '') + '</td><td>' + esc(s.material) + '</td><td>' + minutosTxt(s.seg) + '</td><td>' + s.lidas + '</td><td>' + s.erros + '</td><td><b>' + s.pcpm + '</b></td><td>' + s.precisao + '%</td><td>' + esc((s.errosPal || []).join(', ')) + '</td><td>' + esc(s.obs || '') + '</td></tr>'; });
+    h += '</table><p style="font-size:10pt">PCPM = palavras corretas por minuto; precisão = palavras corretas ÷ palavras lidas.</p>';
+    Sala.imprimir(h);
+  };
+
+  function desenharGrafico(cv, l){
+    var dpr = window.devicePixelRatio || 1, larg = cv.clientWidth || 600, alt = cv.clientHeight || 260;
+    cv.width = Math.round(larg * dpr); cv.height = Math.round(alt * dpr);
+    var c = cv.getContext('2d'); if (!c) return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#fbfcff'; c.fillRect(0, 0, larg, alt);
+    c.font = '13px "Trebuchet MS", Arial, sans-serif';
+    if (!l.length){ c.fillStyle = '#5f6478'; c.textAlign = 'center'; c.fillText('O gráfico aparece depois da primeira avaliação.', larg / 2, alt / 2); return; }
+    var max = 0; l.forEach(function(s){ if (s.pcpm > max) max = s.pcpm; });
+    var passo = max <= 20 ? 5 : max <= 50 ? 10 : max <= 120 ? 20 : 50, topo = Math.max(passo, Math.ceil(max / passo) * passo);
+    if (topo === max) topo += passo;
+    var esq = 44, dir = 18, cima = 26, baixo = 40, w = larg - esq - dir, hh = alt - cima - baixo, i;
+    function x(i){ return l.length === 1 ? esq + w / 2 : esq + w * i / (l.length - 1); }
+    function y(v){ return cima + hh - hh * v / topo; }
+    c.strokeStyle = '#e1e6f0'; c.lineWidth = 1; c.fillStyle = '#5f6478'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (var v = 0; v <= topo; v += passo){ c.beginPath(); c.moveTo(esq, y(v)); c.lineTo(larg - dir, y(v)); c.stroke(); c.fillText(String(v), esq - 6, y(v)); }
+    c.save(); c.translate(12, cima + hh / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('PCPM', 0, 0); c.restore();
+    c.strokeStyle = '#2f5aa8'; c.lineWidth = 3; c.beginPath();
+    for (i = 0; i < l.length; i++){ if (i) c.lineTo(x(i), y(l[i].pcpm)); else c.moveTo(x(i), y(l[i].pcpm)); }
+    c.stroke();
+    var cada = Math.max(1, Math.ceil(l.length / Math.max(1, Math.floor(w / 50))));
+    for (i = 0; i < l.length; i++){
+      c.beginPath(); c.arc(x(i), y(l[i].pcpm), 5, 0, Math.PI * 2); c.fillStyle = l[i].tipo === 'pseudo' ? '#7b1fa2' : l[i].tipo === 'texto' ? '#2e7d32' : '#2f5aa8'; c.fill();
+      c.fillStyle = '#2d2a4a'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.font = 'bold 13px "Trebuchet MS", Arial, sans-serif';
+      c.fillText(String(l[i].pcpm), x(i), y(l[i].pcpm) - 8);
+      c.font = '12px "Trebuchet MS", Arial, sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#5f6478';
+      if (i % cada === 0 || i === l.length - 1) c.fillText(dataCurta(l[i].data), x(i), cima + hh + 8);
+    }
+    c.textAlign = 'left'; c.textBaseline = 'top'; c.font = '12px "Trebuchet MS", Arial, sans-serif';
+    var leg = [['#2f5aa8', 'lista de palavras'], ['#7b1fa2', 'palavras inventadas'], ['#2e7d32', 'texto']], lx = esq;
+    leg.forEach(function(g){ c.fillStyle = g[0]; c.beginPath(); c.arc(lx + 5, 10, 5, 0, Math.PI * 2); c.fill(); c.fillStyle = '#5f6478'; c.fillText(g[1], lx + 14, 4); lx += 22 + c.measureText(g[1]).width; });
+  }
+
+  // ---------- faixas ----------
+  function desenharFaixas(){
+    var f = cfg.faixas;
+    $('faixas').innerHTML = '<table class="tabela"><tr><th>PCPM</th><th>Descrição</th></tr>' +
+      '<tr><td>até <input type="number" min="1" max="300" id="fx0" value="' + f[0] + '"></td><td>' + esc(NOMES_FAIXA[0]) + '</td></tr>' +
+      '<tr><td>até <input type="number" min="1" max="300" id="fx1" value="' + f[1] + '"></td><td>' + esc(NOMES_FAIXA[1]) + '</td></tr>' +
+      '<tr><td>até <input type="number" min="1" max="300" id="fx2" value="' + f[2] + '"></td><td>' + esc(NOMES_FAIXA[2]) + '</td></tr>' +
+      '<tr><td>acima disso</td><td>' + esc(NOMES_FAIXA[3]) + '</td></tr></table>';
+  }
+  $('btSalvarFaixas').onclick = function(){
+    var a = +$('fx0').value, b = +$('fx1').value, c = +$('fx2').value;
+    if (!(a > 0 && b > a && c > b)){ Sala.avisar('Os números precisam ser crescentes (por exemplo, 20, 50 e 90).'); return; }
+    cfg.faixas = [Math.round(a), Math.round(b), Math.round(c)]; salvarCfg(); Sala.avisar('Faixas guardadas.');
+  };
+  $('btPadraoFaixas').onclick = function(){ cfg.faixas = FAIXAS_PADRAO.slice(); salvarCfg(); desenharFaixas(); Sala.avisar('Faixas do padrão restauradas.'); };
+
+  // ---------- cópia ----------
+  $('btCopia').onclick = function(){ Sala.copia.baixar('fluencia-copia-' + Sala.hoje() + '.json', [CH_HIST, CH_CFG]); };
+  $('btRestaurar').onclick = function(){
+    Sala.copia.restaurar([CH_HIST, CH_CFG], function(){ hist = Sala.ler(CH_HIST); cfg = Sala.ler(CH_CFG); arrumar(); preencherFiltros(); preencherAlunos(); desenharTurma(); });
+  };
+  Sala.botaoSom($('btSom'));
+  window.addEventListener('resize', function(){ if (leit) tamanhoLetra(); if (alunoAberto) desenharGrafico($('grafico'), sessoesDe(alunoAberto)); });
+
+  // ---------- início ----------
+  $('fData').value = Sala.hoje();
+  preencherFiltros(); pintarMaterial(); preencherAlunos(); desenharTurma();
+  $('previa').innerHTML = '<span class="dica">Carregando o banco de palavras…</span>';
+  Silabas.carregar(function(l){ banco = l || []; sortear(); });
+  var x = new XMLHttpRequest(); x.open('GET', 'dados/fluencia-textos.json', true);
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null; try { d = JSON.parse(x.responseText); } catch (e) {}
+    textos = d && d.textos instanceof Array ? d.textos : []; niveis = d && d.niveis instanceof Array ? d.niveis : [];
+    if (!textos.length) $('previaTexto').innerHTML = 'Não foi possível abrir os textos (dados/fluencia-textos.json).';
+    else preencherNiveis();
+  };
+  x.send();
+})();
+</script>
+</body>
+</html>

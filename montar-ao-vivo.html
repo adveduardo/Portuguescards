@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte a Palavra ao Vivo</title>
+<link rel="stylesheet" href="jogo-ao-vivo.css">
+<style>
+  .topoRod{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  #relogioRod{font-size:3rem;font-size:clamp(2.4rem,7vw,4.4rem);font-weight:bold;text-align:center;font-variant-numeric:tabular-nums}
+  #relogioRod.acabando{color:var(--vermelho);animation:pulsar 1s infinite}
+  @keyframes pulsar{50%{transform:scale(1.06)}}
+  .figura{font-size:7rem;font-size:clamp(5rem,14vw,10rem);line-height:1.1;text-align:center;margin:4px 0}
+  .dicaGrande{font-size:1.8rem;font-size:clamp(1.3rem,3.4vw,2.4rem);text-align:center;font-weight:bold;margin:2px 0 10px}
+  .silabasTelao{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:12px 0}
+  .silabasTelao span{background:#2f80ed;color:#fff;border-radius:20px;padding:10px 26px;font-weight:bold;font-size:3.2rem;font-size:clamp(2.4rem,6vw,4.6rem);box-shadow:0 6px 0 #0002;letter-spacing:2px}
+  .minusc .silabasTelao span,.minusc .palavraCerta{letter-spacing:0}
+  #statusEquipes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+  .stEq{color:#fff;border-radius:18px;padding:10px 16px;font-weight:bold;font-size:1.2rem;box-shadow:0 4px 0 #0002;min-width:170px;text-align:center}
+  .stEq small{display:block;font-size:.95rem;opacity:.95;font-weight:normal}
+  .stEq.enviou{outline:4px solid #fff;box-shadow:0 0 0 8px var(--verde)}
+  #certoBox{background:#fffdf6;border-radius:24px;padding:14px 26px;box-shadow:0 6px 0 #0001;margin:10px auto;max-width:1100px;text-align:center}
+  #certoBox .figura{font-size:5rem;font-size:clamp(4rem,10vw,7rem)}
+  .palavraCerta{font-size:4rem;font-size:clamp(3rem,9vw,6.5rem);font-weight:bold;letter-spacing:4px;line-height:1.1}
+  .separada{font-size:2rem;font-size:clamp(1.5rem,4vw,2.8rem);color:#2f80ed;font-weight:bold;margin:4px 0}
+  #certoBox .explica{margin-top:6px;color:#555;font-size:1.1rem}
+  #resEquipes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+  .resEq{color:#fff;border-radius:16px;padding:8px 14px;font-weight:bold;font-size:1.15rem}
+  .resEq .monta{display:inline-block;background:#fff3;border-radius:10px;padding:0 8px;margin:0 4px;letter-spacing:1px}
+  #infoBanco b{font-size:1.15rem}
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+</head>
+<body>
+<div id="conexaoAviso">⚠️ reconectando ao banco…</div>
+
+<!-- ============ CONFIGURAÇÃO ============ -->
+<section id="tConfig" class="tela ativa">
+  <h1>🔤 Monte a Palavra ao Vivo</h1>
+  <div class="cartao">
+    <h2>1. Palavras</h2>
+    <label>Família: <select id="selFamilia"><option value="">Todas as famílias</option></select></label>
+    <label>Tipo de sílaba: <select id="selTipo"><option value="">Todos os tipos</option></select></label>
+    <label><input type="checkbox" id="chkEstudadas"> Só famílias já estudadas <span class="dica" id="infoEstudadas"></span></label>
+    <label>Número de sílabas:
+      <select id="selNum"><option value="">Qualquer</option><option value="2">2 sílabas</option><option value="3">3 sílabas</option><option value="4">4 sílabas</option><option value="5">5 ou mais</option></select>
+    </label>
+    <label>Rodadas: <select id="selQtd"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="10">10</option><option value="15">15</option></select></label>
+    <div id="infoBanco" class="dica">Carregando o banco de palavras…</div>
+  </div>
+  <div class="cartao">
+    <h2>2. Jogo</h2>
+    <label>Tempo de cada rodada:
+      <select id="selTempo"><option value="30">30 s</option><option value="45">45 s</option><option value="60" selected>1 min</option><option value="90">1 min 30 s</option><option value="0">sem limite</option></select>
+    </label>
+    <label>Letras: <select id="selLetra"><option value="mai">MAIÚSCULAS (bastão)</option><option value="min">minúsculas</option></select></label>
+    <label><input type="checkbox" id="chkFiguraIpad" checked> Mostrar a figura e a dica também nos aparelhos</label>
+    <label><input type="checkbox" id="chkSom" checked> Sons e voz</label>
+    <p class="dica">Pontos: +2 para cada equipe que montar a palavra certa e +1 para a primeira equipe que mandar a palavra certa.</p>
+  </div>
+  <div id="painelConexao" class="cartao"></div>
+  <p class="dica" style="text-align:center">Cada equipe monta a palavra no seu iPad, tablet ou Chromebook, tocando nas sílabas na ordem certa.</p>
+  <button id="btnCriar" class="principal">▶️ Criar a sala</button>
+</section>
+
+<!-- ============ SALA ============ -->
+<section id="tSala" class="tela">
+  <div class="cabecalhoSala">
+    <div><div class="dica">Nos tablets e Chromebooks, abram:</div><div id="urlJogar" class="url"></div></div>
+    <div class="codigoBox">Código da sala<b id="codigoSala">----</b></div>
+  </div>
+  <h2 id="tituloSala">🔤 Monte a palavra</h2>
+  <div id="gruposSala" class="grupos"></div>
+  <p class="dica" id="dicaGrupos" style="text-align:center">Esperando os grupos entrarem…</p>
+  <div class="linha">
+    <button id="btnComecar" class="principal">🔤 Começar</button>
+    <button id="btnOpcoes">⚙️ Mudar as opções</button>
+    <button id="btnEncerrar">✖️ Encerrar sala</button>
+  </div>
+</section>
+
+<!-- ============ RODADA ============ -->
+<section id="tRodada" class="tela">
+  <div class="topoRod">
+    <h2 id="tituloRod" style="margin:4px 0;text-align:left">🔤 Monte a palavra</h2>
+    <div class="dica" id="infoRod"></div>
+  </div>
+  <div id="relogioRod"></div>
+  <div class="figura" id="figuraRod"></div>
+  <div class="dicaGrande" id="dicaRod"></div>
+  <div class="silabasTelao" id="silabasRod"></div>
+  <div id="statusEquipes"></div>
+  <div class="linha">
+    <button id="btnOuvirDica">🔊 Ler a dica</button>
+    <button id="btnMaisTempo">➕ 30 s</button>
+    <button id="btnCorrigir" class="principal">✅ Corrigir agora</button>
+    <button id="btnEncerrar2">✖️ Encerrar</button>
+  </div>
+</section>
+
+<!-- ============ CORREÇÃO ============ -->
+<section id="tCorrecao" class="tela">
+  <div id="certoBox"></div>
+  <div id="resEquipes"></div>
+  <div id="ranking" class="ranking"></div>
+  <div class="linha">
+    <button id="btnOuvirPalavra">🔊 Ouvir a palavra</button>
+    <button id="btnProxima" class="principal">➡️ Próxima palavra</button>
+    <button id="btnFim">🏁 Terminar e ver o placar</button>
+  </div>
+</section>
+
+<!-- ============ FIM ============ -->
+<section id="tFim" class="tela">
+  <h1>🏆 Placar final</h1>
+  <div id="rankingFim" class="ranking"></div>
+  <div class="linha">
+    <button id="btnNova" class="principal">🔁 Jogar de novo</button>
+    <button id="btnEncerrar3">✖️ Encerrar sala</button>
+  </div>
+</section>
+
+<script src="rede.js"></script>
+<script src="jogo-ao-vivo.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var AV = window.AoVivo, esc = AV.esc;
+var CHAVE = 'montarvivo_opcoes', TITULO = 'Monte a palavra';
+
+function embaralhar(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function falar(t){ if (AV.som) Sala.falar(t); }
+
+var banco = [], sala = null, arvore = {}, ouvinte = null, fase = 'config';
+var lista = [], idx = 0, rodadaGlobal = 0, totais = {}, tempo = 0, fim = 0, timer = null, corrigindo = false, atual = null, minusc = false;
+
+// ---------- opções ----------
+(function(){
+  var h = '', i;
+  for (i = 0; i < Silabas.FAMILIAS.length; i++) h += '<option value="' + Silabas.FAMILIAS[i] + '">' + Silabas.FAMILIAS[i] + '</option>';
+  $('selFamilia').innerHTML += h; h = '';
+  for (i = 0; i < Silabas.TIPOS.length; i++) h += '<option value="' + Silabas.TIPOS[i][0] + '">' + esc(Silabas.TIPOS[i][1]) + '</option>';
+  $('selTipo').innerHTML += h;
+  var est = Silabas.estudadas();
+  $('infoEstudadas').textContent = est.length ? '(' + est.join(', ') + ' + vogais)' : '(nenhuma marcada ainda: use a ferramenta “Famílias já estudadas”)';
+  var op = Sala.ler(CHAVE) || {};
+  ['selFamilia', 'selTipo', 'selNum', 'selQtd', 'selTempo', 'selLetra'].forEach(function(id){
+    if (op[id] != null){ $(id).value = op[id]; if ($(id).selectedIndex < 0) $(id).selectedIndex = 0; }
+  });
+  if (op.chkEstudadas != null) $('chkEstudadas').checked = !!op.chkEstudadas;
+  if (op.chkFiguraIpad != null) $('chkFiguraIpad').checked = !!op.chkFiguraIpad;
+  $('chkSom').checked = AV.som;
+})();
+function guardarOpcoes(){
+  var op = {};
+  ['selFamilia', 'selTipo', 'selNum', 'selQtd', 'selTempo', 'selLetra'].forEach(function(id){ op[id] = $(id).value; });
+  op.chkEstudadas = $('chkEstudadas').checked; op.chkFiguraIpad = $('chkFiguraIpad').checked;
+  Sala.gravar(CHAVE, op);
+}
+// Palavras que servem: 2 sílabas ou mais e sílabas que não são todas iguais (senão qualquer ordem estaria certa)
+function utilizavel(p){
+  if (!p || !p.partes || p.partes.length < 2) return false;
+  for (var i = 1; i < p.partes.length; i++) if (p.partes[i] !== p.partes[0]) return true;
+  return false;
+}
+function filtradas(){
+  var l = Silabas.filtrar(banco, {familia: $('selFamilia').value, tipo: $('selTipo').value, estudadas: $('chkEstudadas').checked});
+  var n = +$('selNum').value;
+  return l.filter(function(p){
+    if (!utilizavel(p)) return false;
+    if (n === 5) return p.partes.length >= 5;
+    return !n || p.partes.length === n;
+  });
+}
+function atualizarInfo(){
+  if (!banco.length){ $('infoBanco').textContent = 'Não foi possível abrir o banco de palavras.'; return; }
+  var n = filtradas().length;
+  $('infoBanco').innerHTML = n ? '<b>' + n + '</b> palavra' + (n > 1 ? 's' : '') + ' com essas opções.' : '<b>Nenhuma palavra</b> com essas opções. Mude a família, o tipo ou o número de sílabas.';
+  guardarOpcoes();
+}
+['selFamilia', 'selTipo', 'selNum', 'selQtd', 'selTempo', 'selLetra', 'chkEstudadas', 'chkFiguraIpad'].forEach(function(id){ $(id).onchange = atualizarInfo; });
+$('chkSom').onchange = function(){ AV.som = this.checked; };
+Silabas.carregar(function(l){ banco = l || []; atualizarInfo(); });
+
+function caixa(t){ return minusc ? String(t).toLowerCase() : String(t).toUpperCase(); }
+
+// ---------- sala ----------
+$('btnCriar').onclick = function(){
+  if (!banco.length) return AV.avisar('O banco de palavras ainda não carregou.');
+  if (!filtradas().length) return AV.avisar('Nenhuma palavra com essas opções.');
+  guardarOpcoes();
+  if (sala){ irPara('sala'); return; }
+  $('btnCriar').disabled = true;
+  Rede.novaSala({jogo: 'ordene', estado: {fase: 'espera', titulo: TITULO}}, function(err, codigo){
+    $('btnCriar').disabled = false;
+    if (err) return AV.avisar('Não foi possível criar a sala: ' + err.message);
+    sala = codigo;
+    $('codigoSala').textContent = codigo; $('urlJogar').textContent = AV.urlJogar();
+    ouvinte = Rede.ouvir('salas/' + sala, function(v){ arvore = v || {}; aoMudar(); });
+    irPara('sala');
+  });
+};
+$('btnOpcoes').onclick = function(){ irPara('config'); };
+function grupos(){ return arvore.grupos || {}; }
+function info(id){
+  var g = grupos()[id]; if (g) return g;
+  for (var i = 0; i < Rede.EQUIPES.length; i++) if (Rede.EQUIPES[i].id === id) return Rede.EQUIPES[i];
+  return {nome: id, emoji: '✏️', cor: '#7f8c8d'};
+}
+function irPara(f){
+  fase = f;
+  AV.mostrarTela({config: 'tConfig', sala: 'tSala', rodada: 'tRodada', correcao: 'tCorrecao', fim: 'tFim'}[f]);
+  if (f === 'sala') Rede.gravar('salas/' + sala + '/estado', {fase: 'espera', titulo: TITULO});
+  if (f === 'config') $('btnCriar').innerHTML = sala ? '↩️ Voltar para a sala ' + sala : '▶️ Criar a sala';
+  aoMudar();
+}
+function respostas(){ return ((arvore.ordene || {})['r' + rodadaGlobal]) || {}; }
+function aoMudar(){
+  var g = grupos(), ids = AV.ordemGrupos(g);
+  if (fase === 'sala'){
+    AV.desenharGrupos($('gruposSala'), g, function(id){ Rede.apagar('salas/' + sala + '/grupos/' + id); }, totais);
+    $('dicaGrupos').textContent = ids.length ? ids.length + ' equipe' + (ids.length > 1 ? 's' : '') + ' pronta' + (ids.length > 1 ? 's' : '') + '!' : 'Esperando os grupos entrarem…';
+  }
+  if (fase === 'rodada'){
+    var r = respostas();
+    $('statusEquipes').innerHTML = ids.map(function(id){
+      var e = g[id], ok = !!r[id];
+      return '<div class="stEq' + (ok ? ' enviou' : '') + '" style="background:' + e.cor + '">' + e.emoji + ' ' + esc(e.nome) + '<small>' + (ok ? '✅ enviou' : '🔤 montando…') + '</small></div>';
+    }).join('') || '<p class="dica">Nenhuma equipe na sala.</p>';
+    if (ids.length && ids.every(function(id){ return r[id]; }) && !corrigindo) setTimeout(function(){ if (fase === 'rodada' && !corrigindo) corrigir(); }, 900);
+  }
+}
+
+// ---------- rodadas ----------
+$('btnComecar').onclick = function(){
+  if (!AV.ordemGrupos(grupos()).length) return AV.avisar('Nenhuma equipe entrou ainda. Peça para os grupos entrarem com o código da sala.');
+  var l = filtradas();
+  if (!l.length) return AV.avisar('Nenhuma palavra com essas opções. Toque em “Mudar as opções”.');
+  lista = embaralhar(l).slice(0, +$('selQtd').value);
+  minusc = $('selLetra').value === 'min';
+  document.body.className = minusc ? 'minusc' : '';
+  tempo = +$('selTempo').value; idx = 0; totais = {};
+  AV.ordemGrupos(grupos()).forEach(function(id){ totais[id] = 0; });
+  novaRodada();
+};
+function textos(itens){ return itens.map(function(x){ return x.t; }).join('|'); }
+function novaRodada(){
+  var p = lista[idx]; rodadaGlobal++; corrigindo = false;
+  var partes = p.partes.map(caixa);
+  atual = {p: p, partes: partes, palavra: partes.join('')};
+  var itens = partes.map(function(t, i){ return {id: 'i' + i, t: t}; });
+  var certo = partes.join('|'), mist = embaralhar(itens), tent = 0;
+  while (textos(mist) === certo && tent++ < 20) mist = embaralhar(itens);
+  if (textos(mist) === certo) mist = mist.slice(1).concat(mist[0]);   // nunca já na ordem certa
+  atual.mist = mist;
+  var figura = p.imagem || '', dica = p.dica || '', noIpad = $('chkFiguraIpad').checked;
+  var tema = noIpad && (figura || dica) ? (figura ? figura + ' ' : '') + dica : TITULO;
+  Rede.gravar('salas/' + sala + '/estado', {fase: 'montando', rodada: rodadaGlobal, titulo: TITULO, tema: tema, instrucao: 'Toquem nas sílabas na ordem certa',
+    parte: 'Palavra com ' + partes.length + ' sílabas', itens: mist, num: idx + 1, total: lista.length, tempo: tempo, inicio: Rede.TS});
+  $('infoRod').textContent = 'Palavra ' + (idx + 1) + ' de ' + lista.length + ' • ' + partes.length + ' sílabas';
+  $('figuraRod').textContent = figura; $('figuraRod').hidden = !figura;
+  $('dicaRod').textContent = dica;
+  $('silabasRod').innerHTML = mist.map(function(x){ return '<span>' + esc(x.t) + '</span>'; }).join('');
+  fim = tempo ? Date.now() + tempo * 1000 : 0;
+  clearInterval(timer); timer = tempo ? setInterval(relogio, 250) : null; relogio();
+  irPara('rodada');
+  if (dica) falar(dica);
+}
+function relogio(){
+  var el = $('relogioRod');
+  if (!fim){ el.textContent = '∞'; el.classList.remove('acabando'); return; }
+  var falta = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+  el.textContent = AV.mmss(falta); el.classList.toggle('acabando', falta <= 10 && falta > 0);
+  if (falta <= 10 && falta > 0 && AV.som) AV.tique();
+  if (falta === 0){ clearInterval(timer); timer = null; setTimeout(function(){ if (fase === 'rodada' && !corrigindo) corrigir(); }, 2500); }   // folga para os envios automáticos chegarem
+}
+$('btnOuvirDica').onclick = function(){ if (atual && atual.p.dica) Sala.falar(atual.p.dica); };
+$('btnOuvirPalavra').onclick = function(){ if (atual) Sala.falar(atual.p.palavra); };
+$('btnMaisTempo').onclick = function(){
+  if (!tempo) return;
+  fim = Math.max(fim, Date.now()) + 30000; tempo += 30;
+  Rede.atualizar('salas/' + sala + '/estado', {tempo: tempo});
+  if (!timer) timer = setInterval(relogio, 250); relogio();
+};
+$('btnCorrigir').onclick = function(){ corrigir(); };
+function corrigir(){
+  if (corrigindo) return; corrigindo = true;
+  clearInterval(timer); timer = null;
+  var r = rodadaGlobal;
+  Rede.atualizar('salas/' + sala + '/estado', {fase: 'recolhendo'});
+  Rede.lerInsistindo('salas/' + sala + '/ordene/r' + r, function(err, v){
+    if (r !== rodadaGlobal) return;
+    var resp = v || {}, total = atual.partes.length, resultado = {}, daRodada = {}, montadas = {};
+    var porId = {}; atual.mist.forEach(function(x){ porId[x.id] = x.t; });
+    var primeiro = null, tPrimeiro = Infinity;
+    Object.keys(resp).forEach(function(id){
+      var ordem = Rede.lista(resp[id].ordem), posicoes = '', acertos = 0, montou = '';
+      for (var i = 0; i < total; i++){
+        var t = porId[ordem[i]];   // compara o TEXTO: em BA-NA-NA as duas sílabas NA valem igual
+        var ok = t != null && t === atual.partes[i];
+        posicoes += ok ? '1' : '0'; if (ok) acertos++;
+        montou += t != null ? t : '_';
+      }
+      var certa = acertos === total;
+      resultado[id] = {acertos: acertos, total: total, pontos: certa ? 2 : 0, posicoes: posicoes};
+      montadas[id] = montou;
+      if (certa && typeof resp[id].t === 'number' && resp[id].t < tPrimeiro){ tPrimeiro = resp[id].t; primeiro = id; }
+    });
+    if (primeiro){ resultado[primeiro].pontos += 1; resultado[primeiro].primeiro = true; }
+    Object.keys(resultado).forEach(function(id){ totais[id] = (totais[id] || 0) + resultado[id].pontos; daRodada[id] = resultado[id].pontos; });
+    Rede.gravar('salas/' + sala + '/estado', {fase: 'correcao', rodada: r, titulo: TITULO, tema: atual.palavra, correta: atual.partes, resultado: resultado, perfeito: '🌟 Palavra certa!'});
+    mostrarCorrecao(resultado, daRodada, montadas);
+  });
+}
+function mostrarCorrecao(resultado, daRodada, montadas){
+  irPara('correcao');
+  if (AV.som) AV.fanfarra();
+  var p = atual.p;
+  $('certoBox').innerHTML = (p.imagem ? '<div class="figura">' + esc(p.imagem) + '</div>' : '') +
+    '<div class="palavraCerta">' + esc(atual.palavra) + '</div>' +
+    '<div class="separada">' + atual.partes.map(esc).join(' – ') + '</div>' +
+    (p.dica ? '<div class="explica">💡 ' + esc(p.dica) + '</div>' : '');
+  var ids = AV.ordemGrupos(grupos());
+  $('resEquipes').innerHTML = ids.map(function(id){
+    var e = info(id), x = resultado[id];
+    var txt = !x ? 'não enviou' : (x.acertos === x.total ? '✅ certa' : '❌ <span class="monta">' + esc(montadas[id]) + '</span>') + ' • +' + x.pontos + (x.primeiro ? ' ⚡ 1ª' : '');
+    return '<div class="resEq" style="background:' + e.cor + '">' + e.emoji + ' ' + esc(e.nome) + ': ' + txt + '</div>';
+  }).join('');
+  var g = {}; ids.forEach(function(id){ g[id] = info(id); });
+  AV.desenharRanking($('ranking'), g, totais, daRodada, false);
+  $('btnProxima').hidden = idx >= lista.length - 1;
+  setTimeout(function(){ if (fase === 'correcao') falar(p.palavra); }, 900);
+}
+$('btnProxima').onclick = function(){ idx++; if (idx < lista.length) novaRodada(); };
+$('btnFim').onclick = function(){
+  irPara('fim');
+  var ids = AV.ordemGrupos(grupos()), g = {}; ids.forEach(function(id){ g[id] = info(id); });
+  AV.desenharRanking($('rankingFim'), g, totais, null, true);
+  Rede.gravar('salas/' + sala + '/estado', {fase: 'fim', titulo: TITULO});
+  if (AV.som) AV.fanfarra(); AV.confete();
+};
+$('btnNova').onclick = function(){ irPara('sala'); };
+function encerrar(){
+  if (!confirm('Encerrar a sala? Os aparelhos voltam para a tela do código.')) return;
+  clearInterval(timer);
+  if (ouvinte) ouvinte.fechar();
+  if (sala) Rede.apagar('salas/' + sala);
+  sala = null; arvore = {}; irPara('config');
+}
+['btnEncerrar', 'btnEncerrar2', 'btnEncerrar3'].forEach(function(id){ $(id).onclick = encerrar; });
+AV.iniciarConexao($('painelConexao'));
+window.MONTAR_VIVO = {estado: function(){ return {fase: fase, sala: sala, idx: idx, rodadaGlobal: rodadaGlobal, totais: totais, lista: lista.length, atual: atual}; }};
+})();
+</script>
+</body>
+</html>
