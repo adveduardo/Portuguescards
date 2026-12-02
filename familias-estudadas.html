@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Famílias já estudadas</title>
+<style>
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#f3f6fb;color:#1f2a44}
+  .pag{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+  h1{margin:0 0 4px;color:#1f3a68;font-size:30px}
+  .sub{color:#4b5563;margin:0 0 14px;font-size:17px;line-height:1.45}
+  .cartao{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(31,58,104,.08);margin-bottom:14px}
+  .grade{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px}
+  .fam{border:3px solid #cbd5e1;background:#fff;border-radius:16px;padding:10px 14px;min-width:120px;cursor:pointer;text-align:left;font:inherit}
+  .fam b{display:block;font-size:26px;color:#1f3a68}
+  .fam small{color:#6b7280;font-size:14px}
+  .fam.on{border-color:#16a34a;background:#dcfce7}
+  .fam.on b:after{content:" ✔";color:#16a34a}
+  .bt{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:bold;cursor:pointer;background:#e5e7eb;margin:4px 6px 4px 0}
+  .bt.azul{background:#1f3a68;color:#fff}
+  .ex{font-size:20px;line-height:1.7}
+  .ex span{display:inline-block;background:#eef2ff;border-radius:10px;padding:2px 10px;margin:3px}
+</style>
+<script src="visual.js"></script>
+<script src="sala.js"></script>
+<script src="silabas.js"></script>
+</head>
+<body>
+<div class="pag">
+  <h1>📌 Famílias já estudadas pela turma</h1>
+  <p class="sub">Marque as famílias silábicas que a turma já estudou. Os jogos de alfabetização (Monte a palavra, Folha da família, Primeiras leituras, Fluência e outros) podem usar só palavras com essas sílabas. As vogais sempre valem. Dica: toque em <b>“Marcar até aqui”</b> para marcar uma família e todas as anteriores na ordem do ano.</p>
+  <div id="voltar"></div>
+  <div class="cartao">
+    <div class="grade" id="grade"></div>
+    <div style="margin-top:12px">
+      <label><input type="checkbox" id="chkAte" checked> Marcar até aqui (a família tocada e todas as anteriores)</label>
+    </div>
+    <div style="margin-top:8px"><button type="button" class="bt" id="btTodas">Marcar todas</button><button type="button" class="bt" id="btNenhuma">Desmarcar todas</button></div>
+  </div>
+  <div class="cartao">
+    <h2 style="margin:0 0 6px;color:#1f3a68" id="titEx">Palavras que a turma já consegue ler</h2>
+    <div class="ex" id="ex"></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var S = window.Silabas, banco = [], marcadas = S.estudadas();
+  function exemplos(F){ return F === 'QU' ? 'QUA, QUE, QUI, QUO' : F === 'GU' ? 'GUE, GUI' : ['A', 'E', 'I', 'O', 'U'].map(function(v){ return F + v; }).join(', '); }
+  function desenhar(){
+    $('grade').innerHTML = S.FAMILIAS.map(function(F, i){
+      return '<button type="button" class="fam' + (marcadas.indexOf(F) >= 0 ? ' on' : '') + '" data-i="' + i + '"><b>' + F + '</b><small>' + exemplos(F) + '</small></button>';
+    }).join('');
+    var l = banco.filter(function(p){ return S.soEstudadas(p, marcadas); });
+    $('titEx').textContent = 'Palavras que a turma já consegue ler: ' + l.length + ' de ' + banco.length;
+    $('ex').innerHTML = l.length ? l.slice(0, 60).map(function(p){ return '<span>' + (p.imagem || '') + ' ' + Sala.esc(p.partes.join('-')) + '</span>'; }).join('') : '<span>Marque pelo menos uma família.</span>';
+  }
+  function gravar(){ S.gravarEstudadas(marcadas); desenhar(); }
+  $('grade').onclick = function(ev){
+    var b = ev.target; while (b && b !== this && !b.getAttribute('data-i')) b = b.parentNode;
+    if (!b || b === this) return;
+    var i = +b.getAttribute('data-i'), F = S.FAMILIAS[i], ja = marcadas.indexOf(F) >= 0;
+    if ($('chkAte').checked && !ja){ for (var k = 0; k <= i; k++) if (marcadas.indexOf(S.FAMILIAS[k]) < 0) marcadas.push(S.FAMILIAS[k]); }
+    else if (ja) marcadas.splice(marcadas.indexOf(F), 1); else marcadas.push(F);
+    gravar();
+  };
+  $('btTodas').onclick = function(){ marcadas = S.FAMILIAS.slice(); gravar(); };
+  $('btNenhuma').onclick = function(){ marcadas = []; gravar(); };
+  var m = /[?&]voltar=([^&#]*)/.exec(location.search);
+  if (m){ var alvo = decodeURIComponent(m[1]); if (/^[\w\-]+\.html(\?[^<>"]*)?$/.test(alvo)) $('voltar').innerHTML = '<button type="button" class="bt azul" id="btVoltar">← Voltar à atividade</button>'; if ($('btVoltar')) $('btVoltar').onclick = function(){ location.href = alvo; }; }
+  S.carregar(function(l){ banco = l; desenhar(); });
+  desenhar();
+})();
+</script>
+</body>
+</html>

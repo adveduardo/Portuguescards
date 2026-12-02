@@ -23,6 +23,7 @@
   .peca.usada{opacity:.25;pointer-events:none}
   #resultado{text-align:center;font-size:clamp(1.3rem,3vw,2rem);font-weight:bold;min-height:1.5em}
   #formada{text-align:center;font-size:clamp(2.2rem,6vw,4rem);font-weight:bold;color:var(--verde);min-height:1.2em}
+.slot.fixo{border-style:solid;opacity:.85;background:#eef2ff;cursor:default}
 </style>
 <script src="visual.js"></script>
 </head>
@@ -49,6 +50,8 @@
     <div id="filtrosSil" hidden>
       <label>Família silábica: <select id="selFamilia"></select></label>
       <label>Tipo de sílaba: <select id="selTipoSil"></select></label>
+      <label><input type="checkbox" id="chkEstudadas"> Só palavras com famílias já estudadas <a href="familias-estudadas.html" id="lnkEstudadas" style="margin-left:6px">✏️ marcar as famílias</a></label>
+      <label>Modo: <select id="selModo"><option value="inteira">montar a palavra inteira</option><option value="falta">completar a sílaba que falta</option></select></label>
       <div id="infoFiltro" class="dica"></div>
     </div>
     <p class="dica" id="dicaComo">Junte as peças (prefixo, radical e sufixo) para formar a palavra que combina com a dica. Toque numa peça já colocada para devolvê-la.</p>
@@ -80,6 +83,7 @@
 
 <script src="jogo-ao-vivo.js"></script>
 <script src="morfologia.js"></script>
+<script src="silabas.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const AV = window.AoVivo, M = window.Morfo;
@@ -141,19 +145,24 @@ function prepararFiltros(){
     .map(([k, r, q]) => `<option value="${k}">${r} • ${q}</option>`).join('');
   if (salvo.f && $('selFamilia').querySelector(`option[value="${salvo.f}"]`)) $('selFamilia').value = salvo.f;
   if (salvo.t && $('selTipoSil').querySelector(`option[value="${salvo.t}"]`)) $('selTipoSil').value = salvo.t;
+  $('chkEstudadas').checked = !!salvo.e; if (salvo.m) $('selModo').value = salvo.m;
+  const pm = /[?&]modo=(falta|inteira)/.exec(location.search); if (pm) $('selModo').value = pm[1];   // o menu pode abrir já no modo "sílaba que falta" 
   mostrarFiltro();
 }
 function filtradas(){
   if (!filtroSil) return dados.palavras;
   const F = $('selFamilia').value, T = $('selTipoSil').value;
-  return dados.palavras.filter(p => (!F || p.familias.has(F)) && (!T || p.tipos.has(T)));
+  const est = $('chkEstudadas').checked ? Silabas.estudadas() : null;
+  return dados.palavras.filter(p => (!F || p.familias.has(F)) && (!T || p.tipos.has(T)) && (!est || [...p.familias].every(f => est.includes(f))));
 }
 function mostrarFiltro(){
   const l = filtradas();
   $('infoFiltro').textContent = l.length ? `${l.length} palavra${l.length > 1 ? 's' : ''} com esta escolha. Ex.: ${l.slice(0, 4).map(p => p.partes.join('-')).join(', ')}` : 'Nenhuma palavra com esta combinação. Escolha outra família ou outro tipo.';
-  try { localStorage.setItem('montar_filtros', JSON.stringify({f: $('selFamilia').value, t: $('selTipoSil').value})); } catch (e) {}
+  if ($('chkEstudadas').checked && !Silabas.estudadas().length) $('infoFiltro').textContent = 'Nenhuma família marcada como estudada ainda: toque em “✏️ marcar as famílias”.';
+  try { localStorage.setItem('montar_filtros', JSON.stringify({f: $('selFamilia').value, t: $('selTipoSil').value, e: $('chkEstudadas').checked, m: $('selModo').value})); } catch (e) {}
 }
-$('selFamilia').onchange = mostrarFiltro; $('selTipoSil').onchange = mostrarFiltro;
+$('selFamilia').onchange = mostrarFiltro; $('selTipoSil').onchange = mostrarFiltro; $('chkEstudadas').onchange = mostrarFiltro; $('selModo').onchange = mostrarFiltro;
+$('lnkEstudadas').onclick = ev => { ev.preventDefault(); location.href = 'familias-estudadas.html?voltar=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); };
 AV.prepararSeletorJson({tipo: 'morfo-montar', select: $('selArquivo'), botaoAbrir: $('btnAbrirJson'), input: $('arquivoJson'), aoCarregar: carregar});
 $('btnModelo').onclick = () => AV.baixarArquivo('dados/morfo-montar.json', 'modelo-monte-a-palavra.json');
 
@@ -173,23 +182,26 @@ function comecar(){
 function proxima(){
   if (!fila.length) return fim();
   atual = fila.shift(); n++; resolvido = false; tentativas = 0;
-  colocadas = atual.partes.map(() => null);
+  const falta = filtroSil && $('selModo').value === 'falta' && atual.partes.length >= 2;
+  atual.buraco = falta ? Math.floor(Math.random() * atual.partes.length) : -1;
+  colocadas = atual.partes.map((t, i) => falta && i !== atual.buraco ? {t, i: -1 - i, fixo: true} : null);
   // peças: as certas + algumas de outras palavras ou da lista de extras
   const fonte = filtroSil && filtradas().length >= 6 ? filtradas() : dados.palavras;   // com filtro, as peças a mais são da mesma família/tipo
   const outras = [...new Set(dados.extras.concat(fonte.flatMap(p => p.partes)))].filter(x => !atual.partes.includes(x));
   const proprios = atual.distratores.filter(x => !atual.partes.includes(x));
   const resto = M.embaralhar(outras.filter(x => !proprios.includes(x))).slice(0, Math.max(0, +$('selExtras').value - proprios.length));
-  pecas = M.embaralhar(atual.partes.concat(proprios, resto)).map((t, i) => ({t, i}));
+  const certas = atual.buraco >= 0 ? [atual.partes[atual.buraco]] : atual.partes;
+  pecas = M.embaralhar(certas.concat(proprios, resto)).map((t, i) => ({t, i}));
   $('contador').textContent = `${placar.prefixo()}Palavra ${n} de ${total}`;
   $('img').textContent = atual.imagem;
-  $('dica').innerHTML = `${AV.esc(atual.dica)}<small>Monte a palavra com ${atual.partes.length} peças</small>`;
+  $('dica').innerHTML = `${AV.esc(atual.dica)}<small>${atual.buraco >= 0 ? 'Complete a sílaba que falta' : `Monte a palavra com ${atual.partes.length} peças`}</small>`;
   $('formada').textContent = ''; $('resultado').textContent = ''; $('btnProxima').hidden = true;
   desenhar();
   if (AV.som) AV.falar(atual.dica);
 }
 function desenhar(){
-  $('slots').innerHTML = colocadas.map((p, i) => (i ? '<span class="mais">+</span>' : '') + `<div class="slot ${p ? 'cheio' : ''}" data-i="${i}">${p ? AV.esc(p.t) : '?'}</div>`).join('');
-  $('slots').querySelectorAll('.slot').forEach(s => s.onclick = () => { if (resolvido) return; const i = +s.dataset.i; if (colocadas[i]){ colocadas[i] = null; desenhar(); } });
+  $('slots').innerHTML = colocadas.map((p, i) => (i ? '<span class="mais">+</span>' : '') + `<div class="slot ${p ? 'cheio' : ''}${p && p.fixo ? ' fixo' : ''}" data-i="${i}">${p ? AV.esc(p.t) : '?'}</div>`).join('');
+  $('slots').querySelectorAll('.slot').forEach(s => s.onclick = () => { if (resolvido) return; const i = +s.dataset.i; if (colocadas[i] && !colocadas[i].fixo){ colocadas[i] = null; desenhar(); } });
   $('pecas').innerHTML = pecas.map(p => `<button class="peca ${colocadas.includes(p) ? 'usada' : ''}" data-i="${p.i}">${AV.esc(p.t)}</button>`).join('');
   $('pecas').querySelectorAll('.peca').forEach(b => b.onclick = () => {
     if (resolvido) return;
@@ -221,13 +233,13 @@ function conferir(){
       $('btnProxima').hidden = false; $('btnProxima').textContent = fila.length ? '➡️ Próxima' : '🏆 Ver resultado';
     } else {
       $('resultado').textContent = '🤔 Quase! Troque as peças vermelhas.';
-      setTimeout(() => { if (!resolvido){ colocadas = colocadas.map((p, i) => p && p.t === atual.partes[i] ? p : null); desenhar(); } }, 1200);
+      setTimeout(() => { if (!resolvido){ colocadas = colocadas.map((p, i) => p && (p.fixo || p.t === atual.partes[i]) ? p : null); desenhar(); } }, 1200);
     }
   }
 }
 function fim(){ if (navR) navR.noFim(); AV.mostrarTela('tFim'); placar.ranking($('ranking'), total * 2); AV.fanfarra(); AV.confete(); }
 $('btnComecar').onclick = comecar;
-$('btnLimpar').onclick = () => { if (!resolvido){ colocadas = colocadas.map(() => null); desenhar(); } };
+$('btnLimpar').onclick = () => { if (!resolvido){ colocadas = colocadas.map(p => p && p.fixo ? p : null); desenhar(); } };
 $('btnProxima').onclick = () => navR.ir(navR.idx + 1, true);
 $('btnSair').onclick = () => { if (confirm('Terminar e ver o resultado?')) fim(); };
 $('btnDeNovo').onclick = () => AV.mostrarTela('tConfig');
