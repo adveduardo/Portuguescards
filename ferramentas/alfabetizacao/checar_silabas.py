@@ -1,9 +1,10 @@
 # Confere um arquivo de palavras para "Monte a palavra" com sílabas e mostra a cobertura por família e tipo de sílaba.
-# Uso: python3 checar_silabas.py <arquivo.json> <número de sílabas: 2 | 3 | 4 (4 = 4 ou mais)> [outros arquivos para não repetir...]
+# Uso: python3 ferramentas/alfabetizacao/checar_silabas.py dados/alfa-montar-2silabas.json 2   (2, 3 ou 4 = 4 ou mais sílabas)
 import json, re, sys, unicodedata, collections
 arq, n = sys.argv[1], int(sys.argv[2])
-S = '/tmp/claude-0/-home-user-Portuguescards/92eeccf7-ab89-59ff-898b-b0fcc43d7c35/scratchpad/silabas/'
-existentes = set(open(S + 'existentes.txt').read().split())
+import os
+S = os.path.dirname(os.path.abspath(__file__)) + '/'
+existentes = set()   # na criação: palavras que já existiam no jogo (para não repetir)
 outros = set()
 for o in sys.argv[3:]:
     try: outros |= {p['palavra'] for p in json.load(open(o))}
