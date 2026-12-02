@@ -154,19 +154,31 @@ $('btnImprimir').onclick = () => {
   const t = tamanhoCartela(), qtd = +$('selQtdImp').value;
   const cards = Array.from({length: qtd}, (_, k) => {
     const c = novaCartela(t);
-    return `<div class="card"><div class="tit">🎱 ${AV.esc(dados.titulo)} <span>Cartela ${k + 1}</span></div><table>` +
+    return `<div class="card"><div class="tit">🎱 ${AV.esc(dados.titulo)} <span>Nº ${k + 1}</span></div><table>` +
       Array.from({length: t}, (_, l) => '<tr>' + c.slice(l * t, l * t + t).map(w => `<td>${AV.esc(w.p)}</td>`).join('') + '</tr>').join('') +
       '</table><div class="nome">Nome(s): ______________________</div></div>';
-  }).join('');
+  });
   const w = window.open('', '_blank');
   if (!w) return AV.avisar('O navegador bloqueou a janela. Permita pop-ups para este site.');
+  const porPagina = 6, paginas = [];   // A4 em pé: 2 colunas × 3 linhas de cartelas por folha
+  for (let i = 0; i < cards.length; i += porPagina) paginas.push(cards.slice(i, i + porPagina).join(''));
   w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cartelas – ${AV.esc(dados.titulo)}</title><style>
-    body{font-family:Arial,sans-serif;margin:10mm}.grade{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
-    .card{border:2px solid #333;border-radius:8px;padding:4mm;break-inside:avoid}.tit{font-weight:bold;margin-bottom:3mm;display:flex;justify-content:space-between}
-    table{width:100%;border-collapse:collapse}td{border:1.5px solid #333;height:${t === 3 ? 22 : 16}mm;text-align:center;font-size:${t === 3 ? 15 : 12}pt;font-weight:bold;width:${100 / t}%}
-    .nome{margin-top:3mm;font-size:10pt}@media print{button{display:none}}</style></head><body>
-    <button onclick="print()" style="font-size:16px;padding:8px 16px;margin-bottom:10px">🖨️ Imprimir</button>
-    <div class="grade">${cards}</div></body></html>`);
+    @page{size:A4 portrait;margin:10mm}
+    *{box-sizing:border-box}
+    body{font-family:Arial,sans-serif;margin:0}
+    .folha{width:190mm;height:277mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:5mm;page-break-after:always;break-after:page;overflow:hidden}
+    .folha:last-child{page-break-after:auto;break-after:auto}
+    .card{border:2px solid #333;border-radius:6px;padding:3mm;display:flex;flex-direction:column;overflow:hidden;break-inside:avoid}
+    .tit{font-weight:bold;font-size:10pt;margin-bottom:2mm;display:flex;justify-content:space-between;gap:4px}
+    .tit span{white-space:nowrap}
+    table{width:100%;flex:1;border-collapse:collapse;table-layout:fixed}
+    td{border:1.5px solid #333;text-align:center;vertical-align:middle;font-weight:bold;font-size:${t === 3 ? 12 : 9.5}pt;line-height:1.15;padding:1mm;overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
+    .nome{margin-top:2mm;font-size:9pt}
+    .aviso{font-size:14px;margin:10px}
+    @media screen{body{background:#ddd}.folha{background:#fff;margin:10px auto;padding:0;box-shadow:0 2px 8px #0003}}
+    @media print{button,.aviso{display:none}}</style></head><body>
+    <div class="aviso"><button onclick="print()" style="font-size:16px;padding:8px 16px">🖨️ Imprimir</button> Folha A4 em pé, 6 cartelas por folha. Na janela de impressão, escolha o papel A4 e a escala 100% (ou "Padrão").</div>
+    ${paginas.map(p => `<div class="folha">${p}</div>`).join('')}</body></html>`);
   w.document.close();
 };
 
