@@ -1,0 +1,26 @@
+# Editor de vídeo (cabeça falante + cartões)
+
+Replica o estilo do vídeo de referência: cortes nas pausas, enquadramento que alterna
+(aberto / zoom no rosto) a cada corte, cor levemente quente, áudio a -14 LUFS e
+cartões de tela cheia em azul-petróleo com grade, prints flutuando e tarja inferior.
+
+```bash
+python3 ferramentas/editor-video/editar.py gravacao.mp4 --plano plano.json -o editado.mp4
+```
+
+Os tempos do plano são os da **gravação original** (o script converte para o vídeo já cortado).
+
+```json
+{"elementos": [
+  {"tipo": "tela",   "inicio": 4,  "fim": 10, "imagem": "print.png", "titulo": "O anúncio"},
+  {"tipo": "cartao", "inicio": 16, "fim": 24, "rotulo": "Teste 1", "titulo": "O que muda é o consumo",
+   "barras": [{"rotulo": "A", "valor": 50000}, {"rotulo": "B", "valor": 120000}], "nota": "Mesmo prompt."},
+  {"tipo": "cartao", "inicio": 30, "fim": 37, "titulo": "O placar",
+   "numeros": [{"rotulo": "Antes", "valor": "24,6"}, {"rotulo": "Depois", "valor": "28,3"}]},
+  {"tipo": "cartao", "inicio": 52, "fim": 58, "titulo": "Resumo", "itens": ["Um", "Dois", "Três"]},
+  {"tipo": "tarja",  "inicio": 42, "fim": 49, "sigla": "P", "texto": "Painel do Professor", "subtexto": "Link na descrição"}
+]}
+```
+
+Ajustes: `--limiar -35` (dB do silêncio), `--pausa 0.45` (pausa mínima cortada), `--folga 0.12`,
+`--zoom 1.15`, `--foco-y 0.38` (altura do rosto), `--sem-cor`, `--so-cortes` (só lista os cortes).
