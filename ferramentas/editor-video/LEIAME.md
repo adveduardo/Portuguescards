@@ -8,6 +8,13 @@ cartões de tela cheia em azul-petróleo com grade, prints flutuando e tarja inf
 python3 ferramentas/editor-video/editar.py gravacao.mp4 --plano plano.json -o editado.mp4
 ```
 
+Para montar o plano, primeiro transcreva (tempos da gravação original):
+
+```bash
+pip install faster-whisper
+python3 ferramentas/editor-video/transcrever.py gravacao.mp4
+```
+
 Os tempos do plano são os da **gravação original** (o script converte para o vídeo já cortado).
 
 ```json
