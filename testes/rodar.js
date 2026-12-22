@@ -53,6 +53,12 @@ ok(!quebradosMenu.length, 'Menu: toda opção abre uma página e um conteúdo qu
   ok(!faltam.length, `Encontros: ${enc.encontros.length} encontros com folha em Word e gabarito, ${(enc.provas || []).length} provas (A e B), folha de redação e .zip`, faltam);
 }
 
+// cartões de espanhol: banco sem repetição, leitura do que vem do ChatGPT, pronúncia e datas de revisão
+{
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'espanhol.js')], {encoding: 'utf8', env: Object.assign({}, process.env, {TZ: 'UTC'})});
+  ok(r.status === 0, 'Cartões de espanhol: banco de palavras, importação e revisão', String(r.stdout + r.stderr).split('\n').filter(Boolean));
+}
+
 // ---------- 3) iPads antigos ----------
 let acorn = null; try { acorn = require('acorn'); } catch (e) {}
 const paginas = fs.readdirSync(RAIZ).filter(f => f.endsWith('.html'));
