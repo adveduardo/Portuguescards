@@ -31,3 +31,15 @@ Os tempos do plano são os da **gravação original** (o script converte para o 
 
 Ajustes: `--limiar -35` (dB do silêncio), `--pausa 0.45` (pausa mínima cortada), `--folga 0.12`,
 `--zoom 1.15`, `--foco-y 0.38` (altura do rosto), `--sem-cor`, `--so-cortes` (só lista os cortes).
+
+## Vídeo em pé (celular) com painel explicativo
+
+`painel.py` coloca o vídeo vertical sobre o fundo 16:9 e, ao lado, mostra uma ilustração por etapa
+e um checklist que vai sendo marcado. Também limpa o vento e o chiado do áudio.
+
+```bash
+python3 ferramentas/editor-video/painel.py gravacao.mp4 plano.json -o editado.mp4
+```
+
+O formato do plano (etapas com `inicio`, `titulo`, `texto`, `icone`, `destaque` e o `resumo` final) está
+no topo do arquivo. Ícones disponíveis: gerador, motor, correia, tanque, painel.
