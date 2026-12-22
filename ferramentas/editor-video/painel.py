@@ -19,7 +19,10 @@ Plano:
   ],
   "resumo": {"inicio": 47.5, "titulo": "Tudo em ordem", "texto": "..."}
 }
-Ícones: gerador, motor, correia, tanque, painel.
+Opcionais: "etiqueta" (ETAPA), "lista" (CHECKLIST DA VISTORIA), "fim" (RESULTADO).
+Opcional: "video": {"zoom": 1.3, "foco_y": 0.6} aproxima e centraliza o rosto;
+"legendas": {"correcoes": {...}, "remover": ["tá"], "realce": ["palavra"]} (com --palavras).
+Ícones: gerador, motor, correia, tanque, painel, globo, pergunta, palavra, nomes, objetos, ok.
 """
 import argparse
 import json
@@ -119,6 +122,48 @@ def icone(nome, tam=300):
             a = math.radians(ang - 90)
             d.line([((260 + 34 * math.cos(a)) * s, (35 + 34 * math.sin(a)) * s),
                     ((260 + 48 * math.cos(a)) * s, (35 + 48 * math.sin(a)) * s)], fill=AMARELO, width=w // 2)
+    elif nome == "globo":
+        d.ellipse([40 * s, 40 * s, 260 * s, 260 * s], outline=BRANCO, width=w)
+        d.ellipse([100 * s, 40 * s, 200 * s, 260 * s], outline=VERDE, width=w // 2 + 1)
+        d.line([(150 * s, 40 * s), (150 * s, 260 * s)], fill=VERDE, width=w // 2 + 1)
+        for yy, mx in ((100, 32), (150, 0), (200, 32)):
+            d.line([((40 + mx) * s, yy * s), ((260 - mx) * s, yy * s)], fill=VERDE, width=w // 2 + 1)
+    elif nome == "pergunta":
+        d.ellipse([40 * s, 40 * s, 260 * s, 260 * s], outline=AMARELO, width=w)
+        fq = fonte("negrito", int(170 * s))
+        d.text((150 * s, 155 * s), "?", font=fq, fill=AMARELO, anchor="mm")
+    elif nome == "palavra":
+        r(30, 60, 270, 240, outline=BRANCO, width=w)
+        fq = fonte("negrito", int(120 * s))
+        d.text((150 * s, 150 * s), "Aa", font=fq, fill=VERDE, anchor="mm")
+        d.line([(70 * s, 215 * s), (230 * s, 215 * s)], fill=ROXO, width=w)
+    elif nome == "nomes":
+        # patinha (nome comum) + estrela (nome próprio)
+        d.ellipse([40 * s, 150 * s, 130 * s, 230 * s], fill=BRANCO)
+        for cx, cy in ((42, 128), (68, 104), (100, 104), (126, 128)):
+            d.ellipse([(cx - 13) * s, (cy - 16) * s, (cx + 13) * s, (cy + 16) * s], fill=BRANCO)
+        cx, cy, R, rr = 220, 125, 64, 27
+        pts = []
+        for k in range(10):
+            a = math.radians(-90 + k * 36)
+            raio = R if k % 2 == 0 else rr
+            pts.append(((cx + raio * math.cos(a)) * s, (cy + raio * math.sin(a)) * s))
+        d.polygon(pts, fill=AMARELO)
+        d.text((85 * s, 262 * s), "comum", font=fonte("mono", int(26 * s)), fill=CINZA, anchor="mm")
+        d.text((220 * s, 262 * s), "próprio", font=fonte("mono", int(26 * s)), fill=CINZA, anchor="mm")
+    elif nome == "objetos":
+        # cadeira
+        d.line([(60 * s, 40 * s), (60 * s, 260 * s)], fill=BRANCO, width=w)
+        d.line([(60 * s, 150 * s), (150 * s, 150 * s)], fill=BRANCO, width=w)
+        d.line([(150 * s, 150 * s), (150 * s, 260 * s)], fill=BRANCO, width=w)
+        d.line([(60 * s, 60 * s), (95 * s, 60 * s)], fill=BRANCO, width=w)
+        # mesa
+        d.rectangle([140 * s, 110 * s, 285 * s, 128 * s], fill=VERDE)
+        d.line([(160 * s, 128 * s), (160 * s, 260 * s)], fill=VERDE, width=w)
+        d.line([(265 * s, 128 * s), (265 * s, 260 * s)], fill=VERDE, width=w)
+        # lâmpada (invenção)
+        d.ellipse([195 * s, 30 * s, 245 * s, 80 * s], outline=AMARELO, width=w)
+        d.line([(212 * s, 88 * s), (228 * s, 88 * s)], fill=AMARELO, width=w)
     elif nome == "ok":
         d.ellipse([30 * s, 30 * s, 270 * s, 270 * s], outline=VERDE, width=w + 4)
         d.line([(90 * s, 155 * s), (135 * s, 200 * s), (215 * s, 105 * s)], fill=VERDE, width=w + 10, joint="curve")
@@ -159,7 +204,8 @@ def quadro_etapa(plano, i):
     ic = icone("ok" if resumo else e.get("icone", "gerador"), 290)
     img.alpha_composite(ic, (PX + 40, y0 + 42))
     tx = PX + 380
-    etiqueta = "RESULTADO" if resumo else f"ETAPA {i + 1} DE {len(etapas)}"
+    etiqueta = (plano.get("fim", "RESULTADO") if resumo
+                else f"{plano.get('etiqueta', 'ETAPA')} {i + 1} DE {len(etapas)}").upper()
     d.text((tx, y0 + 45), etiqueta, font=fonte("mono", 22), fill=VERDE)
     ft = fonte("titulo", 50)
     linhas_t = texto_quebrado(d, e.get("titulo", ""), ft, PX + PW - tx - 40)
@@ -175,7 +221,7 @@ def quadro_etapa(plano, i):
         d.text((tx + 20, y1 - 98), e["destaque"], font=fd, fill=ROXO)
 
     # checklist
-    d.text((PX, 650), "CHECKLIST DA VISTORIA", font=fonte("mono", 22), fill=CINZA)
+    d.text((PX, 650), plano.get("lista", "CHECKLIST DA VISTORIA").upper(), font=fonte("mono", 22), fill=CINZA)
     for k, et in enumerate(etapas):
         y = 695 + k * 64
         feito, atual = k < i, k == i
@@ -205,10 +251,14 @@ def mascara_video(pasta, vw=None, vh=None):
 
 
 # ---------------------------------------------------------------- 9:16 (celular)
+# Pensado para Reels, Stories, TikTok e WhatsApp: vídeo grande, cartão sobre a
+# parte de baixo do vídeo e uma faixa livre no rodapé (onde ficam os botões do app).
 CL, CA = 1080, 1920
-CVW, CVH = 720, 1280
-CVX, CVY = (CL - CVW) // 2, 300
-CY0 = CVY + CVH + 40          # topo do cartão da etapa
+CVW = 900
+CVH = 1600
+CVX, CVY = (CL - CVW) // 2, 250
+CY0, CY1 = 1395, 1665          # cartão da etapa (acima da faixa de segurança)
+LEG_Y = 1330                   # linha de base das legendas
 
 
 def fundo_celular(plano):
@@ -223,11 +273,8 @@ def fundo_celular(plano):
     img.paste((0, 0, 0), (0, 0), sombra.filter(ImageFilter.GaussianBlur(26)))
     d.rounded_rectangle([CVX - 3, CVY - 3, CVX + CVW + 3, CVY + CVH + 3], 30, outline=LINHA, width=3)
     m = 60
-    rot = plano.get("rotulo", "").upper()
-    fr = fonte("mono", 24)
-    for j, linha in enumerate(texto_quebrado(d, rot, fr, CL - 2 * m)[:2]):
-        d.text((m, 60 + j * 32), linha, font=fr, fill=CINZA)
-    d.text((m, 135), plano.get("titulo", ""), font=fonte("titulo", 64), fill=BRANCO)
+    d.text((m, 52), plano.get("rotulo", "").upper(), font=fonte("mono", 26), fill=CINZA)
+    d.text((m, 95), plano.get("titulo", ""), font=fonte("titulo", 72), fill=BRANCO)
     return img
 
 
@@ -240,37 +287,112 @@ def quadro_celular(plano, i):
     e = plano.get("resumo", {}) if resumo else etapas[i]
     m = 60
     # barra de progresso (um segmento por etapa)
-    gap, y = 12, 238
+    gap, y = 12, 205
     seg = (CL - 2 * m - gap * (n - 1)) / n
     for k in range(n):
         x = m + k * (seg + gap)
         cor = VERDE if (k < i or resumo) else (ROXO if k == i else LINHA)
-        d.rounded_rectangle([x, y, x + seg, y + 12], 6, fill=cor)
-    # cartão da etapa
-    y0, y1 = CY0, CA - 50
-    d.rounded_rectangle([m - 20, y0, CL - m + 20, y1], 22, fill=CAIXA + (240,), outline=LINHA + (255,), width=2)
-    ic = icone("ok" if resumo else e.get("icone", "gerador"), 220)
-    img.alpha_composite(ic, (m + 5, y0 + (y1 - y0 - 220) // 2))
-    tx = m + 260
+        d.rounded_rectangle([x, y, x + seg, y + 14], 7, fill=cor)
+    # cartão da etapa, sobre a parte de baixo do vídeo
+    y0, y1 = CY0, CY1
+    sombra = Image.new("L", (CL, CA), 0)
+    ImageDraw.Draw(sombra).rounded_rectangle([m - 20, y0 + 14, CL - m + 20, y1 + 14], 24, fill=170)
+    img.paste((0, 0, 0, 170), (0, 0), sombra.filter(ImageFilter.GaussianBlur(20)))
+    d.rounded_rectangle([m - 20, y0, CL - m + 20, y1], 24, fill=CAIXA + (245,), outline=LINHA + (255,), width=2)
+    ic = icone("ok" if resumo else e.get("icone", "gerador"), 200)
+    img.alpha_composite(ic, (m + 10, y0 + (y1 - y0 - 200) // 2))
+    tx = m + 250
     larg = CL - m - tx
-    etiqueta = "RESULTADO" if resumo else f"ETAPA {i + 1} DE {n}"
-    d.text((tx, y0 + 34), etiqueta, font=fonte("mono", 24), fill=VERDE)
-    ft = fonte("titulo", 48)
-    lt = texto_quebrado(d, e.get("titulo", ""), ft, larg)
+    etiqueta = (plano.get("fim", "RESULTADO") if resumo
+                else f"{plano.get('etiqueta', 'ETAPA')} {i + 1} DE {n}").upper()
+    d.text((tx, y0 + 30), etiqueta, font=fonte("mono", 26), fill=VERDE)
+    ft = fonte("titulo", 54)
+    lt = texto_quebrado(d, e.get("titulo", ""), ft, larg)[:2]
     for j, linha in enumerate(lt):
-        d.text((tx, y0 + 72 + j * 56), linha, font=ft, fill=BRANCO)
-    ty = y0 + 84 + len(lt) * 56
-    fx = fonte("texto", 32)
+        d.text((tx, y0 + 68 + j * 60), linha, font=ft, fill=BRANCO)
+    ty = y0 + 82 + len(lt) * 60
+    fx = fonte("texto", 34)
     for j, linha in enumerate(texto_quebrado(d, e.get("texto", ""), fx, larg)[:3]):
-        d.text((tx, ty + j * 42), linha, font=fx, fill=(190, 204, 212))
+        d.text((tx, ty + j * 44), linha, font=fx, fill=(190, 204, 212))
     if e.get("destaque"):
-        fd = fonte("negrito", 44)
+        fd = fonte("negrito", 50)
         w = d.textlength(e["destaque"], font=fd)
-        # selo no canto do vídeo
-        sx, sy = CVX + CVW - w - 70, CVY + 30
-        d.rounded_rectangle([sx, sy, sx + w + 40, sy + 70], 14, fill=(40, 34, 90, 235))
-        d.text((sx + 20, sy + 6), e["destaque"], font=fd, fill=(200, 192, 255))
+        sx, sy = CVX + CVW - w - 80, CVY + 36
+        d.rounded_rectangle([sx, sy, sx + w + 44, sy + 78], 16, fill=(40, 34, 90, 235))
+        d.text((sx + 22, sy + 6), e["destaque"], font=fd, fill=(200, 192, 255))
     return img
+
+
+# ---------------------------------------------------------------- legendas
+def _limpa(p):
+    return "".join(c for c in p.lower() if c.isalnum())
+
+
+def legendas_ass(palavras, plano, caminho, largura=CL, altura=CA, base=LEG_Y, ml=90, mr=90):
+    """Gera legendas .ass (blocos curtos, palavras-chave em destaque)."""
+    leg = plano.get("legendas", {})
+    corr = {_limpa(k): v for k, v in leg.get("correcoes", {}).items()}
+    tirar = {_limpa(x) for x in leg.get("remover", ["tá", "né"])}
+    realce = {_limpa(x) for x in leg.get("realce", [])}
+    ps = []
+    for w in palavras:
+        chave = _limpa(w["p"])
+        if chave in tirar:
+            if ps and w["p"][-1:] in ".?!":
+                ps[-1]["p"] = ps[-1]["p"].rstrip(",") + w["p"][-1]
+            continue
+        texto = w["p"]
+        if chave in corr:
+            pont = texto[-1] if texto[-1:] in ",.?!" else ""
+            texto = corr[chave] + pont
+        ps.append({"t0": w["t0"], "t1": w["t1"], "p": texto})
+
+    blocos, atual = [], []
+    for k, w in enumerate(ps):
+        atual.append(w)
+        prox = ps[k + 1] if k + 1 < len(ps) else None
+        chars = len(" ".join(x["p"] for x in atual))
+        if (prox is None or len(atual) >= 3 or chars >= 16 or w["p"][-1:] in ",.?!"
+                or prox["t0"] - w["t1"] > 0.35):
+            blocos.append(atual)
+            atual = []
+
+    def tempo(t):
+        return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
+
+    linhas = [
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {largura}", f"PlayResY: {altura}", "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, "
+        "Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding",
+        f"Style: L,Inter,66,&H00FFFFFF,&H00FFFFFF,&H00241B0E,&H96000000,-1,0,0,0,100,100,0,0,1,7,3,2,{ml},{mr},"
+        f"{altura - base},1", "",
+        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ]
+    for j, b in enumerate(blocos):
+        t0 = b[0]["t0"]
+        t1 = blocos[j + 1][0]["t0"] if j + 1 < len(blocos) else b[-1]["t1"] + 0.4
+        t1 = min(t1, b[-1]["t1"] + 0.6)
+        partes = []
+        for w in b:
+            txt = w["p"].replace("{", "(").replace("}", ")")
+            partes.append("{\\c&H50BEE8&}" + txt + "{\\c&HFFFFFF&}" if _limpa(w["p"]) in realce else txt)
+        linhas.append(f"Dialogue: 0,{tempo(t0)},{tempo(t1)},L,,0,0,0,,{{\\fad(60,40)}}" + " ".join(partes))
+    with open(caminho, "w", encoding="utf-8") as f:
+        f.write("\n".join(linhas) + "\n")
+    return caminho
+
+
+def enquadrar(cfg, vw, vh):
+    """Zoom opcional no vídeo: {"zoom": 1.3, "foco_y": 0.6} (0 = topo, 1 = base)."""
+    z = float(cfg.get("zoom", 1))
+    if z <= 1.001:
+        return ""
+    w, h = int(vw / z) // 2 * 2, int(vh / z) // 2 * 2
+    y = int(min(max(vh * float(cfg.get("foco_y", 0.5)) - h / 2, 0), vh - h))
+    return f"crop={w}:{h}:{(vw - w) // 2}:{y},scale={vw}:{vh}:flags=lanczos,"
+
 
 # ---------------------------------------------------------------- montagem
 def main():
@@ -279,6 +401,7 @@ def main():
     ap.add_argument("plano")
     ap.add_argument("-o", "--saida")
     ap.add_argument("--formato", choices=["16x9", "9x16"], default="16x9")
+    ap.add_argument("--palavras", help="JSON de palavras do transcrever.py: liga as legendas")
     ap.add_argument("--sem-limpeza-audio", action="store_true", help="não reduz ruído/vento")
     a = ap.parse_args()
 
@@ -306,6 +429,7 @@ def main():
                     "-loop", "1", "-framerate", str(FPS), "-t", f"{total:.3f}", "-i", mascara_video(pasta, vw, vh)]
         filtros = [
             f"[1:v]scale={vw}:{vh}:force_original_aspect_ratio=increase,crop={vw}:{vh},"
+            + enquadrar(plano.get("video", {}), vw, vh) +
             "eq=contrast=1.04:saturation=1.08,format=rgba[vid]",
             "[2:v]format=gray[msk]",
             "[vid][msk]alphamerge[vr]",
@@ -319,6 +443,13 @@ def main():
             filtros.append(f"[{idx}:v]format=rgba,fade=t=in:st={ini:.3f}:d={fade}:alpha=1[q{k}]")
             filtros.append(f"[{rot}][q{k}]overlay=enable='between(t,{ini:.3f},{fim:.3f})'[b{k + 1}]")
             rot = f"b{k + 1}"
+        if a.palavras:
+            with open(a.palavras, encoding="utf-8") as f:
+                palavras = json.load(f)
+            ass = legendas_ass(palavras, plano, os.path.join(pasta, "leg.ass"),
+                               *((CL, CA, LEG_Y, 90, 90) if cel else (L, A, VY + VH - 170, VX + 20, L - VX - VW + 20)))
+            filtros.append(f"[{rot}]subtitles={ass}[leg]")
+            rot = "leg"
         limpeza = "" if a.sem_limpeza_audio else "highpass=f=120,afftdn=nf=-25,"
         filtros.append(f"[1:a]{limpeza}acompressor=threshold=-20dB:ratio=3:attack=5:release=80,"
                        "loudnorm=I=-14:TP=-1.5:LRA=11[a]")

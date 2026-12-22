@@ -44,3 +44,14 @@ python3 ferramentas/editor-video/painel.py gravacao.mp4 plano.json --formato 9x1
 
 O formato do plano (etapas com `inicio`, `titulo`, `texto`, `icone`, `destaque` e o `resumo` final) está
 no topo do arquivo. Ícones disponíveis: gerador, motor, correia, tanque, painel.
+
+### Celular com legendas (recomendado)
+
+```bash
+python3 ferramentas/editor-video/transcrever.py gravacao.mp4 --palavras palavras.json
+python3 ferramentas/editor-video/painel.py gravacao.mp4 plano.json --formato 9x16 --palavras palavras.json -o celular.mp4
+```
+
+No 9:16 o vídeo ocupa quase a tela toda, o cartão da etapa fica sobre a parte de baixo do vídeo e o rodapé
+fica livre para os botões do Reels/Stories/WhatsApp. As legendas tiram os "tá" e destacam as palavras de
+`"realce"`; `"correcoes"` conserta palavras que a transcrição errou. `"video": {"zoom", "foco_y"}` centraliza o rosto.
