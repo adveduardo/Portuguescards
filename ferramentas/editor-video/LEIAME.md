@@ -39,6 +39,7 @@ e um checklist que vai sendo marcado. Também limpa o vento e o chiado do áudio
 
 ```bash
 python3 ferramentas/editor-video/painel.py gravacao.mp4 plano.json -o editado.mp4
+python3 ferramentas/editor-video/painel.py gravacao.mp4 plano.json --formato 9x16 -o celular.mp4
 ```
 
 O formato do plano (etapas com `inicio`, `titulo`, `texto`, `icone`, `destaque` e o `resumo` final) está

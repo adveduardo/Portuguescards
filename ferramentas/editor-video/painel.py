@@ -7,6 +7,7 @@ sendo marcado conforme o vídeo avança.
 
 Uso:
   python3 painel.py gravacao.mp4 plano.json -o editado.mp4
+  python3 painel.py gravacao.mp4 plano.json --formato 9x16 -o celular.mp4
 
 Plano:
 {
@@ -193,13 +194,83 @@ def quadro_etapa(plano, i):
     return img
 
 
-def mascara_video(pasta):
-    m = Image.new("L", (VW, VH), 0)
-    ImageDraw.Draw(m).rounded_rectangle([0, 0, VW - 1, VH - 1], 28, fill=255)
+def mascara_video(pasta, vw=None, vh=None):
+    vw, vh = vw or VW, vh or VH
+    m = Image.new("L", (vw, vh), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, vw - 1, vh - 1], 28, fill=255)
     caminho = os.path.join(pasta, "mascara.png")
     m.save(caminho)
     return caminho
 
+
+
+# ---------------------------------------------------------------- 9:16 (celular)
+CL, CA = 1080, 1920
+CVW, CVH = 720, 1280
+CVX, CVY = (CL - CVW) // 2, 300
+CY0 = CVY + CVH + 40          # topo do cartão da etapa
+
+
+def fundo_celular(plano):
+    img = Image.new("RGB", (CL, CA), FUNDO)
+    d = ImageDraw.Draw(img)
+    for x in range(0, CL, 80):
+        d.line([(x, 0), (x, CA)], fill=(24, 42, 54), width=1)
+    for y in range(0, CA, 80):
+        d.line([(0, y), (CL, y)], fill=(24, 42, 54), width=1)
+    sombra = Image.new("L", (CL, CA), 0)
+    ImageDraw.Draw(sombra).rounded_rectangle([CVX + 6, CVY + 20, CVX + CVW + 6, CVY + CVH + 20], 28, fill=200)
+    img.paste((0, 0, 0), (0, 0), sombra.filter(ImageFilter.GaussianBlur(26)))
+    d.rounded_rectangle([CVX - 3, CVY - 3, CVX + CVW + 3, CVY + CVH + 3], 30, outline=LINHA, width=3)
+    m = 60
+    rot = plano.get("rotulo", "").upper()
+    fr = fonte("mono", 24)
+    for j, linha in enumerate(texto_quebrado(d, rot, fr, CL - 2 * m)[:2]):
+        d.text((m, 60 + j * 32), linha, font=fr, fill=CINZA)
+    d.text((m, 135), plano.get("titulo", ""), font=fonte("titulo", 64), fill=BRANCO)
+    return img
+
+
+def quadro_celular(plano, i):
+    img = Image.new("RGBA", (CL, CA), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    etapas = plano["etapas"]
+    n = len(etapas)
+    resumo = i >= n
+    e = plano.get("resumo", {}) if resumo else etapas[i]
+    m = 60
+    # barra de progresso (um segmento por etapa)
+    gap, y = 12, 238
+    seg = (CL - 2 * m - gap * (n - 1)) / n
+    for k in range(n):
+        x = m + k * (seg + gap)
+        cor = VERDE if (k < i or resumo) else (ROXO if k == i else LINHA)
+        d.rounded_rectangle([x, y, x + seg, y + 12], 6, fill=cor)
+    # cartão da etapa
+    y0, y1 = CY0, CA - 50
+    d.rounded_rectangle([m - 20, y0, CL - m + 20, y1], 22, fill=CAIXA + (240,), outline=LINHA + (255,), width=2)
+    ic = icone("ok" if resumo else e.get("icone", "gerador"), 220)
+    img.alpha_composite(ic, (m + 5, y0 + (y1 - y0 - 220) // 2))
+    tx = m + 260
+    larg = CL - m - tx
+    etiqueta = "RESULTADO" if resumo else f"ETAPA {i + 1} DE {n}"
+    d.text((tx, y0 + 34), etiqueta, font=fonte("mono", 24), fill=VERDE)
+    ft = fonte("titulo", 48)
+    lt = texto_quebrado(d, e.get("titulo", ""), ft, larg)
+    for j, linha in enumerate(lt):
+        d.text((tx, y0 + 72 + j * 56), linha, font=ft, fill=BRANCO)
+    ty = y0 + 84 + len(lt) * 56
+    fx = fonte("texto", 32)
+    for j, linha in enumerate(texto_quebrado(d, e.get("texto", ""), fx, larg)[:3]):
+        d.text((tx, ty + j * 42), linha, font=fx, fill=(190, 204, 212))
+    if e.get("destaque"):
+        fd = fonte("negrito", 44)
+        w = d.textlength(e["destaque"], font=fd)
+        # selo no canto do vídeo
+        sx, sy = CVX + CVW - w - 70, CVY + 30
+        d.rounded_rectangle([sx, sy, sx + w + 40, sy + 70], 14, fill=(40, 34, 90, 235))
+        d.text((sx + 20, sy + 6), e["destaque"], font=fd, fill=(200, 192, 255))
+    return img
 
 # ---------------------------------------------------------------- montagem
 def main():
@@ -207,6 +278,7 @@ def main():
     ap.add_argument("entrada")
     ap.add_argument("plano")
     ap.add_argument("-o", "--saida")
+    ap.add_argument("--formato", choices=["16x9", "9x16"], default="16x9")
     ap.add_argument("--sem-limpeza-audio", action="store_true", help="não reduz ruído/vento")
     a = ap.parse_args()
 
@@ -216,7 +288,9 @@ def main():
     saida = a.saida or os.path.splitext(a.entrada)[0] + "_editado.mp4"
     pasta = tempfile.mkdtemp(prefix="painel_")
     try:
-        fundo(plano).save(os.path.join(pasta, "fundo.png"))
+        cel = a.formato == "9x16"
+        vw, vh, vx, vy = (CVW, CVH, CVX, CVY) if cel else (VW, VH, VX, VY)
+        (fundo_celular if cel else fundo)(plano).save(os.path.join(pasta, "fundo.png"))
         inicios = [e["inicio"] for e in plano["etapas"]]
         if plano.get("resumo"):
             inicios.append(plano["resumo"]["inicio"])
@@ -224,18 +298,18 @@ def main():
         for i, ini in enumerate(inicios):
             fim = inicios[i + 1] if i + 1 < len(inicios) else total
             png = os.path.join(pasta, f"q{i}.png")
-            quadro_etapa(plano, i).save(png)
+            (quadro_celular if cel else quadro_etapa)(plano, i).save(png)
             quadros.append((png, ini, fim))
 
         entradas = ["-loop", "1", "-framerate", str(FPS), "-t", f"{total:.3f}", "-i", os.path.join(pasta, "fundo.png"),
                     "-i", a.entrada,
-                    "-loop", "1", "-framerate", str(FPS), "-t", f"{total:.3f}", "-i", mascara_video(pasta)]
+                    "-loop", "1", "-framerate", str(FPS), "-t", f"{total:.3f}", "-i", mascara_video(pasta, vw, vh)]
         filtros = [
-            f"[1:v]scale={VW}:{VH}:force_original_aspect_ratio=increase,crop={VW}:{VH},"
+            f"[1:v]scale={vw}:{vh}:force_original_aspect_ratio=increase,crop={vw}:{vh},"
             "eq=contrast=1.04:saturation=1.08,format=rgba[vid]",
             "[2:v]format=gray[msk]",
             "[vid][msk]alphamerge[vr]",
-            f"[0:v][vr]overlay={VX}:{VY}:shortest=1[b0]",
+            f"[0:v][vr]overlay={vx}:{vy}:shortest=1[b0]",
         ]
         rot = "b0"
         for k, (png, ini, fim) in enumerate(quadros):
