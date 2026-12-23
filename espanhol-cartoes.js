@@ -116,7 +116,7 @@ function pintaTreino(msg) {
   const f = TF.r, c = TF.c; abreDlg(`<h2 style="margin-top:4px">Treinar a fala</h2><p class="frasao tf">${f && f.palavras ? palsHtml(f) : esc(TF.es)}</p><p class="som" style="margin:0 0 14px">${lgDe(TF.es) ? esc(M.LINGUAS[lgDe(TF.es)].nome) : pronHtml(M.pronunciar(TF.es))}</p>
     <div class="linha"><button class="bt" data-a="som" data-v="${esc(TF.es)}">${ic('som')} Ouvir</button><button class="bt" data-a="devagar">${ic('som')} Devagar</button></div>
     <div class="linha" style="margin-top:10px">${Rec ? `<button class="bt cheio" data-a="tfala">${ic('mic')} Falar e corrigir</button>` : ''}${window.MediaRecorder && navigator.mediaDevices ? `<button class="bt" data-a="tgrava">${ic(gra ? 'parar' : 'gravar')} ${gra ? 'Parar' : 'Gravar e comparar'}</button>` : ''}</div>
-    <div aria-live="polite">${msg ? `<p class="sub" style="margin:14px 0 0">${esc(msg)}</p>` : ''}
+    ${window.SonsEsp && !lgDe(TF.es) ? window.SonsEsp.caixa(TF.es) : ''}<div aria-live="polite">${msg ? `<p class="sub" style="margin:14px 0 0">${esc(msg)}</p>` : ''}
     ${f ? f.erro ? `<p class="sub" style="margin:14px 0 0">${esc(f.erro)}</p>` : `<div class="res ${f.r === 'errado' ? 'erro' : ''}"><b>${f.nota} de 100${f.r === 'certo' ? ': perfeito' : ''}</b>${f.r === 'certo' ? 'O aparelho entendeu todas as palavras.' : `<div>Ouvi: "${esc(f.ouvi)}".</div>${f.dicas.length ? `<ul class="dicas">${f.dicas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`}</div>` : ''}
     ${TF.minha ? `<div class="res neutro">${c ? `<b>Melodia ${c.melodia} · Ritmo ${c.ritmo}</b><div>${c.melodia >= 75 ? 'O sobe e desce da voz está muito parecido.' : c.melodia >= 50 ? 'Quase: veja onde a linha do filme sobe e a sua fica reta.' : 'A melodia saiu diferente. Imite a linha do filme, exagerando.'} ${c.vezes > 1.25 ? `Você falou ${c.vezes.toFixed(1).replace('.', ',')} vezes mais devagar.` : c.vezes < 0.8 ? 'Você falou mais rápido que o filme.' : 'O tempo está bom.'}</div>${curvas(c)}` : TF.k ? '<b>Gravação pronta</b><div>Não deu para medir desta vez: fale um pouco mais alto e perto do microfone.</div>' : '<b>Gravação pronta</b><div>Escute o modelo e depois a sua voz. A medida de melodia e ritmo aparece nas frases tiradas de filme.</div>'}<div class="linha" style="margin-top:10px"><button class="bt fino" data-a="som" data-v="${esc(TF.es)}">${ic('tocar')} Modelo</button><button class="bt fino" data-a="tminha">${ic('tocar')} Minha voz</button></div></div>` : ''}</div>`);
 }
@@ -499,7 +499,7 @@ async function prSalva() {
   if (!id) return avisar('Não consegui guardar esse texto.'); zera(); salvar(); topo(); pedePersistir(); fecha(); PR = null; mostrar('adicionar'); avisar(falta ? 'Guardado. Falta a tradução: toque em "Completar cartões".' : 'Cartão guardado. Já entra no estudo.', 3600);
 }
 document.addEventListener('paste', (e) => { if (TELA !== 'adicionar' && !(PR && dlg.open)) return; const i = [...((e.clipboardData || {}).items || [])].filter((x) => x.type.indexOf('image/') === 0)[0]; if (!i) return; e.preventDefault(); comPrint(i.getAsFile()); });
-dlg.addEventListener('close', () => { if (grp) grp.stop(); });
+dlg.addEventListener('close', () => { if (grp) grp.stop(); if (window.SonsEsp) window.SonsEsp.largar(); });
 
 // ---------- cliques ----------
 const A = {

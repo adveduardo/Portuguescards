@@ -91,6 +91,19 @@ ig(M.item({es: 'té', pt: 'chá', categoria: 'Comida › Bebidas'}).sub, 'bebida
   ig(M.faltaAlgo(b).indexOf(r.id), -1, 'outra língua não vai para o completar em espanhol'); ig(/no way/i.test(M.pedido(b, {})), false, 'o pedido da conversa só leva espanhol');
   const c = M.novo(); M.juntar(c, JSON.parse(JSON.stringify(b))); ig(Object.values(c.palavras).map(p => p.lg || '').sort(), ['', 'en'], 'a cópia mantém a língua'); }
 
+// ---- sons (análise de fonemas) ----
+{ const F = require('../espanhol-fonemas.js');
+  const sons = t => F.sons(t).sons.map(x => x.p).join(' ');
+  ig(sons('El perro y la calle'), 'e l p e r o i l a k a ʝ e', 'sons: rr, y sozinho, ll');
+  ig(sons('Quiero queso, guitarra y jamón'), 'k j e ɾ o k e s o ɣ i t a r a i x a m o n', 'sons: qu, gui, j');
+  ig(sons('quince'), 'k i n s e', 'sons: o u de "qui" não soa');
+  ig(sons('Hielo, hueso, hijo y México'), 'ʝ e l o w e s o i x o i m e x i k o', 'sons: h mudo, x de México');
+  // modelo de mentira: cada som ocupa três instantes
+  const vocab = {'<pad>': 0, p: 1, e: 2, r: 3, o: 4, u: 5, 'ɾ': 6}, ouve = l => { const T = l.length * 3, V = 7, x = new Float32Array(T * V); l.forEach((s, i) => { for (let k = 0; k < 3; k++) x[(i * 3 + k) * V + (k === 1 ? vocab[s] : 0)] = 12; }); return [x, T, V]; };
+  let r = F.avaliar(...ouve(['p', 'e', 'r', 'o']), vocab, 'perro'); ig([r.nota, r.erros.length], [100, 0], 'sons certos não geram aviso');
+  r = F.avaliar(...ouve(['p', 'e', 'r', 'u']), vocab, 'perro'); ig([r.erros.length, r.erros[0].ouviu, /saiu como U/.test(r.erros[0].dica), r.palavras[0].ok], [1, 'u', true && true, false], 'o que virou u é avisado');
+  r = F.avaliar(...ouve(['p', 'e', 'o']), vocab, 'perro'); ig(r.erros.length, 0, 'um som engolido sozinho não acusa'); }
+
 // ---- conteúdo ----
 { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dados', 'es-cartoes.json'), 'utf8')); const b = M.novo(), r = M.somar(b, d.palavras, T0); ig([r.repetidas.length, r.ignoradas], [0, 0], 'cartões prontos sem repetição'); const ruins = d.palavras.filter(p => !p.pronuncia || !p.emoji || !p.dica || !(p.frases && p.frases.length === 2 && p.frases.every(f => f.es && f.pt)) || !M.lacunas(M.item(p)).length && !p.livre).map(p => p.es); ig(ruins, [], 'cartões prontos completos'); }
 console.log((falhas ? '❌ ' : '✅ ') + `Cartões de espanhol: ${falhas ? falhas + ' falha(s)' : 'banco sem repetição, conversas, leitura do ChatGPT, pronúncia, correção da fala, filme, revisão e pedido'}`); erros.slice(0, 25).forEach(e => console.log('     • ' + e)); if (falhas) process.exitCode = 1;

@@ -1465,7 +1465,7 @@
             try { sessionStorage.setItem('painel_reabrir', sel.value || ''); } catch (e) {}
             const b = document.getElementById('btAtualizar'); if (b) b.textContent = '⏳ Atualizando…';
             const ir = function () { location.replace(location.pathname + '?v=' + Date.now() + location.hash); };
-            if (window.caches && caches.keys) caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(ir, ir); else ir();
+            if (window.caches && caches.keys) caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("esp-sons") !== 0; }).map(function (k) { return caches.delete(k); })); }).then(ir, ir); else ir();
         }
         (function reabrirDepoisDeAtualizar() {
             let v = null; try { v = sessionStorage.getItem('painel_reabrir'); sessionStorage.removeItem('painel_reabrir'); } catch (e) {}
