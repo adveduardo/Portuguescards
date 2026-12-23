@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const A = window.EspApp, M = window.EspMotor, MB = window.Mediabunny, $ = A.$, esc = A.esc, ic = A.ic;
-const F = {video: null, nome: '', es: null, pt: null, nomeEs: '', nomePt: '', linhas: [], marc: {}, pal: {}, busca: '', ate: 80, atraso: 0, input: null, audios: [], audio: 0, temVideo: false, temAudio: false, fazendo: null, aviso: '', vista: null};
+const F = {lg: 'es', video: null, nome: '', es: null, pt: null, nomeEs: '', nomePt: '', linhas: [], marc: {}, pal: {}, busca: '', ate: 80, atraso: 0, input: null, audios: [], audio: 0, temVideo: false, temAudio: false, fazendo: null, aviso: '', vista: null};
 
 const pede = (aceita, fim) => { const i = Object.assign(document.createElement('input'), {type: 'file', accept: aceita}); i.onchange = () => { if (i.files[0]) fim(i.files[0]); }; i.click(); };
 const hora = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
@@ -64,10 +64,10 @@ async function fazer() {
   const l = marcadas(); if (!l.length || F.fazendo) return; if (!A.temBanco()) return A.avisar('Este navegador não deixa guardar sons e imagens (janela anônima?).');
   const job = F.fazendo = {n: 0, total: l.length, para: false}; let novos = 0, ganhou = 0, sem = 0, falta = 0, cheio = false; rodape(); A.pedePersistir();
   for (const n of l) {
-    if (job.para) break; const x = F.linhas[n], k = 'm' + M.marca(F.nome + '|' + x.i.toFixed(2) + '|' + x.t);
+    if (job.para) break; const x = F.linhas[n], k = 'm' + M.marca(F.lg + '|' + F.nome + '|' + x.i.toFixed(2) + '|' + x.t);
     try {
       if (!(await A.midia(k))) { let s = null, i = null; try { s = await som(...trecho(x)); } catch (e) { s = null; } try { i = await cena(meio(x)); } catch (e) { i = null; } if (!s && !i) sem++; else await A.guardaMidia(k, {som: s, img: i}); }
-      const r = M.somarFilme(A.B, {frase: x.t, trad: x.p, som: k, palavra: F.pal[n] || '', filme: F.nome}, Date.now()); if (r.nova) novos++; else ganhou++; if (r.falta) falta++;
+      const r = M.somarFilme(A.B, {lg: F.lg === 'es' ? '' : F.lg, frase: x.t, trad: x.p, som: k, palavra: F.pal[n] || '', filme: F.nome}, Date.now()); if (r.nova) novos++; else ganhou++; if (r.falta) falta++;
       F.marc[n] = false;
     } catch (e) { if (e && e.name === 'QuotaExceededError') { cheio = true; break; } sem++; }
     job.n++; if (job.n % 5 === 0) { A.zera(); A.salvar(); } rodape();
@@ -85,14 +85,17 @@ function lista() {
 }
 function rodape() {
   const c = $('fp'); if (!c) return; const n = marcadas().length, j = F.fazendo;
-  c.innerHTML = j ? `<div class="barra"><i style="width:${100 * j.n / j.total}%;background:var(--quetzal)"></i></div><div class="linha"><span class="sub" style="flex:1;margin:0;align-self:center">${j.n} de ${j.total} cartões…</span><button class="bt fino" data-f="para">Parar</button></div>` : `<button class="bt cheio" data-f="fazer" ${n && F.video ? '' : 'disabled'}>${n ? `Fazer ${A.plural(n, 'cartão', 'cartões')}` : F.video ? 'Marque as frases' : 'Escolha o filme'}</button>`;
+  const semTrad = F.lg !== 'es' && !F.pt;
+  c.innerHTML = j ? `<div class="barra"><i style="width:${100 * j.n / j.total}%;background:var(--quetzal)"></i></div><div class="linha"><span class="sub" style="flex:1;margin:0;align-self:center">${j.n} de ${j.total} cartões…</span><button class="bt fino" data-f="para">Parar</button></div>` : `<button class="bt cheio" data-f="fazer" ${n && F.video && !semTrad ? '' : 'disabled'}>${semTrad ? 'Falta a legenda da tradução' : n ? `Fazer ${A.plural(n, 'cartão', 'cartões')}` : F.video ? 'Marque as frases' : 'Escolha o filme'}</button>`;
 }
 function desenha() {
   const s = $('t-filme'); if (!s || s.hidden) return;
   const botao = (f, rot, nome, extra) => `<button class="bt arquivo ${nome ? 'ok' : ''}" data-f="${f}"><b>${rot}</b><small>${nome ? esc(nome) : extra}</small></button>`;
   s.innerHTML = `<div class="cabt"><button class="redondo" data-a="ir" data-v="adicionar" aria-label="Voltar">${ic('voltar')}</button><h2>Frases de filme</h2></div>
   <p class="sub">Tudo acontece neste aparelho: o filme não é enviado para lugar nenhum. Use um arquivo de vídeo que você tem e as legendas (.srt, .vtt ou .ass).</p>
-  <div class="arquivos">${botao('video', '1. Filme', F.video && F.video.name, 'MP4, MKV, MOV ou WebM')}${botao('es', '2. Legenda em espanhol', F.es && F.nomeEs, '.srt')}${botao('pt', '3. Legenda em português', F.pt && F.nomePt, 'se tiver')}</div>
+  <label class="campo lingua">Que língua o senhor quer aprender?<select data-fm="lg">${Object.keys(M.LINGUAS).map((k) => `<option value="${k}" ${k === F.lg ? 'selected' : ''}>${M.LINGUAS[k].nome}</option>`).join('')}</select></label>
+  <div class="arquivos">${botao('video', '1. Filme', F.video && F.video.name, 'MP4, MKV, MOV ou WebM')}${botao('es', `2. Legenda em ${M.LINGUAS[F.lg].nome}`, F.es && F.nomeEs, 'a que vou aprender · frente')}${botao('pt', '3. Legenda em português', F.pt && F.nomePt, F.lg === 'es' ? 'a tradução · verso (se tiver)' : 'a tradução · verso')}</div>
+  ${F.es || F.pt ? `<p style="margin:-4px 0 10px"><button class="bt fino" data-f="troca">Coloquei trocado: inverter as legendas</button></p>` : ''}
   ${F.aviso ? `<p class="sub">${esc(F.aviso)}</p>` : ''}${F.fim ? `<div class="res"><b>${esc(F.fim)}</b><div class="linha" style="margin-top:8px"><button class="bt fino" data-a="ir" data-v="estudar">${ic('estudar')} Estudar</button></div></div>` : ''}
   ${F.audios.length > 1 ? `<label class="campo">Som do filme<select data-fm="audio">${F.audios.map((a, i) => `<option value="${i}" ${i === F.audio ? 'selected' : ''}>Faixa ${i + 1}${a.lingua && a.lingua !== 'und' ? ' · ' + esc(a.lingua) : ''}${a.nome ? ' · ' + esc(a.nome) : ''}</option>`).join('')}</select></label>` : ''}
   <div id="fv"></div>
@@ -107,12 +110,13 @@ const AC = {
   ver: (v, n) => ver(n), toca: () => { if (F.vista && F.vista.som) A.toca(F.vista.som); }, fecha: () => { F.vista = null; desenhaVista(); },
   pal: (v, n) => { F.pal[n] = F.pal[n] === v ? '' : v; if (F.pal[n]) F.marc[n] = true; const c = $('fl' + n); if (c) c.outerHTML = linha(F.linhas[n], n); rodape(); },
   todas: () => { const q = M.semAcento(F.busca.toLowerCase()); F.linhas.forEach((x, n) => { if ((!q || M.semAcento((x.t + ' ' + x.p).toLowerCase()).indexOf(q) >= 0) && x.t.split(/\s+/).length > 1) F.marc[n] = true; }); lista(); rodape(); },
-  nenhuma: () => { F.marc = {}; F.pal = {}; lista(); rodape(); }, mais: () => { F.ate += 120; lista(); }, fazer, para: () => { if (F.fazendo) F.fazendo.para = true; }
+  troca: () => { [F.es, F.pt] = [F.pt, F.es]; [F.nomeEs, F.nomePt] = [F.nomePt, F.nomeEs]; F.fim = ''; F.vista = null; casa(); desenha(); }, nenhuma: () => { F.marc = {}; F.pal = {}; lista(); rodape(); }, mais: () => { F.ate += 120; lista(); }, fazer, para: () => { if (F.fazendo) F.fazendo.para = true; }
 };
 $('t-filme').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b && !b.disabled && AC[b.dataset.f]) AC[b.dataset.f](b.dataset.v, Number(b.dataset.n)); });
 $('t-filme').addEventListener('input', (e) => { const t = e.target; if (t.dataset.fm === 'busca') { F.busca = t.value; F.ate = 80; lista(); } });
 $('t-filme').addEventListener('change', async (e) => {
-  const t = e.target; if (t.dataset.fm === 'atraso') { F.atraso = Math.max(-600, Math.min(600, parseFloat(String(t.value).replace(',', '.')) || 0)); }
+  const t = e.target; if (t.dataset.fm === 'lg') { F.lg = t.value; F.fim = ''; desenha(); }
+  else if (t.dataset.fm === 'atraso') { F.atraso = Math.max(-600, Math.min(600, parseFloat(String(t.value).replace(',', '.')) || 0)); }
   else if (t.dataset.fm === 'audio') { F.audio = Number(t.value); await preparaAudio(); F.aviso = F.temAudio ? '' : 'Não consigo abrir este tipo de som: os cartões usam a voz do aparelho.'; desenha(); }
   else if (t.type === 'checkbox') { F.marc[t.dataset.n] = t.checked; t.closest('.fala').classList.toggle('on', t.checked); rodape(); }
 });

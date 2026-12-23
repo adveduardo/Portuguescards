@@ -58,13 +58,15 @@ async function soltaMidia(ks) { if (!db) return; for (const k of ks) { if (!k ||
 function poeMidia(raiz) { (raiz || document).querySelectorAll('img[data-mid]').forEach((i) => { const k = i.dataset.mid; i.removeAttribute('data-mid'); midia(k).then((m) => { if (m && m.img) i.src = m.img; else if (i.parentNode) i.parentNode.textContent = i.parentNode.dataset.e || '🎬'; }); }); }
 function avisar(t, ms) { const a = $('aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('on'), ms || 2600); }
 const P = (id) => B.palavras[id], C = (id) => B.cartas[id];
-let ordemG = null, SONSF = null; const zera = () => { ordemG = null; SONSF = null; };
+let ordemG = null, SONSF = null; const zera = () => { ordemG = null; SONSF = null; LGS = null; };
 /** Som do filme desta frase, se houver (vale também para palavra nova que use a mesma frase). */
 function somDe(f) { const t = typeof f === 'string' ? f : f.e; if (f && f.s) return f.s; if (!SONSF) { SONSF = {}; Object.keys(B.palavras).forEach((id) => (P(id).fr || []).forEach((x) => { if (x.s) SONSF[M.solta(x.e)] = x.s; })); } return SONSF[M.solta(t)] || ''; }
 const cenaDe = (p) => (p.fr || []).map(somDe).filter(Boolean)[0] || '';
 function cor(cat) { if (!ordemG) { ordemG = {}; Object.keys(B.palavras).forEach((id) => { const c = P(id).cat || 'sem grupo'; if (!(c in ordemG)) ordemG[c] = Object.keys(ordemG).length; }); } const c = CORES[(ordemG[cat] || 0) % CORES.length]; return `--g:${c[0]};--gt:${escuro.matches ? c[2] : c[1]}`; }
 const corG = (cat) => /--gt:(#\w+)/.exec(cor(cat))[1];
-const pron = (p) => p.pr || M.pronunciar(p.es);
+const pron = (p) => p.pr || (p.lg ? '' : M.pronunciar(p.es));
+let LGS = null;   // de que língua é esta frase? (só as que não são espanhol)
+function lgDe(t) { if (!LGS) { LGS = {}; Object.keys(B.palavras).forEach((id) => { const p = P(id); if (!p.lg) return; LGS[M.solta(p.es)] = p.lg; (p.fr || []).forEach((f) => { LGS[M.solta(f.e)] = p.lg; }); }); } return LGS[M.solta(t)] || ''; }
 const pronHtml = (t) => esc(t).replace(/([A-ZÁÉÍÓÚÂÊÔÃÕÇÑ]{2,}|(?<=^|[\s-])[A-ZÁÉÍÓÚÂÊÔ](?=$|[\s-]))/g, '<b>$1</b>');
 const figSrc = (p) => B.aj.foto && p.foto !== 0 ? (p.img || (typeof p.foto === 'string' ? p.foto : '')) : '';
 function fig(p) { const s = figSrc(p), e = esc(p.em || inicial(p)), k = cenaDe(p); if (k) return `<span class="fig cena" aria-hidden="true" data-e="${e}"><img data-mid="${esc(k)}" alt=""></span>`; return `<span class="fig" aria-hidden="true" data-e="${e}">${s ? `<img src="${esc(s)}" alt="" referrerpolicy="no-referrer">` : e}</span>`; }
@@ -91,15 +93,15 @@ function falar(t, forcar) {   // tocar de novo na mesma palavra fala devagar; fr
 }
 function sintese(t, de) {
   if (tocador) tocador.pause(); if (!window.speechSynthesis) return; speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t), v = voz(); u.lang = v ? v.lang : lingua(); if (v) u.voice = v; u.rate = de ? 0.55 : 0.88; speechSynthesis.speak(u);
+  const lg = lgDe(t), outra = lg ? M.LINGUAS[lg].voz : '', u = new SpeechSynthesisUtterance(t), v = lg ? speechSynthesis.getVoices().filter((x) => x.lang.replace('_', '-').indexOf(lg) === 0)[0] : voz(); u.lang = v ? v.lang : outra || lingua(); if (v) u.voice = v; u.rate = de ? 0.55 : 0.88; speechSynthesis.speak(u);
 }
 const lingua = () => B.aj.voz === 'mix' ? 'es-MX' : B.aj.voz;
 if (window.speechSynthesis) speechSynthesis.getVoices();
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
 function ouvir(es, botao, fim) {
   if (rec) { try { rec.stop(); } catch (e) { /* já parou */ } return; }
-  if (window.speechSynthesis) speechSynthesis.cancel(); rec = new Rec(); rec.lang = lingua(); rec.maxAlternatives = 5; rec.interimResults = false; let veio = false; botao.classList.add('escutando');
-  rec.onresult = (e) => { veio = true; const l = []; for (let i = 0; i < e.results[0].length; i++) l.push(e.results[0][i].transcript); fim(M.corrigirFala(l, es)); };
+  if (window.speechSynthesis) speechSynthesis.cancel(); rec = new Rec(); rec.lang = lgDe(es) ? M.LINGUAS[lgDe(es)].voz : lingua(); rec.maxAlternatives = 5; rec.interimResults = false; let veio = false; botao.classList.add('escutando');
+  rec.onresult = (e) => { veio = true; const l = []; for (let i = 0; i < e.results[0].length; i++) l.push(e.results[0][i].transcript); const r = M.corrigirFala(l, es); if (lgDe(es)) r.dicas = []; fim(r); };
   rec.onerror = (e) => { veio = true; fim({r: 'nada', ouvi: '', erro: e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Libere o microfone para este site no navegador.' : e.error === 'network' ? 'O reconhecimento de voz precisa de internet.' : 'Não ouvi nada. Tente de novo.'}); };
   rec.onend = () => { rec = null; botao.classList.remove('escutando'); if (!veio) fim({r: 'nada', erro: 'Não ouvi nada. Tente de novo.'}); };
   try { rec.start(); } catch (e) { rec = null; botao.classList.remove('escutando'); }
@@ -111,7 +113,7 @@ function falaHtml(f, esconde) { return !f ? '' : f.erro ? esc(f.erro) : f.r === 
 let TF = null, gra = null;
 function treino(es) { if (dlg.open) fecha(); TF = {es: es, k: somDe(es), r: null, c: null, minha: ''}; pintaTreino(); falar(es); }
 function pintaTreino(msg) {
-  const f = TF.r, c = TF.c; abreDlg(`<h2 style="margin-top:4px">Treinar a fala</h2><p class="frasao tf">${f && f.palavras ? palsHtml(f) : esc(TF.es)}</p><p class="som" style="margin:0 0 14px">${pronHtml(M.pronunciar(TF.es))}</p>
+  const f = TF.r, c = TF.c; abreDlg(`<h2 style="margin-top:4px">Treinar a fala</h2><p class="frasao tf">${f && f.palavras ? palsHtml(f) : esc(TF.es)}</p><p class="som" style="margin:0 0 14px">${lgDe(TF.es) ? esc(M.LINGUAS[lgDe(TF.es)].nome) : pronHtml(M.pronunciar(TF.es))}</p>
     <div class="linha"><button class="bt" data-a="som" data-v="${esc(TF.es)}">${ic('som')} Ouvir</button><button class="bt" data-a="devagar">${ic('som')} Devagar</button></div>
     <div class="linha" style="margin-top:10px">${Rec ? `<button class="bt cheio" data-a="tfala">${ic('mic')} Falar e corrigir</button>` : ''}${window.MediaRecorder && navigator.mediaDevices ? `<button class="bt" data-a="tgrava">${ic(gra ? 'parar' : 'gravar')} ${gra ? 'Parar' : 'Gravar e comparar'}</button>` : ''}</div>
     <div aria-live="polite">${msg ? `<p class="sub" style="margin:14px 0 0">${esc(msg)}</p>` : ''}
@@ -173,7 +175,7 @@ function estudar(mantem) {
   if (!E.id) { const h = M.resumo(B, Date.now()).hoje, fa = Object.keys(B.palavras).filter((id) => !P(id).pt).length; s.innerHTML = `<div class="vazio"><div class="grande">🎉</div><h2>¡Muy bien!</h2><p class="sub">Por hoje é isso: ${h[1]} certas e ${h[2]} para reforçar.${f.guardadas ? ` Há ${f.guardadas} palavras novas esperando.` : ''}${fa ? ` ${fa} ${fa === 1 ? 'espera' : 'esperam'} a tradução do ChatGPT.` : ''}</p>${f.guardadas ? '<button class="bt cheio" data-a="mais">Aprender mais 5 agora</button>' : '<button class="bt cheio" data-a="ir" data-v="adicionar">Trazer palavras novas</button>'}<button class="bt" data-a="ir" data-v="associar">Treinar associando</button>${HIST.length ? `<button class="bt" data-a="ant">${ic('voltar')} Voltar às cartas</button>` : ''}</div>`; return; }
   const p = P(E.id), c = C(E.id), agora = Date.now(), nova = !c, mostraFig = E.emPt || E.pista || !!cenaDe(p), h = E.h, jaDei = h && h.depois && h.depois === c, base = jaDei ? h.antes : c, tx = E.emPt ? p.pt : p.es;
   const frente = `<div class="lado frente ${E.virada ? '' : 'vivo'}" data-a="virar"><div class="selo"><span>${h ? 'Voltei' : p.fz ? 'Frase' : nova ? 'Palavra nova' : c.st === 2 ? 'Revisão' : 'De novo'}</span><span>${h ? `${HI + 1} de ${HIST.length}` : f.rever + f.novas + ' hoje'}</span></div>${mostraFig ? fig(p) : ''}
-    <p class="pal ${tamanho(tx)}">${esc(tx)}</p>${contexto(p, E.emPt)}<p class="perg">${E.emPt ? 'Como se diz em espanhol?' : nova ? 'Escute, repita e vire a carta.' : 'O que quer dizer?'}</p>
+    <p class="pal ${tamanho(tx)}">${esc(tx)}</p>${contexto(p, E.emPt)}<p class="perg">${E.emPt ? `Como se diz em ${M.LINGUAS[p.lg || 'es'].nome}?` : nova ? 'Escute, repita e vire a carta.' : 'O que quer dizer?'}</p>
     ${E.emPt ? '' : `<button class="claro" data-a="som" data-v="${esc(frenteFala(p))}">${ic('som')} Ouvir</button>`}${!mostraFig ? `<button class="claro" data-a="pista">${ic('figura')} Ver uma pista</button>` : ''}</div>`;
   s.innerHTML = `<div class="mesa"><div class="palco ${E.virada ? 'virada' : ''}" data-desl style="${cor(p.cat)}"><div class="lados">${frente}<div class="lado verso ${E.virada ? 'vivo' : ''}" ${E.virada ? '' : 'aria-hidden="true" inert'}>${verso(E.id)}</div></div></div>
     <p class="ouviu ${E.ouviu ? E.ouviu.r : ''}" role="status">${E.ouviu ? falaHtml(E.ouviu, E.emPt && !E.virada) : jaDei ? `Você marcou "${h.ok ? 'acertei' : 'errei'}". Pode mudar.` : ''}</p>${seta(-1, !HI)}
@@ -181,14 +183,14 @@ function estudar(mantem) {
       : `<div class="resp"${Rec ? '' : ' style="grid-template-columns:1fr"'}>${Rec ? `<button class="bt" data-a="mic" style="flex-direction:row;gap:8px">${ic('mic')} Falar</button>` : ''}<button class="bt cheio" data-a="virar" style="flex-direction:row;gap:8px">${ic('virar')} Virar</button></div>`}${seta(1)}</div>`; poeMidia(s);
 }
 // ---------- Reverso Context: toca na palavra e abre a tradução com exemplos ----------
-const reverso = (x) => 'https://context.reverso.net/translation/spanish-portuguese/' + encodeURIComponent(x.toLowerCase());
-const comLinks = (t) => String(t).split(/(\s+)/).map((x) => { const w = x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''); return w ? `<a class="rv" href="${reverso(w)}" target="_blank" rel="noopener">${esc(x)}</a>` : esc(x); }).join('');
-const botaoReverso = (es) => `<a class="pil rvb" href="${reverso(M.semArtigo(es).replace(/[¿?¡!.,]/g, '').trim())}" target="_blank" rel="noopener">Reverso ↗</a>`;
+const reverso = (x, lg) => `https://context.reverso.net/translation/${M.LINGUAS[lg || 'es'].rev}-portuguese/` + encodeURIComponent(x.toLowerCase());
+const comLinks = (t, lg) => String(t).split(/(\s+)/).map((x) => { const w = x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''); return w ? `<a class="rv" href="${reverso(w, lg === undefined ? lgDe(t) : lg)}" target="_blank" rel="noopener">${esc(x)}</a>` : esc(x); }).join('');
+const botaoReverso = (es, lg) => `<a class="pil rvb" href="${reverso(M.semArtigo(es).replace(/[¿?¡!.,]/g, '').trim(), lg)}" target="_blank" rel="noopener">Reverso ↗</a>`;
 function verso(id, ficha) {
   const p = P(id), a = p.minha || p.dica, cl = [p.cat && p.cat !== 'sem grupo' ? p.cat : '', p.sub, p.cl].filter(Boolean);
   return `<div class="v1"><div class="cab">${fig(p)}<div style="min-width:0;flex:1"><p class="pal ${tamanho(p.es)}">${esc(p.es)}</p><p class="som">${pronHtml(pron(p))}</p></div><button class="ouvir" data-a="som" data-v="${esc(p.es)}" aria-label="Ouvir ${esc(p.es)}">${ic('som')}</button></div>
-    <p class="trad">${esc(p.pt || 'Falta a tradução: peça em Adicionar, "Completar cartões".')}</p><div class="pilulas">${cl.map((x, i) => `<span class="pil ${i ? '' : 'pg'}">${esc(x)}</span>`).join('')}${botaoReverso(p.es)}</div>${a ? `<div class="dica"><b>${p.minha ? 'Minha associação:' : 'Para lembrar:'}</b> ${esc(a)}</div>` : ''}</div>
-    <div class="v2">${(p.fr || []).slice(-3).map((f) => `<div class="frase"><button class="ouvir" data-a="som" data-v="${esc(f.e)}" aria-label="Ouvir a frase">${ic(somDe(f) ? 'filme' : 'som')}</button><p>${comLinks(f.e)}<br><small>${esc(f.p)}</small></p><button class="ouvir so" data-a="treino" data-v="${esc(f.e)}" aria-label="Treinar a fala desta frase">${ic('mic')}</button></div>`).join('')}
+    <p class="trad">${esc(p.pt || 'Falta a tradução: peça em Adicionar, "Completar cartões".')}</p><div class="pilulas">${cl.map((x, i) => `<span class="pil ${i ? '' : 'pg'}">${esc(x)}</span>`).join('')}${p.lg ? `<span class="pil">${M.LINGUAS[p.lg].nome}</span>` : ''}${botaoReverso(p.es, p.lg)}</div>${a ? `<div class="dica"><b>${p.minha ? 'Minha associação:' : 'Para lembrar:'}</b> ${esc(a)}</div>` : ''}</div>
+    <div class="v2">${(p.fr || []).slice(-3).map((f) => `<div class="frase"><button class="ouvir" data-a="som" data-v="${esc(f.e)}" aria-label="Ouvir a frase">${ic(somDe(f) ? 'filme' : 'som')}</button><p>${comLinks(f.e, p.lg)}<br><small>${esc(f.p)}</small></p><button class="ouvir so" data-a="treino" data-v="${esc(f.e)}" aria-label="Treinar a fala desta frase">${ic('mic')}</button></div>`).join('')}
     ${p.fam && p.fam.length ? `<div class="pilulas">${p.fam.map((x) => `<button class="pil" data-a="som" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
     ${ficha ? '' : `<div class="linha" style="margin-top:auto;padding-top:10px"><button class="bt fino" data-a="virar">${ic('virar')} Frente</button><button class="bt fino" data-a="mapaP" data-v="${esc(id)}">${ic('mapa')} Mapa</button><button class="bt fino" data-a="abre" data-v="${esc(id)}">${ic('lapis')} Editar</button></div>`}
     ${figSrc(p) && !p.img && !cenaDe(p) ? '<p class="credito">Foto: Wikipédia</p>' : ''}</div>`;
@@ -462,7 +464,7 @@ async function guardar(comFilmes) {
 function filme() {
   if (window.FilmeEsp) return mostrar('filme'); avisar('Abrindo…');
   const pega = (src) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.appendChild(e); });
-  (window.Mediabunny ? Promise.resolve() : pega('ferramentas/espanhol/mediabunny.js')).then(() => pega('espanhol-filme.js?v=2')).then(() => mostrar('filme'), () => avisar('Não consegui abrir. Verifique a internet e tente de novo.'));
+  (window.Mediabunny ? Promise.resolve() : pega('ferramentas/espanhol/mediabunny.js')).then(() => pega('espanhol-filme.js?v=3')).then(() => mostrar('filme'), () => avisar('Não consegui abrir. Verifique a internet e tente de novo.'));
 }
 function copiar(t, ok) { const velho = () => { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(x); x.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) { r = false; } x.remove(); avisar(r ? ok : 'Não consegui copiar. Abra "Ver o texto do pedido" e copie de lá.'); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => avisar(ok), velho); else velho(); }
 

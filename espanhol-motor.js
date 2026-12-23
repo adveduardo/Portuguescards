@@ -29,6 +29,7 @@ function mesmoSentido(a, b) { var A = M.sentidos(a), B = M.sentidos(b); return A
 
 /** É a mesma palavra? "la cuenta" = "cuenta"; mas "el papa" ≠ "la papa" e "papá" ≠ "papa" (a não ser que a tradução seja igual). */
 M.mesma = function (a, b) {
+  if ((a.lg || '') !== (b.lg || '')) return false;   // "no" do inglês não é o "no" do espanhol
   if (M.solta(a.es) !== M.solta(b.es)) return false;
   var ga = M.genero(a.es), gb = M.genero(b.es);
   if (M.semArtigo(a.es) === M.semArtigo(b.es)) return !(ga && gb && ga !== gb) || mesmoSentido(a.pt, b.pt);
@@ -69,6 +70,8 @@ function frase(f) {
   var o = {e: txt(f.e, 240) || txt(pega(f, 'es'), 240), p: txt(f.p, 240) || txt(pega(f, 'pt'), 240)}; if (/^m[a-z0-9]+$/.test(f.s || '')) o.s = f.s; return o;   // s: chave do áudio e da cena do filme
 }
 /** Arruma um item qualquer no formato do banco; null se faltar a palavra ou a tradução. */
+/** Outras línguas que um filme ou um print podem trazer. Sem marca = espanhol. */
+M.LINGUAS = {es: {nome: 'espanhol', voz: '', rev: 'spanish'}, en: {nome: 'inglês', voz: 'en-US', rev: 'english'}, fr: {nome: 'francês', voz: 'fr-FR', rev: 'french'}, it: {nome: 'italiano', voz: 'it-IT', rev: 'italian'}, de: {nome: 'alemão', voz: 'de-DE', rev: 'german'}};
 M.item = function (o) {
   if (!o || typeof o !== 'object') return null;
   if (Array.isArray(o)) o = {es: o[0], pt: o[1], pronuncia: o[2], emoji: o[3], categoria: o[4]};
@@ -80,7 +83,7 @@ M.item = function (o) {
   var g = (txt(pega(o, 'cat'), 60) || txt(pega(o, 'tipo'), 40)).toLowerCase().split(/\s*[›>]\s*/), sub = txt(pega(o, 'sub'), 40).toLowerCase() || g[1] || '';   // "comida › café da manhã"
   if (!g[0]) { g[0] = sub; sub = ''; }
   return {
-    es: es, pt: pt,
+    es: es, pt: pt, lg: /^(en|fr|it|de)$/.test(o.lg) ? o.lg : '',
     pr: txt(pega(o, 'pr'), 120).replace(/^[\[\/(]\s*|\s*[\]\/)]$/g, ''),
     em: txt(pega(o, 'em'), 16), img: /^https:\/\/\S+$/i.test(img) ? img : '',
     cat: g[0].slice(0, 40), sub: M.limpo(sub) === M.limpo(g[0]) ? '' : sub, cl: txt(pega(o, 'cl'), 20).toLowerCase(), dica: txt(pega(o, 'dica'), 240),
@@ -198,7 +201,7 @@ M.somar = function (b, lista, agora) {
       if (JSON.stringify([p.pr, p.em, p.img, p.cat, p.sub, p.dica, p.fam, p.fr, p.pt]) !== antes) r.completadas++;
     } else {
       id = M.semArtigo(q.es); while (b.palavras[id]) id += '~';
-      p = b.palavras[id] = {es: q.es, pt: q.pt, pr: q.pr, em: q.em, img: q.img, cat: q.cat || 'sem grupo', sub: q.sub, cl: q.cl, dica: q.dica, fam: q.fam, fr: q.fr, em1: agora, vezes: 1}; if (q.fz) p.fz = 1;
+      p = b.palavras[id] = {es: q.es, pt: q.pt, pr: q.pr, em: q.em, img: q.img, cat: q.cat || 'sem grupo', sub: q.sub, cl: q.cl, dica: q.dica, fam: q.fam, fr: q.fr, em1: agora, vezes: 1}; if (q.fz) p.fz = 1; if (q.lg) p.lg = q.lg;
       (porSolta[k] = porSolta[k] || []).push(id); r.novas.push(id); r.grupos[p.cat] = (r.grupos[p.cat] || 0) + 1;
     }
     if (q.errei) { p.falou = (p.falou || 0) + 1; r.reforco++; if (b.cartas[id]) b.cartas[id].due = Math.min(b.cartas[id].due, agora); }   // errei na conversa: volta já
@@ -245,7 +248,7 @@ M.juntar = function (b, c) {
   if (!c || typeof c !== 'object' || !c.palavras) return null;
   var ids = {}, novas = 0;
   Object.keys(c.palavras).forEach(function (idc) {
-    var p = c.palavras[idc], r = M.somar(b, [p], p && p.em1), id = r.novas[0] || r.repetidas[0]; if (!id) return; ids[idc] = id; novas += r.novas.length;
+    var p = c.palavras[idc], r = M.somar(b, [p && !p.pt ? Object.assign({falta: 1}, p) : p], p && p.em1), id = r.novas[0] || r.repetidas[0]; if (!id) return; ids[idc] = id; novas += r.novas.length;
     if (r.repetidas.length) b.palavras[id].vezes = Math.max(b.palavras[id].vezes - 1, (p && p.vezes) || 1);
     if (p && p.minha && !b.palavras[id].minha) b.palavras[id].minha = p.minha; if (p && p.falou) b.palavras[id].falou = Math.max(b.palavras[id].falou || 0, p.falou);
     if (p && p.foto !== undefined && b.palavras[id].foto === undefined) b.palavras[id].foto = p.foto;
@@ -433,7 +436,8 @@ M.casarLegendas = function (es, pt) {
 /** Guarda uma frase do filme: a frase inteira (palavra vazia) ou uma palavra dela, com a frase de contexto. */
 M.somarFilme = function (b, o, agora) {
   var f = {e: o.frase, p: o.trad || '', s: o.som}, x = o.palavra ? {es: o.palavra, pt: '', falta: 1, fr: [f], categoria: o.cat || 'filmes', subgrupo: o.filme} : {es: o.frase, pt: o.trad || '', falta: 1, fz: 1, fr: [f], emoji: '🎬', categoria: o.cat || 'filmes', subgrupo: o.filme};
-  if (o.palavra) { var id = Object.keys(b.palavras).filter(function (i) { return M.solta(b.palavras[i].es) === M.solta(o.palavra); })[0]; if (id) x.pt = b.palavras[id].pt; }
+  if (o.palavra) { var id = Object.keys(b.palavras).filter(function (i) { return M.solta(b.palavras[i].es) === M.solta(o.palavra) && (b.palavras[i].lg || '') === (o.lg || ''); })[0]; if (id) x.pt = b.palavras[id].pt; }
+  if (o.lg) x.lg = o.lg;
   var r = M.somar(b, [x], agora), i = r.novas[0] || r.repetidas[0]; if (i) { var p = b.palavras[i]; if (r.novas.length) p.sub = o.filme; (p.fr || []).forEach(function (y) { if (M.solta(y.e) === M.solta(f.e)) { y.s = y.s || f.s; y.p = y.p || f.p; } }); } return {id: i, nova: !!r.novas.length, falta: !!i && !b.palavras[i].pt};
 };
 
@@ -455,6 +459,7 @@ function formato(b, so) {
 }
 function corta(ids, b, max) { var s = '', i; for (i = 0; i < ids.length; i++) { var x = b.palavras[ids[i]].es; if (s.length + x.length > max) return s + ' e outras'; s += (s ? ', ' : '') + x; } return s; }
 M.pedido = function (b, o) {
+  var so = {}; Object.keys(b.palavras).forEach(function (id) { if (!b.palavras[id].lg) so[id] = b.palavras[id]; }); b = Object.assign({}, b, {palavras: so});   // a conversa é em espanhol
   o = o || {}; var cont0 = o.continua && b.conv && b.conv[o.continua], erradas = M.maisErradas(b, 15), tenho = Object.keys(b.palavras).sort(function (x, y) { return (b.palavras[y].em1 || 0) - (b.palavras[x].em1 || 0); }), l = [];
   l.push('Você é meu professor particular de espanhol da América Latina. Sou brasileiro, nível ' + (o.nivel || 'iniciante') + '. Quero conversar, corrigir minha pronúncia e juntar vocabulário até chegar a 1.000 palavras.', '');
   l.push('COMO É A AULA');
@@ -479,7 +484,7 @@ M.pedido = function (b, o) {
   l.push('', o.foto ? 'Quando a foto chegar, comece a conversa.' : 'Pode começar a conversa agora.');
   return l.join('\n');
 };
-M.faltaAlgo = function (b) { return Object.keys(b.palavras).filter(function (id) { var p = b.palavras[id]; return !p.pt || p.fz ? !p.pt : !(p.fr && p.fr.length) || !p.em || !(p.dica || p.minha) || !p.cat || p.cat === 'sem grupo'; }); };
+M.faltaAlgo = function (b) { return Object.keys(b.palavras).filter(function (id) { var p = b.palavras[id]; if (p.lg) return false; return !p.pt || p.fz ? !p.pt : !(p.fr && p.fr.length) || !p.em || !(p.dica || p.minha) || !p.cat || p.cat === 'sem grupo'; }); };
 M.pedidoCompletar = function (b, n) {
   var ids = M.faltaAlgo(b).sort(function (x, y) { return !!b.palavras[x].pt - !!b.palavras[y].pt; }).slice(0, n || 20);
   return ['Complete estes cartões de espanhol da América Latina. Sou brasileiro e estou aprendendo.', '', 'Palavras (espanhol = português):', ids.map(function (id) { var p = b.palavras[id], f = (p.fr || [])[0]; return '- ' + p.es + (p.pt ? ' = ' + p.pt : ' = (traduza' + (f && f.e !== p.es ? '; da frase: "' + f.e + '"' : '') + ')'); }).join('\n'), '',
