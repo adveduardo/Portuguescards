@@ -4,10 +4,12 @@
      não repete palavra, completa o que faltava e soma nos grupos.
    • Revisão espaçada: FSRS-6, o mesmo algoritmo do Anki, só com "errei" e "acertei".
    • Pronúncia escrita para brasileiro ler, no espanhol da América Latina.
-   • Pedido pronto para o ChatGPT, com as palavras que mais erro. */
+   • Pedido pronto para o ChatGPT, com as palavras que mais erro e o que já foi conversado.
+   • Conversas: cada código colado vira uma conversa no banco (palavras, correções, o que aprendi) e as palavras
+     já chegam classificadas (grupo › gaveta). Daí saem os mapas mentais e as associações. */
 (function (raiz) {
 'use strict';
-var M = {META: 1000};
+var M = {META: 1000}, DIA = 864e5;
 
 // ---------- texto ----------
 M.semAcento = function (s) {   // tira acento e trema, mas guarda o ñ: "año" (ano) não é "ano"
@@ -44,7 +46,15 @@ var CAMPOS = {
   dica: ['dica', 'associacao', 'mnemonico', 'truque', 'asociacion'],
   fam: ['familia', 'relacionadas', 'parecidas', 'fam'],
   fr: ['frases', 'exemplos', 'ejemplos', 'examples', 'fr'],
-  errei: ['errei', 'erro', 'error', 'erros']
+  sub: ['subgrupo', 'subcategoria', 'gaveta', 'subtema', 'subcategory', 'sub'],
+  cl: ['classe', 'clase', 'classegramatical', 'cl'],
+  errei: ['errei', 'errou', 'erro', 'error', 'erros'],
+  // conversa
+  t: ['titulo', 'title', 'nome', 't'], as: ['assunto', 'asunto', 'topic', 'as'], r: ['resumo', 'resumen', 'summary', 'r'],
+  dlg: ['dialogo', 'dialogue', 'mensagens', 'falas', 'dlg'], apr: ['aprendi', 'aprendido', 'aprendizados', 'oqueaprendi', 'gramatica', 'notas', 'apr'],
+  cor: ['corrigi', 'correcoes', 'correcciones', 'corrections', 'cor'], px: ['proxima', 'proximaconversa', 'proximoassunto', 'next', 'px'],
+  quem: ['quem', 'quien', 'who', 'speaker', 'papel', 'role', 'q'], tipo: ['tipo', 'type', 'k'], x: ['texto', 'text', 'regra', 'explicacao', 'x'], ex: ['exemplo', 'ejemplo', 'example', 'ex'],
+  disse: ['disse', 'dije', 'errado', 'wrong', 'd'], certo: ['certo', 'correto', 'correcto', 'correct', 'c'], porque: ['porque', 'motivo', 'explicacao', 'explicacion', 'why', 'p']
 };
 function pega(o, campo) {
   var nomes = CAMPOS[campo], k, i, n;
@@ -56,27 +66,50 @@ function frase(f) {
   if (typeof f === 'string') { var p = f.split(/\s+(?:=|—|–|\|)\s+/); return {e: txt(p[0], 240), p: txt(p[1], 240)}; }
   if (Array.isArray(f)) return {e: txt(f[0], 240), p: txt(f[1], 240)};
   if (!f || typeof f !== 'object') return {e: '', p: ''};
-  return {e: txt(f.e, 240) || txt(pega(f, 'es'), 240), p: txt(f.p, 240) || txt(pega(f, 'pt'), 240)};
+  var o = {e: txt(f.e, 240) || txt(pega(f, 'es'), 240), p: txt(f.p, 240) || txt(pega(f, 'pt'), 240)}; if (/^m[a-z0-9]+$/.test(f.s || '')) o.s = f.s; return o;   // s: chave do áudio e da cena do filme
 }
 /** Arruma um item qualquer no formato do banco; null se faltar a palavra ou a tradução. */
 M.item = function (o) {
   if (!o || typeof o !== 'object') return null;
   if (Array.isArray(o)) o = {es: o[0], pt: o[1], pronuncia: o[2], emoji: o[3], categoria: o[4]};
-  var es = txt(pega(o, 'es'), 90).replace(/[.;,]+$/, ''), pt = txt(pega(o, 'pt'), 140).replace(/[.;,]+$/, '');
-  if (!es || !pt) return null;
+  var es = txt(pega(o, 'es'), 200).replace(/[.;,]+$/, ''), pt = txt(pega(o, 'pt'), 240).replace(/[.;,]+$/, '');
+  if (!es || (!pt && !o.falta)) return null;
   var fam = pega(o, 'fam'), fr = pega(o, 'fr'), img = txt(pega(o, 'img'), 500), err = pega(o, 'errei');
   if (typeof fam === 'string') fam = fam.split(/[,;]/);
   if (typeof fr === 'string') fr = [fr];
+  var g = (txt(pega(o, 'cat'), 60) || txt(pega(o, 'tipo'), 40)).toLowerCase().split(/\s*[›>]\s*/), sub = txt(pega(o, 'sub'), 40).toLowerCase() || g[1] || '';   // "comida › café da manhã"
+  if (!g[0]) { g[0] = sub; sub = ''; }
   return {
     es: es, pt: pt,
     pr: txt(pega(o, 'pr'), 120).replace(/^[\[\/(]\s*|\s*[\]\/)]$/g, ''),
     em: txt(pega(o, 'em'), 16), img: /^https:\/\/\S+$/i.test(img) ? img : '',
-    cat: txt(pega(o, 'cat'), 40).toLowerCase(), dica: txt(pega(o, 'dica'), 240),
+    cat: g[0].slice(0, 40), sub: M.limpo(sub) === M.limpo(g[0]) ? '' : sub, cl: txt(pega(o, 'cl'), 20).toLowerCase(), dica: txt(pega(o, 'dica'), 240),
     fam: (Array.isArray(fam) ? fam : []).map(function (x) { return txt(typeof x === 'object' && x ? pega(x, 'es') : x, 60); }).filter(Boolean).slice(0, 6),
     fr: (Array.isArray(fr) ? fr : []).map(frase).filter(function (f) { return f.e; }).slice(0, 4),
-    errei: err === true || /^(true|sim|si|1)$/i.test(txt(err)) || (typeof err === 'string' && err.trim().length > 4)
+    fz: o.fz ? 1 : 0, errei: err === true || /^(true|sim|si|1)$/i.test(txt(err)) || (typeof err === 'string' && err.trim().length > 4)
   };
 };
+function lista(v) { return Array.isArray(v) ? v : v ? [v] : []; }
+/** Lê a parte "conversa" do código: título, resumo, diálogo, o que aprendi, o que errei. null se não houver. */
+M.conversa = function (d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  var c = d.conversa || d.conversacion || d.conversation || (pega(d, 'dlg') && !d.palavras ? d : null) || ((d.titulo || d.resumo) && d.palavras ? d : null); if (!c || typeof c !== 'object') return null;
+  var o = {t: txt(pega(c, 't'), 80), as: txt(pega(c, 'as'), 60), em: txt(pega(c, 'em'), 16), r: txt(pega(c, 'r'), 600), px: txt(pega(c, 'px'), 120)};
+  o.dlg = lista(pega(c, 'dlg')).map(function (x) {
+    if (typeof x === 'string') { var m = /^\s*([^:]{1,20}):\s*(.+)$/.exec(x); x = m ? {quem: m[1], es: m[2]} : {es: x}; }
+    return x && typeof x === 'object' ? {q: /^(yo|eu|alun|alumn|user|usu|tu$|tú|voc|estud)/i.test(txt(pega(x, 'quem'))) ? 'eu' : 'p', e: txt(pega(x, 'es'), 400) || txt(pega(x, 'x'), 400), p: txt(pega(x, 'pt'), 400)} : {e: ''};
+  }).filter(function (x) { return x.e; }).slice(0, 80);
+  o.apr = lista(pega(c, 'apr')).map(function (x) { return typeof x === 'string' ? {k: '', x: txt(x, 300), e: ''} : x && typeof x === 'object' ? {k: txt(pega(x, 'tipo'), 30).toLowerCase(), x: txt(pega(x, 'x'), 300) || txt(pega(x, 'es'), 300), e: txt(pega(x, 'ex'), 240)} : {x: ''}; }).filter(function (x) { return x.x; }).slice(0, 20);
+  o.cor = lista(pega(c, 'cor')).map(function (x) { if (typeof x === 'string') { var m = x.split(/\s*(?:→|->|=>)\s*/); return {d: txt(m[0], 200), c: txt(m[1], 200), p: ''}; } return x && typeof x === 'object' ? {d: txt(pega(x, 'disse'), 200), c: txt(pega(x, 'certo'), 200), p: txt(pega(x, 'porque'), 240)} : {c: ''}; }).filter(function (x) { return x.c; }).slice(0, 20);
+  return o.t || o.r || o.dlg.length || o.apr.length || o.cor.length ? o : null;
+};
+function blocos(t) {   // cada {…} ou […] de fora, mesmo com conversa em volta ou mais de um bloco
+  var out = [], n = 0, a = -1, dentro = false, i, c;
+  for (i = 0; i < t.length; i++) { c = t[i];
+    if (dentro) { if (c === '\\') i++; else if (c === '"') dentro = false; continue; }
+    if (n && c === '"') dentro = true; else if (c === '{' || c === '[') { if (!n++) a = i; } else if ((c === '}' || c === ']') && n && !--n) out.push(t.slice(a, i + 1)); }
+  return out;
+}
 function soltos(t) {   // JSON cortado no meio: aproveita cada {…} inteiro que tenha palavra
   var out = [], pilha = [], dentro = false, i, c;
   for (i = 0; i < t.length; i++) { c = t[i];
@@ -92,29 +125,33 @@ function listaDe(d) {
   var p = d.palavras || d.palabras || d.cartoes || d.cartas || d.cards || d.words;
   if (Array.isArray(p)) return p;
   if (p && typeof p === 'object') return Object.keys(p).map(function (k) { return p[k]; });
+  if (M.conversa(d)) return [];
   for (var k in d) if (Array.isArray(d[k])) return d[k];
   return [];
 }
 /** Lê o que foi colado. Devolve {lista, cortado} ou {erro}. */
 M.ler = function (bruto) {
   var t = String(bruto || '').replace(/^\uFEFF/, '').trim(); if (!t) return {erro: 'Não havia nada para colar.'};
-  var a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']')), corte = a >= 0 && b > a ? t.slice(a, b + 1) : '';
-  var tentativas = corte ? [corte, corte.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/,\s*([}\]])/g, '$1')] : [];
-  for (var i = 0; i < tentativas.length; i++) { try { var l = listaDe(JSON.parse(tentativas[i])); if (l.length) return {lista: l, cortado: false}; } catch (e) { /* tenta o próximo jeito */ } }
-  if (a >= 0) { var s = soltos(t.slice(a).replace(/[“”„]/g, '"')); if (s.length) return {lista: s, cortado: true}; }
-  // sem JSON: aceita linhas "palabra | [pronúncia] | tradução | frase" ou "palabra = tradução"
+  var reto = function (x) { return x.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'"); }, a = t.search(/[\[{]/), achei = [], cv = null, modelo = false, i, q;
+  var junta = function (d) { if (JSON.stringify(d) === JSON.stringify(JSON.parse(EXEMPLO))) { modelo = true; return; } achei = achei.concat(listaDe(d)); var c = M.conversa(d); if (c && (!cv || c.dlg.length > cv.dlg.length)) cv = c; };
+  var tenta = function (x) { try { junta(JSON.parse(x)); return true; } catch (e) { try { junta(JSON.parse(reto(x).replace(/,\s*([}\]])/g, '$1'))); return true; } catch (e2) { return false; } } };
+  if (a >= 0) { q = blocos(t.slice(a)); if (!q.length || !tenta(q[0])) q = blocos(reto(t.slice(a))); else q[0] = ''; for (i = 0; i < q.length; i++) if (q[i]) tenta(q[i]); }
+  if (achei.length || cv) return {lista: achei, cortado: false, conversa: cv};
+  if (modelo || /QUANDO EU ESCREVER "GERAR CARTÕES"/.test(t)) return {erro: 'Este é o pedido. Cole no ChatGPT, converse e traga o código que ele gerar no fim.'};
+  if (a >= 0) { var u = reto(t.slice(a)), s = soltos(u), k = u.search(/"conversa"\s*:\s*\{/); if (k >= 0) { q = blocos(u.slice(u.indexOf('{', k)))[0]; if (q) try { cv = M.conversa({conversa: JSON.parse(q)}); } catch (e) { /* veio cortada */ } } if (s.length || cv) return {lista: s, cortado: true, conversa: cv}; }
+  // sem JSON: aceita linhas "palabra | [pronúncia] | tradução | grupo › gaveta | frase" ou "palabra = tradução"
   var linhas = t.split(/\n+/).map(function (x) { return x.replace(/^[\s•*\-–\d.)]+(?=\S)/, '').trim(); }), out = [];
   linhas.forEach(function (x) {
     var p = x.split(/\s*\|\s*/).filter(Boolean);
-    if (p.length >= 3) out.push({es: p[0], pronuncia: p[1], pt: p[2], frases: p[3] ? [p[3]] : []});
+    if (p.length >= 3) { var g = p[4] || /[›>]/.test(p[3] || '') ? p[3] : '', f = g ? p[4] : p[3]; out.push({es: p[0], pronuncia: p[1], pt: p[2], categoria: g, frases: f ? [f] : []}); }
     else { p = x.split(/\s+(?:=|—|–|-|:)\s+|\t+/); if (p.length === 2 && p[0].length < 60 && p[1].length < 80) out.push({es: p[0], pt: p[1]}); }
   });
-  if (out.length) return {lista: out, cortado: false};
+  if (out.length) return {lista: out, cortado: false, conversa: null};
   return {erro: a >= 0 ? 'O texto dos cartões veio quebrado. Peça ao ChatGPT: "gerar cartões de novo, só o bloco de código".' : 'Não achei cartões nesse texto. Copie o bloco de código que o ChatGPT gerou.'};
 };
 
 // ---------- banco ----------
-M.novo = function () { return {v: 1, palavras: {}, cartas: {}, dias: {}, aj: {porDia: 10, lado: 'mix', voz: 'es-MX', foto: 1}, copia: 0}; };
+M.novo = function () { return {v: 2, palavras: {}, cartas: {}, dias: {}, conv: {}, aj: {porDia: 10, lado: 'mix', voz: 'es-MX', foto: 1, auto: 1}, copia: 0}; };
 function raizGrupo(g) { return M.semAcento(M.limpo(g)).replace(/[^a-zñ0-9 ]/g, '').replace(/\s+/g, ' ').trim().split(' ').map(function (p) { return p.length > 3 ? p.replace(/(oes|aes)$/, 'ao').replace(/s$/, '') : p; }).join(' '); }
 /** "Comidas" e "comida" caem no mesmo grupo. */
 M.grupo = function (nome, existentes) {
@@ -127,6 +164,13 @@ M.grupos = function (b) {
   Object.keys(b.palavras).forEach(function (id) { var p = b.palavras[id], n = p.cat || 'sem grupo', c = b.cartas[id]; g[n] = g[n] || {nome: n, total: 0, sei: 0, indo: 0, em: ''};
     g[n].total++; if (c && c.st === 2) g[n].sei++; else if (c) g[n].indo++; if (!g[n].em && p.em) g[n].em = p.em; });
   return Object.keys(g).map(function (k) { return g[k]; }).sort(function (x, y) { return y.total - x.total || x.nome.localeCompare(y.nome, 'pt'); });
+};
+/** Gavetas (subgrupos) de um grupo: comida → café da manhã, bebidas, restaurante. */
+M.gavetas = function (b, cat) { var g = {}; Object.keys(b.palavras).forEach(function (id) { var p = b.palavras[id]; if (p.sub && (!cat || p.cat === cat)) g[p.sub] = (g[p.sub] || 0) + 1; }); return Object.keys(g).sort(function (x, y) { return g[y] - g[x]; }); };
+/** Junta palavras em cachos para o mapa: por = 'cat' (grupo) ou 'sub' (gaveta). O maior vem primeiro; "outras", por último. */
+M.cachos = function (b, ids, por) {
+  var g = {}; ids.forEach(function (id) { var p = b.palavras[id]; if (!p) return; var n = p[por] || (por === 'sub' ? 'outras' : 'sem grupo'); (g[n] = g[n] || {nome: n, em: '', ids: []}).ids.push(id); if (!g[n].em && p.em) g[n].em = p.em; });
+  return Object.keys(g).map(function (k) { return g[k]; }).sort(function (x, y) { return /^(outras|sem grupo)$/.test(x.nome) - /^(outras|sem grupo)$/.test(y.nome) || y.ids.length - x.ids.length || x.nome.localeCompare(y.nome, 'pt'); });
 };
 function dia(ms) { var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 M.dia = dia;
@@ -141,23 +185,60 @@ M.somar = function (b, lista, agora) {
     var q = M.item(o); if (!q) { r.ignoradas++; return; }
     var k = M.solta(q.es), id = (porSolta[k] || []).filter(function (i) { return M.mesma(b.palavras[i], q); })[0], p, antes;
     if (q.cat) { q.cat = M.grupo(q.cat, nomes); if (nomes.indexOf(q.cat) < 0) nomes.push(q.cat); }
+    if (q.sub) q.sub = M.grupo(q.sub, M.gavetas(b, q.cat));
     if (id) {
-      p = b.palavras[id]; antes = JSON.stringify([p.pr, p.em, p.img, p.cat, p.dica, p.fam, p.fr, p.pt]);
+      p = b.palavras[id]; antes = JSON.stringify([p.pr, p.em, p.img, p.cat, p.sub, p.dica, p.fam, p.fr, p.pt]);
       if (!M.artigo(p.es) && M.artigo(q.es) && M.semArtigo(p.es) === M.semArtigo(q.es)) p.es = q.es;   // "manzana" vira "la manzana"
-      ['pr', 'em', 'img', 'dica'].forEach(function (c) { if (!p[c] && q[c]) p[c] = q[c]; });
+      ['pr', 'em', 'img', 'dica', 'cl'].forEach(function (c) { if (!p[c] && q[c]) p[c] = q[c]; });
       if ((!p.cat || p.cat === 'sem grupo') && q.cat) p.cat = q.cat;
-      if (!mesmoSentido(p.pt, q.pt) && M.sentidos(p.pt).length < 3) p.pt = p.pt + '; ' + q.pt;
+      if (!p.sub && q.sub && p.cat === q.cat) p.sub = q.sub;
+      if (!p.pt) p.pt = q.pt; else if (q.pt && !p.fz && !mesmoSentido(p.pt, q.pt) && M.sentidos(p.pt).length < 3) p.pt = p.pt + '; ' + q.pt;
       p.fam = soma(p.fam || [], q.fam, M.solta, 6); p.fr = soma(p.fr || [], q.fr, function (f) { return M.solta(f.e); }, 4);
       p.vezes = (p.vezes || 1) + 1; r.repetidas.push(id);
-      if (JSON.stringify([p.pr, p.em, p.img, p.cat, p.dica, p.fam, p.fr, p.pt]) !== antes) r.completadas++;
+      if (JSON.stringify([p.pr, p.em, p.img, p.cat, p.sub, p.dica, p.fam, p.fr, p.pt]) !== antes) r.completadas++;
     } else {
       id = M.semArtigo(q.es); while (b.palavras[id]) id += '~';
-      p = b.palavras[id] = {es: q.es, pt: q.pt, pr: q.pr, em: q.em, img: q.img, cat: q.cat || 'sem grupo', dica: q.dica, fam: q.fam, fr: q.fr, em1: agora, vezes: 1};
+      p = b.palavras[id] = {es: q.es, pt: q.pt, pr: q.pr, em: q.em, img: q.img, cat: q.cat || 'sem grupo', sub: q.sub, cl: q.cl, dica: q.dica, fam: q.fam, fr: q.fr, em1: agora, vezes: 1}; if (q.fz) p.fz = 1;
       (porSolta[k] = porSolta[k] || []).push(id); r.novas.push(id); r.grupos[p.cat] = (r.grupos[p.cat] || 0) + 1;
     }
     if (q.errei) { p.falou = (p.falou || 0) + 1; r.reforco++; if (b.cartas[id]) b.cartas[id].due = Math.min(b.cartas[id].due, agora); }   // errei na conversa: volta já
   });
   return r;
+};
+// ---------- conversas: cada código colado fica guardado e ligado às palavras que trouxe ----------
+/** Impressão digital de um texto: o mesmo código colado duas vezes não entra de novo. */
+M.marca = function (t) { var a = 0xdeadbeef, b = 0x41c6ce57, i, c; for (i = 0; i < t.length; i++) { c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+function unicos(l) { return l.filter(function (x, i) { return l.indexOf(x) === i; }); }
+M.conversas = function (b) { return Object.keys(b.conv || {}).map(function (id) { return Object.assign({id: id}, b.conv[id]); }).sort(function (x, y) { return y.q - x.q; }); };
+M.juntaDlg = function (a, b) { return soma(a || [], b || [], function (x) { return x.q + M.solta(x.e); }, 400); };
+/** Recebe o que M.ler devolveu: soma as palavras e guarda a conversa. "mais cartões" da mesma conversa cai na mesma. */
+M.receber = function (b, r, agora) {
+  agora = agora || Date.now(); b.conv = b.conv || {};
+  var m = M.marca(JSON.stringify([r.lista.map(function (o) { var q = M.item(o); return q ? [q.es, q.pt] : 0; }), r.conversa || 0])), ja = Object.keys(b.conv).filter(function (i) { return (b.conv[i].m || []).indexOf(m) >= 0; })[0];
+  if (ja) return {ja: true, id: ja, novas: [], repetidas: [], completadas: 0, ignoradas: 0, reforco: 0, grupos: {}, dlg: []};
+  var s = M.somar(b, r.lista, agora), ids = unicos(s.novas.concat(s.repetidas)), cv = r.conversa || {}, id = '', c, g, d = new Date(agora), dm = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+  if (!ids.length && !r.conversa) return s;
+  g = M.cachos(b, ids, 'cat')[0] || {nome: 'sem grupo', em: ''};
+  if (cv.t) id = Object.keys(b.conv).filter(function (i) { return M.solta(b.conv[i].t) === M.solta(cv.t) && Math.abs(agora - b.conv[i].q) < 1.5 * DIA; })[0] || '';
+  s.junta = !!id;
+  if (!id) { id = 'c' + m; b.conv[id] = {q: agora, t: cv.t || (g.nome === 'sem grupo' ? 'Cartões' : g.nome.charAt(0).toUpperCase() + g.nome.slice(1)) + ' de ' + dm, em: cv.em || g.em || '💬', as: '', r: '', px: '', pal: [], apr: [], cor: [], m: [], n: 0}; }
+  c = b.conv[id]; c.m.push(m); c.pal = unicos(c.pal.concat(ids)); ['as', 'r', 'px'].forEach(function (k) { if (cv[k]) c[k] = cv[k]; });
+  c.apr = soma(c.apr, cv.apr || [], function (x) { return M.solta(x.x); }, 40); c.cor = soma(c.cor, cv.cor || [], function (x) { return M.solta(x.d) + '>' + M.solta(x.c); }, 40);
+  s.id = id; s.dlg = cv.dlg || []; return s;
+};
+/** O que uma palavra puxa: família, a mesma frase, a mesma conversa, a mesma gaveta. */
+M.ligadas = function (b, id, n) {
+  var p = b.palavras[id], nota = {}, por = {}; if (!p) return [];
+  var soma1 = function (i, v, m) { if (i === id || !b.palavras[i]) return; if (!nota[i] || v > (por[i] || {v: 0}).v) por[i] = {v: v, m: m}; nota[i] = (nota[i] || 0) + v; };
+  var fr = ' ' + (p.fr || []).map(function (f) { return M.semAcento(f.e.toLowerCase()).replace(/[^a-zñ ]/g, ' '); }).join(' ') + ' ', fam = (p.fam || []).map(M.solta);
+  Object.keys(b.palavras).forEach(function (i) { var q = b.palavras[i], k = M.solta(q.es); if (fam.indexOf(k) >= 0) soma1(i, 5, 'família'); if (k.length > 2 && fr.indexOf(' ' + k + ' ') >= 0) soma1(i, 4, 'na mesma frase'); if (q.cat === p.cat && p.sub && q.sub === p.sub) soma1(i, 2, p.sub); });
+  Object.keys(b.conv || {}).forEach(function (c) { var l = b.conv[c].pal; if (l.indexOf(id) >= 0) l.forEach(function (i) { soma1(i, 1.5, 'na mesma conversa'); }); });
+  return Object.keys(nota).sort(function (x, y) { return nota[y] - nota[x]; }).slice(0, n || 4).map(function (i) { return {id: i, por: por[i].m}; });
+};
+/** Caderno: tudo o que foi aprendido e corrigido, do mais novo para o mais velho, sem repetir. */
+M.caderno = function (b) {
+  var a = [], c = []; M.conversas(b).forEach(function (v) { (v.apr || []).forEach(function (x) { if (!a.some(function (y) { return M.solta(y.x) === M.solta(x.x); })) a.push(Object.assign({cv: v.id}, x)); }); (v.cor || []).forEach(function (x) { if (!c.some(function (y) { return M.solta(y.c) === M.solta(x.c); })) c.push(Object.assign({cv: v.id}, x)); }); });
+  return {apr: a, cor: c};
 };
 /** Junta a cópia de outro aparelho sem perder nada: vale a carta estudada por último. */
 M.juntar = function (b, c) {
@@ -171,7 +252,9 @@ M.juntar = function (b, c) {
   });
   Object.keys(c.cartas || {}).forEach(function (idc) { var id = ids[idc], x = c.cartas[idc]; if (!id || !x || typeof x.due !== 'number') return; if (!b.cartas[id] || (x.last || 0) > (b.cartas[id].last || 0)) b.cartas[id] = x; });
   Object.keys(c.dias || {}).forEach(function (d) { var x = c.dias[d], y = b.dias[d] || [0, 0, 0]; if (Array.isArray(x)) b.dias[d] = [0, 1, 2].map(function (i) { return Math.max(+x[i] || 0, y[i] || 0); }); });
-  return {novas: novas};
+  var nc = 0; b.conv = b.conv || {};
+  Object.keys(c.conv || {}).forEach(function (i) { var x = c.conv[i], y = b.conv[i]; if (!x || !x.t || !Array.isArray(x.pal)) return; var pal = x.pal.map(function (k) { return ids[k]; }).filter(Boolean); if (y) { y.pal = unicos(y.pal.concat(pal)); y.m = unicos((y.m || []).concat(x.m || [])); } else { b.conv[i] = Object.assign({}, x, {pal: pal, apr: x.apr || [], cor: x.cor || [], m: x.m || []}); nc++; } });
+  return {novas: novas, conversas: nc};
 };
 /** Palavras que mais erro: nos cartões, nos treinos e nas conversas com o ChatGPT. */
 M.nota = function (b, id) { var p = b.palavras[id], c = b.cartas[id] || {}; return (c.lap || 0) * 2 + (c.er || 0) + (p.falou || 0) * 2 + (p.tr || 0) - Math.min(2, (c.seg || 0) * 0.5); };
@@ -182,7 +265,7 @@ M.maisErradas = function (b, n) {
 
 // ---------- revisão espaçada: FSRS-6 (a mesma conta do Anki), com "errei" = 1 e "acertei" = 3 ----------
 var W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
-var MIN = 60000, DIA = 864e5;
+var MIN = 60000;
 function r8(x) { return Math.round(x * 1e8) / 1e8; }
 function entre(x, a, b) { return Math.min(Math.max(x, a), b); }
 var DEC = -W[20], FAT = r8(Math.exp(Math.log(0.9) / DEC) - 1);
@@ -211,7 +294,7 @@ M.quando = function (c, agora) { if (c.st !== 2) { var m = Math.round((c.due - a
 M.fila = function (b, agora) {
   var fim = new Date(agora); fim.setHours(23, 59, 59, 999); fim = fim.getTime();
   var ja = [], rev = [], nov = [], dep = [], h = b.dias[dia(agora)] || [0, 0, 0];
-  Object.keys(b.palavras).forEach(function (id) { var c = b.cartas[id]; if (!c) nov.push(id); else if (c.st === 2) { if (c.due <= fim) rev.push(id); } else if (c.due <= agora) ja.push(id); else if (c.due <= fim) dep.push(id); });
+  Object.keys(b.palavras).forEach(function (id) { var c = b.cartas[id]; if (!b.palavras[id].pt) return; if (!c) nov.push(id); else if (c.st === 2) { if (c.due <= fim) rev.push(id); } else if (c.due <= agora) ja.push(id); else if (c.due <= fim) dep.push(id); });
   var pd = function (x, y) { return b.cartas[x].due - b.cartas[y].due; }; ja.sort(pd); rev.sort(pd); dep.sort(pd);
   nov.sort(function (x, y) { var X = b.palavras[x], Y = b.palavras[y]; return (Y.falou || 0) - (X.falou || 0) || (X.em1 || 0) - (Y.em1 || 0); });
   var vagas = Math.max(0, (b.aj.porDia || 10) - (h[0] || 0)), nh = nov.slice(0, vagas), mis = [], i = 0, j = 0;
@@ -289,44 +372,118 @@ M.conferirFala = function (ouvidos, es) {
   melhor.r = nota >= 0.999 ? 'certo' : nota >= 0.6 ? 'quase' : 'errado'; return melhor;
 };
 
+/** Corrige a fala palavra por palavra: verde (certo), amarelo (quase) e vermelho (errado), com a dica do som que saiu diferente. */
+M.corrigirFala = function (ouvidos, es) {
+  var limpa = function (x) { return M.limpo(x).replace(/[,;:()\/\-]/g, ' ').split(/\s+/).filter(Boolean); }, alvo = limpa(es), melhor = null;
+  var igual = function (a, b) { var x = M.semAcento(a), y = M.semAcento(b); return x === y ? 1 : 1 - distancia(x, y) / Math.max(x.length, y.length, 1); };
+  ouvidos.forEach(function (o) {
+    var h = limpa(String(o || '')), n = alvo.length, m = h.length, D = [], i, j; for (i = 0; i <= n; i++) { D[i] = []; for (j = 0; j <= m; j++) D[i][j] = !i || !j ? 0 : Math.max(D[i - 1][j], D[i][j - 1], D[i - 1][j - 1] + igual(alvo[i - 1], h[j - 1])); }
+    var par = []; i = n; j = m; while (i && j) { var g = igual(alvo[i - 1], h[j - 1]); if (Math.abs(D[i][j] - D[i - 1][j - 1] - g) < 1e-9 && g >= 0.34) { par[--i] = h[--j]; } else if (D[i][j] === D[i - 1][j]) i--; else j--; }
+    var ps = alvo.map(function (p, k) { var q = par[k], v = q ? igual(p, q) : 0; return {p: p, ouvi: q || '', r: v >= 0.999 ? 'certo' : v >= 0.6 ? 'quase' : 'errado', v: v}; }), nota = ps.reduce(function (a, x) { return a + x.v * x.p.length; }, 0) / Math.max(1, alvo.join('').length);
+    if (!melhor || nota > melhor.v) melhor = {v: nota, ouvi: String(o), palavras: ps};
+  });
+  if (!melhor) return {nota: 0, ouvi: '', palavras: [], dicas: [], r: 'errado'};
+  var d = []; melhor.palavras.forEach(function (x) { if (x.r !== 'certo') M.dicasSom(x.p, x.ouvi).forEach(function (y) { if (d.indexOf(y) < 0) d.push(y); }); });
+  return {nota: Math.round(melhor.v * 100), ouvi: melhor.ouvi, palavras: melhor.palavras, dicas: d.slice(0, 3), r: melhor.v >= 0.999 ? 'certo' : melhor.v >= 0.7 ? 'quase' : 'errado'};
+};
+var SONS = [[/^r|rr|(?:n|l|s)r/, /^r|rr/, 'RR e R no começo: encoste a ponta da língua atrás dos dentes de cima e vibre.'], [/j|g(?=[eiéí])/, /j|g(?=[eiéí])/, 'J (e G antes de E, I): é o som do RR de "carro", raspando na garganta.'], [/ll|y(?=[aeoáéó])/, /ll|y/, 'LL e Y: som de I, como em "maiô". Nunca LH.'],
+  [/z|c(?=[eiéí])/, /z|c/, 'Z e C antes de E, I: som de S. O Z do português não existe em espanhol.'], [/[aeiouáéíóú]s(?=[aeiouáéíóú])/, /s/, 'S entre vogais é sempre SS: "casa" soa "cassa".'], [/ñ/, /ñ/, 'Ñ: igual ao NH.'], [/[td][iíy]/, /[td]i/, 'T e D secos antes de I: "tío" não vira "tchio".'],
+  [/[aeoáéó]n$/, /n$/, 'N no fim: encoste a língua no céu da boca, sem falar pelo nariz.'], [/l$/, /l$/, 'L no fim: a língua sobe. "Mal" não soa "mau".'], [/o$|os$/, /os?$/, 'O no fim continua O, não vira U.'], [/e$|es$/, /es?$/, 'E no fim continua E, não vira I.'], [/ch/, /ch/, 'CH: som de TCH, como em "tchau".'], [/r/, /r/, 'R no meio: uma batida só da língua, como em "caro".'], [/v/, /v/, 'V soa quase como B.']];
+/** Que som da palavra saiu diferente? Olha primeiro o que mudou entre a palavra certa e a ouvida. */
+M.dicasSom = function (certa, ouvida) {
+  var a = certa.toLowerCase(), b = (ouvida || '').toLowerCase(), i = 0, f = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; while (f < a.length - i && f < b.length - i && a[a.length - 1 - f] === b[b.length - 1 - f]) f++;
+  var de = Math.max(0, i - 1), ate = a.length - f + 1, out = []; SONS.forEach(function (x) { var m = x[0].exec(a); if (m && (!b || (m.index < ate && m.index + m[0].length > de))) out.push(x[2]); }); return out.slice(0, 2);
+};
+/** Contorno da voz: altura (em semitons, em volta da nota média) e força, de 20 em 20 ms, sem o silêncio das pontas. */
+M.contorno = function (x, taxa) {
+  var pas = Math.max(1, Math.floor(taxa / 8000)), tx = taxa / pas, y = [], i, k, s; for (i = 0; i + pas <= x.length; i += pas) { s = 0; for (k = 0; k < pas; k++) s += x[i + k]; y.push(s / pas); }
+  var jan = Math.round(tx * 0.04), pulo = Math.round(tx * 0.02), lo = Math.floor(tx / 420), hi = Math.ceil(tx / 70), q = [];
+  for (i = 0; i + jan + hi < y.length; i += pulo) { var e = 0, mel = 0, lag = 0, rs = []; for (k = 0; k < jan; k++) e += y[i + k] * y[i + k];
+    if (e / jan > 1e-6) { for (var l = lo; l <= hi; l++) { var c = 0, e2 = 0; for (k = 0; k < jan; k++) { c += y[i + k] * y[i + k + l]; e2 += y[i + k + l] * y[i + k + l]; } rs[l] = c / Math.sqrt(e * e2 + 1e-12); if (rs[l] > mel) mel = rs[l]; } for (l = lo; l <= hi; l++) if (rs[l] > mel * 0.92 && rs[l] >= (rs[l - 1] || 0) && rs[l] >= (rs[l + 1] || 0)) { lag = l; break; } }   // o primeiro pico forte: não cai uma oitava
+    q.push({f: Math.sqrt(e / jan), h: mel > 0.5 && lag ? 12 * Math.log(tx / lag / 100) / Math.LN2 : null}); }
+  var mx = q.reduce(function (a, b) { return Math.max(a, b.f); }, 0), corte = mx * 0.12, a = 0, z = q.length; while (a < z && q[a].f < corte) a++; while (z > a && q[z - 1].f < corte) z--; q = q.slice(a, z);
+  var hs = q.filter(function (o) { return o.h !== null && o.f >= corte; }).map(function (o) { return o.h; }).sort(function (m, n) { return m - n; }), med = hs[hs.length >> 1] || 0, ult = 0;
+  return {seg: q.length * 0.02, voz: hs.length / Math.max(1, q.length), alt: q.map(function (o) { if (o.h !== null && o.f >= corte && Math.abs(o.h - med) < 14) ult = o.h - med; return ult; }), forca: q.map(function (o) { return o.f / (mx || 1); })};
+};
+function estica(l, n) { var o = [], i; for (i = 0; i < n; i++) { var p = i * (l.length - 1) / (n - 1), a = Math.floor(p), b = Math.min(l.length - 1, a + 1); o.push(l[a] + (l[b] - l[a]) * (p - a)); } return o; }
+function caminho(a, b) { var n = a.length, D = [], i, j, faixa = Math.ceil(n * 0.2); for (i = 0; i < n; i++) { D[i] = []; for (j = 0; j < n; j++) { if (Math.abs(i - j) > faixa) { D[i][j] = 1e9; continue; } var c = Math.abs(a[i] - b[j]); D[i][j] = c + (i || j ? Math.min(i ? D[i - 1][j] : 1e9, j ? D[i][j - 1] : 1e9, i && j ? D[i - 1][j - 1] : 1e9) : 0); } } return D[n - 1][n - 1] / n; }
+/** Compara a minha gravação com a do filme: melodia (sobe e desce da voz) e ritmo (tempo e força). De 0 a 100. */
+M.compararVoz = function (modelo, minha) {
+  if (!modelo || !minha || modelo.alt.length < 8 || minha.alt.length < 8 || minha.voz < 0.15) return null;
+  var n = 60, a = estica(modelo.alt, n), b = estica(minha.alt, n), fa = estica(modelo.forca, n), fb = estica(minha.forca, n), tempo = Math.min(modelo.seg, minha.seg) / Math.max(modelo.seg, minha.seg);
+  return {melodia: Math.round(100 * entre(1 - caminho(a, b) / 4.5, 0, 1)), ritmo: Math.round(100 * entre(tempo * (1 - Math.max(0, caminho(fa, fb) - 0.04) / 0.45), 0, 1)), a: a, b: b, vezes: minha.seg / modelo.seg};
+};
+
+// ---------- legenda de filme ----------
+function tempoLeg(x) { var p = x.replace(',', '.').split(':'), s = 0; p.forEach(function (n) { s = s * 60 + parseFloat(n); }); return s; }
+/** Lê .srt, .vtt ou .ass e devolve frases inteiras: junta os pedaços que a legenda corta no meio. */
+M.legenda = function (bruto) {
+  var t = String(bruto || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'), l = [], m, re = /(\d{1,2}:)?(\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*(\d{1,2}:)?(\d{1,2}:\d{2}[.,]\d{1,3})[^\n]*\n([\s\S]*?)(?=\n\s*\n|\n\d+\s*\n(?:\d{1,2}:)?\d{1,2}:\d{2}[.,]|$)/g;
+  var limpa = function (x) { return x.replace(/<[^>]+>|\{[^}]*\}/g, '').replace(/\\[Nnh]/g, ' ').replace(/\[[^\]]*\]|\([^)]*\)|♪[^♪]*♪?|♪/g, ' ').replace(/^[A-ZÁÉÍÓÚÑ ]{2,20}:\s/gm, '').replace(/\s+/g, ' ').trim(); };
+  while ((m = re.exec(t))) l.push({i: tempoLeg((m[1] || '') + m[2]), f: tempoLeg((m[3] || '') + m[4]), t: limpa(m[5].replace(/\n\s*[-–]\s*/g, ' – ').replace(/^\s*[-–]\s*/, ''))});
+  if (!l.length) t.split('\n').forEach(function (x) { var d = /^Dialogue:\s*[^,]*,([^,]+),([^,]+),(?:[^,]*,){6}(.*)$/.exec(x); if (d) l.push({i: tempoLeg(d[1]), f: tempoLeg(d[2]), t: limpa(d[3])}); });
+  l = l.filter(function (x) { return x.t && x.f > x.i && /[a-záéíóúñ]/i.test(x.t); }).sort(function (a, b) { return a.i - b.i; });
+  var out = []; l.forEach(function (x) { var u = out[out.length - 1]; if (u && !/[.!?…»"]$/.test(u.t) && x.i - u.f < 0.7 && u.t.length + x.t.length < 130 && x.f - u.i < 12 && !/^–/.test(x.t)) { u.t += ' ' + x.t; u.f = x.f; } else if (!u || u.t !== x.t || x.i - u.f > 0.2) out.push({i: x.i, f: x.f, t: x.t}); else u.f = x.f; });
+  return out;
+};
+/** Casa a legenda em português com a em espanhol pelo tempo. */
+M.casarLegendas = function (es, pt) {
+  var j = 0; return es.map(function (x) { while (j && pt[j] && pt[j].f > x.i) j--; while (j < pt.length && pt[j].f <= x.i) j++; var ts = [], k; for (k = j; k < pt.length && pt[k].i < x.f; k++) { var c = Math.min(x.f, pt[k].f) - Math.max(x.i, pt[k].i); if (c > 0.4 * Math.min(x.f - x.i, pt[k].f - pt[k].i)) ts.push(pt[k].t); } return {i: x.i, f: x.f, t: x.t, p: ts.join(' ')}; });
+};
+/** Guarda uma frase do filme: a frase inteira (palavra vazia) ou uma palavra dela, com a frase de contexto. */
+M.somarFilme = function (b, o, agora) {
+  var f = {e: o.frase, p: o.trad || '', s: o.som}, x = o.palavra ? {es: o.palavra, pt: '', falta: 1, fr: [f], categoria: o.cat || 'filmes', subgrupo: o.filme} : {es: o.frase, pt: o.trad || '', falta: 1, fz: 1, fr: [f], emoji: '🎬', categoria: o.cat || 'filmes', subgrupo: o.filme};
+  if (o.palavra) { var id = Object.keys(b.palavras).filter(function (i) { return M.solta(b.palavras[i].es) === M.solta(o.palavra); })[0]; if (id) x.pt = b.palavras[id].pt; }
+  var r = M.somar(b, [x], agora), i = r.novas[0] || r.repetidas[0]; if (i) { var p = b.palavras[i]; if (r.novas.length) p.sub = o.filme; (p.fr || []).forEach(function (y) { if (M.solta(y.e) === M.solta(f.e)) { y.s = y.s || f.s; y.p = y.p || f.p; } }); } return {id: i, nova: !!r.novas.length, falta: !!i && !b.palavras[i].pt};
+};
+
 // ---------- pedido para o ChatGPT ----------
 M.LATINO = {'el coche': ['el carro', 'o carro'], 'el móvil': ['el celular', 'o celular'], 'el camarero': ['el mesero', 'o garçom'], 'el billete': ['el boleto', 'a passagem; o bilhete'],
   'conducir': ['manejar', 'dirigir (carro)'], 'el piso': ['el departamento', 'o apartamento'], 'las gafas': ['los lentes', 'os óculos'], 'vosotros': null, 'coger': null, 'vale': null};
-function formato(b) {
-  var g = M.grupos(b).map(function (x) { return x.nome; }).filter(function (x) { return x !== 'sem grupo'; }).slice(0, 30);
-  return ['{"palavras":[{"es":"la manzana","pt":"a maçã","pronuncia":"la man-SSÁ-na","emoji":"🍎","imagem":"","categoria":"comida","dica":"Imagine uma MANSÃO cheia de maçãs.","familia":["el manzano","la fruta"],"errei":true,"frases":[{"es":"Quiero una manzana roja.","pt":"Quero uma maçã vermelha."},{"es":"La manzana está muy rica.","pt":"A maçã está muito gostosa."}]}]}',
-    '', 'Regras dos cartões:',
+var EXEMPLO = '{"conversa":{"titulo":"Pedir um café da manhã","assunto":"comida","emoji":"☕","resumo":"Pedi café e pão em uma cafeteria e aprendi a agradecer.","dialogo":[{"quem":"profe","es":"Buenos días. ¿Qué desea desayunar?","pt":"Bom dia. O que deseja no café da manhã?"},{"quem":"yo","es":"Quiero un café con leche, por favor.","pt":"Quero um café com leite, por favor."}],"aprendi":[{"tipo":"expressão","texto":"¿Me trae…? é o jeito educado de pedir que tragam algo.","exemplo":"¿Me trae la cuenta, por favor?"}],"corrigi":[{"disse":"Yo quiero uno café","certo":"Quiero un café","porque":"antes de substantivo masculino é un"}],"proxima":"no mercado"},"palavras":[{"es":"el desayuno","pt":"o café da manhã","pronuncia":"el de-ssa-IÚ-no","emoji":"🍳","imagem":"","categoria":"comida","subgrupo":"café da manhã","classe":"substantivo","dica":"Desayuno: DESfaz o AYUNO, o jejum da noite.","familia":["desayunar","el pan"],"errei":true,"frases":[{"es":"El desayuno está listo.","pt":"O café da manhã está pronto."},{"es":"Tomo el desayuno a las siete.","pt":"Tomo o café da manhã às sete."}]}]}';
+function gruposTxt(b) { return M.grupos(b).filter(function (x) { return x.nome !== 'sem grupo'; }).slice(0, 30).map(function (g) { var s = M.gavetas(b, g.nome).slice(0, 8); return g.nome + (s.length ? ' (' + s.join(', ') + ')' : ''); }).join('; '); }
+function formato(b, so) {
+  var g = gruposTxt(b), d = JSON.parse(EXEMPLO);
+  return [so ? JSON.stringify({palavras: d.palavras}) : EXEMPLO, '', 'Regras dos cartões:',
     '- Espanhol da América Latina. Substantivo sempre com artigo (el, la, los, las); verbo no infinitivo.',
+    '- Classifique cada palavra. "categoria": o grupo grande, curto e em português (saudações, comida, viagem, casa, verbos). "subgrupo": a gaveta dentro dele (em comida: café da manhã, bebidas, restaurante; em saudações: chegar, despedir-se, agradecer). "classe": substantivo, verbo, adjetivo ou expressão.' + (g ? ' Meus grupos e gavetas, para usar sempre que servirem: ' + g + '. Só crie outro se nenhum servir.' : ''),
     '- "pronuncia": do jeito que um brasileiro leria, com as sílabas separadas por hífen e a sílaba forte em MAIÚSCULAS. Use rr para o som do j espanhol, rrr para o r vibrado, i para ll e y, tch para ch.',
     '- "emoji": um emoji que mostre a palavra. "imagem": só um endereço https de imagem que exista de verdade; se não tiver certeza, deixe "".',
     '- "dica": uma associação curta em português (um som parecido mais uma cena engraçada) para eu lembrar.',
-    '- "familia": até 3 palavras em espanhol ligadas a ela. "frases": 2 frases curtas do dia a dia, com tradução.',
-    '- "categoria": ' + (g.length ? 'use um destes grupos quando servir: ' + g.join(', ') + '. Só crie outro se nenhum servir.' : 'um grupo curto em português, como comida, casa, verbos, viagem.')].join('\n');
+    '- "familia": até 3 palavras em espanhol ligadas a ela, de preferência das que eu já tenho. "frases": 2 frases curtas do dia a dia, com tradução.']
+    .concat(so ? [] : ['Regras da conversa:', '- "titulo": curto, em português. "resumo": 1 ou 2 frases em português. "dialogo": as falas principais da nossa conversa, na ordem, até 16; "quem" é "profe" ou "yo", e as minhas falas já vão corrigidas.', '- "aprendi": até 5 coisas novas (gramática, expressão, cultura ou pronúncia), explicadas em português em uma frase, com exemplo em espanhol. "corrigi": o que eu disse errado, o certo e o porquê. "proxima": um bom assunto para continuar.']).join('\n');
 }
 function corta(ids, b, max) { var s = '', i; for (i = 0; i < ids.length; i++) { var x = b.palavras[ids[i]].es; if (s.length + x.length > max) return s + ' e outras'; s += (s ? ', ' : '') + x; } return s; }
 M.pedido = function (b, o) {
-  o = o || {}; var erradas = M.maisErradas(b, 15), tenho = Object.keys(b.palavras).sort(function (x, y) { return (b.palavras[y].em1 || 0) - (b.palavras[x].em1 || 0); }), l = [];
+  o = o || {}; var cont0 = o.continua && b.conv && b.conv[o.continua], erradas = M.maisErradas(b, 15), tenho = Object.keys(b.palavras).sort(function (x, y) { return (b.palavras[y].em1 || 0) - (b.palavras[x].em1 || 0); }), l = [];
   l.push('Você é meu professor particular de espanhol da América Latina. Sou brasileiro, nível ' + (o.nivel || 'iniciante') + '. Quero conversar, corrigir minha pronúncia e juntar vocabulário até chegar a 1.000 palavras.', '');
   l.push('COMO É A AULA');
-  l.push('1. Conversa aberta. ' + (o.assunto ? 'O assunto de hoje é: ' + txt(o.assunto, 600) + '.' : 'Pergunte sobre o que eu quero falar; se eu não souber, dê três opções do dia a dia.') + ' Eu posso mandar um texto, uma foto ou uma palavra para começar. Se for foto, descreva em espanhol simples o que aparece e me pergunte sobre ela. Se for texto, comente em espanhol simples e me pergunte sobre ele.' + (o.foto ? ' Vou mandar uma foto na próxima mensagem: espere por ela.' : ''));
+  l.push('1. Conversa aberta. ' + (cont0 ? 'Hoje quero continuar a conversa "' + cont0.t + '"' + (o.assunto ? ', falando de: ' + txt(o.assunto, 600) : '') + '.' : o.assunto ? 'O assunto de hoje é: ' + txt(o.assunto, 600) + '.' : 'Pergunte sobre o que eu quero falar; se eu não souber, dê três opções do dia a dia.') + ' Eu posso mandar um texto, uma foto ou uma palavra para começar. Se for foto, descreva em espanhol simples o que aparece e me pergunte sobre ela. Se for texto, comente em espanhol simples e me pergunte sobre ele.' + (o.foto ? ' Vou mandar uma foto na próxima mensagem: espere por ela.' : ''));
   l.push('2. Fale comigo em espanhol, com frases curtas e uma pergunta por vez, e espere a minha resposta. Siga o rumo que a conversa tomar e suba o nível aos poucos. Se eu travar, ajude em português.');
   l.push('3. Escute a minha pronúncia. Quando eu falar por voz, mostre a transcrição do que você ouviu e, embaixo, a forma certa. Se um som sair errado, pare, explique em português em uma frase, diga a palavra devagar e peça para eu repetir. Só siga quando melhorar.');
   l.push('   Preste atenção no que brasileiro mais erra: r do começo e rr (vibrados); j e g antes de e/i (som do rr de "carro"); ll e y (som de i); b e v (os dois com som de b); z e c antes de e/i (som de s); t e d secos antes de i; pan e bien sem falar pelo nariz; e e o no fim da palavra sem virar i e u.');
   l.push('4. Use só palavras da América Latina: ustedes (nunca vosotros), carro, celular, computadora, jugo, papa, departamento. Se mudar muito de um país para outro, avise em uma linha.');
-  l.push('5. A cada palavra nova, diga em voz alta duas vezes (normal e devagar) e escreva em uma linha: palavra | [pronúncia escrita para brasileiro] | tradução | frase curta.');
-  l.push('6. Vá anotando, sem me interromper: as palavras novas, as que eu perguntei e as que eu errei na fala ou no sentido.', '');
+  l.push('5. A cada palavra nova, diga em voz alta duas vezes (normal e devagar), conte em que grupo ela entra (saudação, comida › café da manhã, viagem › hotel) e escreva em uma linha: palavra | [pronúncia escrita para brasileiro] | tradução | grupo › gaveta | frase curta.');
+  l.push('6. Ligue o novo ao que eu já sei: use de propósito palavras e assuntos das conversas passadas, para eu associar.');
+  l.push('7. Vá anotando, sem me interromper: as palavras novas, as que eu perguntei e as que eu errei na fala ou no sentido.', '');
+  var cvs = M.conversas(b), cont = o.continua && cvs.filter(function (c) { return c.id === o.continua; })[0], cad = M.caderno(b), rec = (cont ? [cont] : []).concat(cvs.filter(function (c) { return c !== cont; })).slice(0, 4);
+  if (rec.length) {
+    l.push('O QUE JÁ CONVERSAMOS (continue daqui, sem recomeçar do zero)'); rec.forEach(function (c) { var pl = c.pal.filter(function (i) { return b.palavras[i]; }); l.push('- ' + c.t + (c.r ? ': ' + c.r : '') + (pl.length ? ' Palavras: ' + corta(pl, b, 160) + '.' : '')); });
+    if (cad.cor.length) l.push('- Erros meus para vigiar: ' + cad.cor.slice(0, 6).map(function (x) { return (x.d ? '"' + x.d + '" → ' : '') + '"' + x.c + '"'; }).join('; ') + '.');
+    if (cad.apr.length) l.push('- Já me explicou: ' + cad.apr.slice(0, 6).map(function (x) { return x.x; }).join(' | ').slice(0, 700)); l.push('');
+  }
   if (erradas.length) l.push('PALAVRAS QUE EU MAIS ERRO (ponha de propósito na conversa e me faça falar cada uma): ' + corta(erradas, b, 500), '');
   l.push('QUANDO EU ESCREVER "GERAR CARTÕES"', 'Responda só com um bloco de código JSON, sem nada antes nem depois, neste formato:', formato(b));
-  l.push('- Comece pelas que eu errei ("errei": true) e depois ponha as novas ("errei": false). No máximo 20 por vez; se sobrar, eu escrevo "mais cartões".');
+  l.push('- Comece pelas que eu errei ("errei": true) e depois ponha as novas ("errei": false). No máximo 15 por vez; se sobrar, eu escrevo "mais cartões" e você manda as outras com o mesmo "titulo" e "dialogo": [].');
   if (tenho.length) l.push('- Já tenho estas; só repita se eu errar de novo: ' + corta(tenho, b, 1500) + '.');
   l.push('', o.foto ? 'Quando a foto chegar, comece a conversa.' : 'Pode começar a conversa agora.');
   return l.join('\n');
 };
-M.faltaAlgo = function (b) { return Object.keys(b.palavras).filter(function (id) { var p = b.palavras[id]; return !(p.fr && p.fr.length) || !p.em || !(p.dica || p.minha); }); };
+M.faltaAlgo = function (b) { return Object.keys(b.palavras).filter(function (id) { var p = b.palavras[id]; return !p.pt || p.fz ? !p.pt : !(p.fr && p.fr.length) || !p.em || !(p.dica || p.minha) || !p.cat || p.cat === 'sem grupo'; }); };
 M.pedidoCompletar = function (b, n) {
-  var ids = M.faltaAlgo(b).slice(0, n || 20);
-  return ['Complete estes cartões de espanhol da América Latina. Sou brasileiro e estou aprendendo.', '', 'Palavras (espanhol = português):', ids.map(function (id) { return '- ' + b.palavras[id].es + ' = ' + b.palavras[id].pt; }).join('\n'), '',
-    'Responda só com um bloco de código JSON, sem nada antes nem depois, com todas as palavras da lista, escritas do mesmo jeito, neste formato:', formato(b), '- Em todas, ponha "errei": false.'].join('\n');
+  var ids = M.faltaAlgo(b).sort(function (x, y) { return !!b.palavras[x].pt - !!b.palavras[y].pt; }).slice(0, n || 20);
+  return ['Complete estes cartões de espanhol da América Latina. Sou brasileiro e estou aprendendo.', '', 'Palavras (espanhol = português):', ids.map(function (id) { var p = b.palavras[id], f = (p.fr || [])[0]; return '- ' + p.es + (p.pt ? ' = ' + p.pt : ' = (traduza' + (f && f.e !== p.es ? '; da frase: "' + f.e + '"' : '') + ')'); }).join('\n'), '',
+    'Responda só com um bloco de código JSON, sem nada antes nem depois, com todas as palavras da lista, escritas do mesmo jeito, neste formato:', formato(b, true), '- Em todas, ponha "errei": false.'].join('\n');
 };
 
 raiz.EspMotor = M; if (typeof module !== 'undefined' && module.exports) module.exports = M;
