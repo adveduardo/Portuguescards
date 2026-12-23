@@ -255,6 +255,7 @@ M.juntar = function (b, c) {
   });
   Object.keys(c.cartas || {}).forEach(function (idc) { var id = ids[idc], x = c.cartas[idc]; if (!id || !x || typeof x.due !== 'number') return; if (!b.cartas[id] || (x.last || 0) > (b.cartas[id].last || 0)) b.cartas[id] = x; });
   Object.keys(c.dias || {}).forEach(function (d) { var x = c.dias[d], y = b.dias[d] || [0, 0, 0]; if (Array.isArray(x)) b.dias[d] = [0, 1, 2].map(function (i) { return Math.max(+x[i] || 0, y[i] || 0); }); });
+  Object.keys(c.sons || {}).forEach(function (k) { var x = c.sons[k], y = (b.sons = b.sons || {})[k]; if (x && typeof x.n === 'number' && (!y || (x.t || 0) > (y.t || 0))) b.sons[k] = {n: x.n, seg: +x.seg || 0, t: +x.t || 0}; });
   var nc = 0; b.conv = b.conv || {};
   Object.keys(c.conv || {}).forEach(function (i) { var x = c.conv[i], y = b.conv[i]; if (!x || !x.t || !Array.isArray(x.pal)) return; var pal = x.pal.map(function (k) { return ids[k]; }).filter(Boolean); if (y) { y.pal = unicos(y.pal.concat(pal)); y.m = unicos((y.m || []).concat(x.m || [])); } else { b.conv[i] = Object.assign({}, x, {pal: pal, apr: x.apr || [], cor: x.cor || [], m: x.m || []}); nc++; } });
   return {novas: novas, conversas: nc};

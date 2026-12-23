@@ -8,7 +8,7 @@ function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function 
 function confere() { if (!TEM) return; caches.open(URL_MODELO).then(function (c) { return c.keys(); }).then(function (k) { baixado = k.some(function (r) { return /model_q4f16\.onnx$/.test(r.url); }); desenha(); }).catch(function () {}); }
 function trabalhador() {
   if (w) return w;
-  w = new Worker('espanhol-sons-worker.js?v=1');
+  w = new Worker('espanhol-sons-worker.js?v=3');
   w.onerror = function () { falhou('o navegador não conseguiu abrir o analisador'); };
   w.onmessage = function (e) {
     var d = e.data;
@@ -18,7 +18,7 @@ function trabalhador() {
     else if (d.tipo === 'abrindo') { st.fase = 'abrindo'; baixado = true; }
     else if (d.tipo === 'ouvindo') st.fase = 'ouvindo';
     else if (d.tipo === 'mudo') { st.fase = ''; st.msg = 'Não ouvi a sua voz. Fale mais perto do microfone.'; }
-    else if (d.tipo === 'resultado') { st.fase = ''; st.r = d.r; }
+    else if (d.tipo === 'resultado') { st.fase = ''; st.r = st.molde ? window.EspFonemas.recortar(d.r, st.molde.n) : d.r; if (window.EspApp) window.EspApp.aprendeSons(st.frase, st.r); }
     else if (d.tipo === 'falhou') return falhou(d.msg);
     desenha();
   };
@@ -31,9 +31,10 @@ function falhou(msg) {
 }
 function corpo() {
   var f = st.fase, h = '';
-  if (f === 'gravando') return '<button class="bt cheio" data-s="parar">Parar e analisar</button><p class="sub" style="margin:8px 0 0">Gravando. Fale a frase inteira.</p>';
+  if (f === 'gravando') return '<button class="bt cheio" data-s="parar">Parar e analisar</button><p class="sub" style="margin:8px 0 0">Gravando. ' + (st.molde ? 'Diga: <strong>' + esc(st.molde.dizer) + '</strong>' : 'Fale a frase inteira.') + '</p>';
   if (f) return '<p class="sub" role="status" style="margin:0">' + (f === 'baixando' ? 'Baixando o analisador: ' + st.pc + '%. Só desta vez.' : f === 'abrindo' ? 'Abrindo o analisador…' : 'Ouvindo os sons…') + '</p>' + (f === 'baixando' ? '<progress max="100" value="' + st.pc + '" style="width:100%"></progress>' : '');
   h = '<button class="bt" data-s="gravar">' + (st.r ? 'Analisar de novo' : 'Analisar os sons') + '</button>';
+  if (st.molde) h += '<p class="sub" style="margin:8px 0 0">Para analisar, diga a frase: <strong>' + esc(st.molde.dizer) + '</strong></p>';
   if (st.msg) h += '<p class="sub" style="margin:8px 0 0">' + esc(st.msg) + '</p>';
   var r = st.r;
   if (r) {
@@ -41,6 +42,7 @@ function corpo() {
     else h += '<div class="res ' + (r.erros.length ? 'neutro' : '') + '"><b>' + (r.erros.length ? 'Confira estes sons' : 'Nenhum som diferente') + '</b><p class="frasao tf" style="font-size:1.3rem">' +
       r.palavras.map(function (p) { return '<i class="' + (p.ok ? 'certo' : 'errado') + '">' + esc(p.p) + '</i>'; }).join(' ') + '</p>' +
       (r.erros.length ? '<ul class="dicas">' + r.erros.slice(0, 4).map(function (e) { return '<li><strong>' + esc(e.palavra) + '</strong> · ' + esc(e.dica) + '</li>'; }).join('') + '</ul>' : '') +
+      r.erros.map(function (e) { return window.EspFonemas.tipo(e); }).filter(function (k, i, a) { return k && a.indexOf(k) === i; }).map(function (k) { return '<button class="bt fino" data-a="somD" data-v="' + k + '" style="margin:6px 6px 0 0">Treinar: ' + esc(window.EspFonemas.DIFICEIS[k].nome) + '</button>'; }).join('') +
       '<div class="sub">É um programa, e pode errar. Escute o modelo e compare.</div></div>';
   }
   if (!baixado && !st.msg && !r) h += '<p class="sub" style="margin:8px 0 0">Na primeira vez baixa cerca de 200 MB (melhor no Wi-Fi). A sua voz não sai do aparelho.</p>';
@@ -59,7 +61,7 @@ function amostras16k(blob) {
 function gravar() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   st.r = null; st.msg = '';
-  var frase = st.frase, id = ++st.id;
+  var frase = st.molde ? st.molde.dizer : st.frase, id = ++st.id;
   navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: true, autoGainControl: true}}).then(function (fx) {
     if (id !== st.id) { fx.getTracks().forEach(function (t) { t.stop(); }); return; }
     var pedacos = [], r = new MediaRecorder(fx), fim = setTimeout(function () { if (r.state === 'recording') r.stop(); }, 12000);
@@ -84,7 +86,7 @@ document.addEventListener('click', function (e) {
 window.SonsEsp = {
   estado: st,
   /** Espaço para o botão dentro da janela de treino. */
-  caixa: function (frase) { if (!TEM) return ''; if (st.frase !== frase) { largar(); st.frase = frase; } setTimeout(desenha, 0); return '<div id="sons" style="margin-top:12px" aria-live="polite"></div>'; },
+  caixa: function (frase) { if (!TEM) return ''; if (st.frase !== frase) { largar(); st.frase = frase; st.molde = window.EspFonemas.molde(frase); } setTimeout(desenha, 0); return '<div id="sons" style="margin-top:12px" aria-live="polite"></div>'; },
   largar: largar
 };
 confere();

@@ -4,7 +4,7 @@ var ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 var BASE = 'https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/c69750f5043e5e1f8a71ab95dd3b98338c280c92/';
 var GUARDA = 'esp-sons-v1';
 var pronto = null, vocab = null;
-importScripts('espanhol-fonemas.js?v=1');
+importScripts('espanhol-fonemas.js?v=3');
 
 function avisa(m) { self.postMessage(m); }
 function baixar(url, rotulo) {

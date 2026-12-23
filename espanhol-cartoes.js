@@ -111,12 +111,28 @@ function falaHtml(f, esconde) { return !f ? '' : f.erro ? esc(f.erro) : f.r === 
 
 // ---------- treinar a fala: corrige palavra por palavra e compara com o áudio do filme ----------
 let TF = null, gra = null;
-function treino(es) { if (dlg.open) fecha(); TF = {es: es, k: somDe(es), r: null, c: null, minha: ''}; pintaTreino(); falar(es); }
+function treino(es, serie) { if (dlg.open && !serie) fecha(); TF = {es: es, k: somDe(es), r: null, c: null, minha: '', serie: serie}; pintaTreino(); falar(es); }
+// ---------- meus sons difíceis ----------
+const SONS = window.EspFonemas;
+function treinaSom(chave, i) {
+  const l = SONS.treino(B, chave, 8); if (!l.length) return; i = (i + l.length) % l.length;
+  treino(l[i].es, {k: chave, i: i, n: l.length, pt: l[i].pt, meu: l[i].meu});
+}
+function aprendeSons(frase, r) { SONS.anotar(B, frase, r); salvar(); if (TELA === 'palavras' && ABA === 'sons') palavras(); }
+function linhaSom(k) {
+  const d = SONS.DIFICEIS[k], x = (B.sons || {})[k];
+  return `<button class="bt som-l" data-a="somD" data-v="${k}"><b>${esc(d.nome)}</b><small>${x && x.n ? `errei ${plural(x.n, 'vez', 'vezes')}${SONS.melhorou(x) ? ' · melhorou' : ''}` : esc(d.ex.slice(0, 3).map((e) => e[0]).join(', '))}</small></button>`;
+}
+function abaSons() {
+  const meus = SONS.meus(B), resto = Object.keys(SONS.DIFICEIS).filter((k) => meus.indexOf(k) < 0);
+  return `${meus.length ? `<h3>Os que eu mais erro</h3><div class="sons-g">${meus.map(linhaSom).join('')}</div><h3>Outros sons</h3>` : '<p class="sub">Quando o senhor usar "Analisar os sons" no treino de fala, os que errar aparecem aqui em cima. Já pode treinar qualquer um.</p>'}<div class="sons-g">${resto.map(linhaSom).join('')}</div>`;
+}
 function pintaTreino(msg) {
-  const f = TF.r, c = TF.c; abreDlg(`<h2 style="margin-top:4px">Treinar a fala</h2><p class="frasao tf">${f && f.palavras ? palsHtml(f) : esc(TF.es)}</p><p class="som" style="margin:0 0 14px">${lgDe(TF.es) ? esc(M.LINGUAS[lgDe(TF.es)].nome) : pronHtml(M.pronunciar(TF.es))}</p>
+  const f = TF.r, c = TF.c; const se = TF.serie, sd = se && SONS.DIFICEIS[se.k];
+  abreDlg(`<h2 style="margin-top:4px">${se ? esc(sd.nome) : 'Treinar a fala'}</h2>${se ? `<p class="sub" style="margin:0 0 12px">${esc(sd.dica)}</p><p class="sub" style="margin:0">${se.i + 1} de ${se.n} · ${se.meu ? 'do meu banco' : 'exemplo'}${se.pt ? ' · ' + esc(se.pt) : ''}</p>` : ''}<p class="frasao tf">${f && f.palavras ? palsHtml(f) : esc(TF.es)}</p><p class="som" style="margin:0 0 14px">${lgDe(TF.es) ? esc(M.LINGUAS[lgDe(TF.es)].nome) : pronHtml(M.pronunciar(TF.es))}</p>
     <div class="linha"><button class="bt" data-a="som" data-v="${esc(TF.es)}">${ic('som')} Ouvir</button><button class="bt" data-a="devagar">${ic('som')} Devagar</button></div>
     <div class="linha" style="margin-top:10px">${Rec ? `<button class="bt cheio" data-a="tfala">${ic('mic')} Falar e corrigir</button>` : ''}${window.MediaRecorder && navigator.mediaDevices ? `<button class="bt" data-a="tgrava">${ic(gra ? 'parar' : 'gravar')} ${gra ? 'Parar' : 'Gravar e comparar'}</button>` : ''}</div>
-    ${window.SonsEsp && !lgDe(TF.es) ? window.SonsEsp.caixa(TF.es) : ''}<div aria-live="polite">${msg ? `<p class="sub" style="margin:14px 0 0">${esc(msg)}</p>` : ''}
+    ${se ? `<div class="linha" style="margin-top:10px"><button class="bt" data-a="somI" data-v="${se.i - 1}">← Anterior</button><button class="bt" data-a="somI" data-v="${se.i + 1}">Próxima →</button></div>` : ''}${window.SonsEsp && !lgDe(TF.es) ? window.SonsEsp.caixa(TF.es) : ''}<div aria-live="polite">${msg ? `<p class="sub" style="margin:14px 0 0">${esc(msg)}</p>` : ''}
     ${f ? f.erro ? `<p class="sub" style="margin:14px 0 0">${esc(f.erro)}</p>` : `<div class="res ${f.r === 'errado' ? 'erro' : ''}"><b>${f.nota} de 100${f.r === 'certo' ? ': perfeito' : ''}</b>${f.r === 'certo' ? 'O aparelho entendeu todas as palavras.' : `<div>Ouvi: "${esc(f.ouvi)}".</div>${f.dicas.length ? `<ul class="dicas">${f.dicas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`}</div>` : ''}
     ${TF.minha ? `<div class="res neutro">${c ? `<b>Melodia ${c.melodia} · Ritmo ${c.ritmo}</b><div>${c.melodia >= 75 ? 'O sobe e desce da voz está muito parecido.' : c.melodia >= 50 ? 'Quase: veja onde a linha do filme sobe e a sua fica reta.' : 'A melodia saiu diferente. Imite a linha do filme, exagerando.'} ${c.vezes > 1.25 ? `Você falou ${c.vezes.toFixed(1).replace('.', ',')} vezes mais devagar.` : c.vezes < 0.8 ? 'Você falou mais rápido que o filme.' : 'O tempo está bom.'}</div>${curvas(c)}` : TF.k ? '<b>Gravação pronta</b><div>Não deu para medir desta vez: fale um pouco mais alto e perto do microfone.</div>' : '<b>Gravação pronta</b><div>Escute o modelo e depois a sua voz. A medida de melodia e ritmo aparece nas frases tiradas de filme.</div>'}<div class="linha" style="margin-top:10px"><button class="bt fino" data-a="som" data-v="${esc(TF.es)}">${ic('tocar')} Modelo</button><button class="bt fino" data-a="tminha">${ic('tocar')} Minha voz</button></div></div>` : ''}</div>`);
 }
@@ -383,9 +399,10 @@ let BUSCA = '', ABERTO = {}, ABA = 'palavras', CV = '';
 const dataBr = (q) => new Date(q).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
 function palavras() {
   const s = $('t-palavras'); if (CV && B.conv[CV]) return conversaTela(s, CV); CV = '';
-  const cs = M.conversas(B), abas = `<div class="abas" role="tablist">${[['palavras', 'Palavras'], ['conversas', 'Conversas' + (cs.length ? ' · ' + cs.length : '')], ['aprendi', 'Aprendi']].map((x) => `<button role="tab" aria-selected="${ABA === x[0]}" data-a="aba" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  const cs = M.conversas(B), abas = `<div class="abas" role="tablist">${[['palavras', 'Palavras'], ['conversas', 'Conversas' + (cs.length ? ' · ' + cs.length : '')], ['aprendi', 'Aprendi'], ['sons', 'Sons']].map((x) => `<button role="tab" aria-selected="${ABA === x[0]}" data-a="aba" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   const dias = B.copia ? Math.floor((Date.now() - B.copia) / 864e5) : -1, pe = `<div class="bloco guardado"><h3>Guardado neste aparelho</h3><p>${mega(usado())} de 2 GB. ${dias < 0 ? 'Guarde uma cópia de vez em quando.' : dias === 0 ? 'Última cópia: hoje.' : `Última cópia: há ${plural(dias, 'dia', 'dias')}.`} Ao trazer a cópia em outro aparelho, os dois bancos se juntam sem repetir.</p><div class="linha"><button class="bt fino" data-a="guardar">${ic('guardar')} Guardar cópia</button>${B.mb ? `<button class="bt fino" data-a="guardarM">${ic('filme')} Com os filmes (${mega(B.mb)})</button>` : ''}<button class="bt fino" data-a="trazer">${ic('trazer')} Trazer cópia</button></div></div>`;
   if (ABA === 'conversas') { s.innerHTML = `<h2>Meu banco</h2>${abas}${cs.length ? `<div class="cartoes">${cs.map((c) => `<button class="conv" data-a="conv" data-v="${esc(c.id)}"><span>${esc(c.em)}</span><div><b>${esc(c.t)}</b><small>${dataBr(c.q)} · ${plural(c.pal.length, 'palavra', 'palavras')}${c.cor.length ? ' · ' + plural(c.cor.length, 'correção', 'correções') : ''}</small>${c.r ? `<p>${esc(c.r)}</p>` : ''}</div></button>`).join('')}</div>` : '<p class="sub">Cada conversa que você trouxer do ChatGPT fica guardada aqui, com o diálogo, as correções e o mapa.</p><button class="bt cheio" data-a="ir" data-v="adicionar">Começar uma conversa</button>'}${pe}`; return; }
+  if (ABA === 'sons') { s.innerHTML = `<h2>Meu banco</h2>${abas}${abaSons()}`; return; }
   if (ABA === 'aprendi') { const cd = M.caderno(B); s.innerHTML = `<h2>Meu banco</h2>${abas}${cd.cor.length || cd.apr.length ? `<div class="grade">${cd.cor.length ? `<div class="bloco"><h3>Fui corrigido</h3>${cd.cor.slice(0, 80).map(linhaCor).join('')}</div>` : ''}${cd.apr.length ? `<div class="bloco"><h3>Aprendi</h3>${cd.apr.slice(0, 80).map(linhaApr).join('')}</div>` : ''}</div>` : '<p class="sub">As correções que o ChatGPT fizer e as expressões novas se juntam aqui, sozinhas.</p>'}${pe}`; return; }
   const r = M.resumo(B, Date.now()), pc = (n) => (100 * n / Math.max(1, M.META)).toFixed(2) + '%';
   s.innerHTML = `<h2>Meu banco</h2>${abas}<div class="total"><b>${r.total}</b><span>de 1.000 palavras</span></div><div class="barra"><i style="width:${pc(r.sei)};background:var(--quetzal)"></i><i style="width:${pc(r.indo)};background:#E0A030"></i><i style="width:${pc(r.total - r.sei - r.indo)};background:#9DB0B9"></i></div>
@@ -515,7 +532,7 @@ const A = {
   apagarC: (v) => { if (!confirm(`Apagar a conversa "${B.conv[v].t}"? As palavras continuam no banco.`)) return; delete B.conv[v]; if (B.dlgs) delete B.dlgs[v]; if (db) loja('conversas', 'readwrite').delete(v); if (PED.continua === v) PED.continua = ''; CV = ''; salvar(); palavras(); },
   grupoM: (v) => { J.g = v; J.p = ''; J.ab = {}; associar(); $('principal').scrollTop = 0; }, abreC: (v) => { J.ab['+' + v] = 1; mapa(); },
   dmostra: () => { J.vis[J.i] = 1; dialogo(); falar(J.l[J.i].e); }, dfala: (v, b) => { const i = J.i, j = J; ouvir(J.l[i].e, b, (r) => { if (J !== j) return; j.fl[i] = r; if (r.r !== 'nada' && !r.erro) j.vis[i] = 1; dialogo(); }); },
-  treino: (v) => treino(v), devagar: () => falar(TF.es, true), tgrava: grava, tminha: () => toca(TF.minha), tfala: (v, b) => { const x = TF; ouvir(x.es, b, (r) => { if (TF !== x || !dlg.open) return; x.r = r; pintaTreino(); }); },
+  somD: (v) => treinaSom(v, 0), somI: (v) => treinaSom(TF.serie.k, +v), treino: (v) => treino(v), devagar: () => falar(TF.es, true), tgrava: grava, tminha: () => toca(TF.minha), tfala: (v, b) => { const x = TF; ouvir(x.es, b, (r) => { if (TF !== x || !dlg.open) return; x.r = r; pintaTreino(); }); },
   joga: (v) => { J = {t: v, g: J ? J.g : '', c: J ? J.c : '', ab: {}}; associar(); }, sai: () => { J = null; associar(); }, mapaP: (v) => { fecha(); if (!P(v)) return; J = {t: 'mapa', g: (J && J.t === 'mapa' && J.g && J.g !== '!geral') ? J.g : P(v).cat, p: v, ab: {}, teste: false, pg: J && J.pg || 0}; if (TELA !== 'associar') mostrar('associar'); else associar(); $('principal').scrollTop = 0; falar(P(v).es); }, mapaG: () => { J.p = ''; associar(); }, destapa: (v) => { J.ab[v] = 1; falar(P(v).es); mapa(); }, pg: (v) => { J.pg = (J.pg || 0) + Number(v); mapa(); },
   prox: () => anda(1), fase2: () => { J.fase = 2; J.i = 0; J.v = J.r[0] !== undefined; casa(); }, mostra: () => { J.v = true; casa(); falar(P(J.l[J.i]).es); }, lembrei: (v) => { const ok = v === '1'; if (J.r[J.i] === undefined) errouTreino(J.l[J.i], ok); J.r[J.i] = ok; J.i++; J.v = J.r[J.i] !== undefined; casa(); },
   par, op: (v) => { if (J.q.r) return; const ok = v === J.q.certa; J.q.r = v; errouTreino(J.l[J.i], ok); lacuna(); falar(J.q.l.frase); }, proxl: () => anda(1), completar: () => { PED.modo = 'completar'; J = null; mostrar('adicionar'); },
@@ -541,6 +558,6 @@ document.addEventListener('keydown', (e) => {
 if (canal) canal.onmessage = async () => { if (!db || gravando) return; try { const n = await espera(loja('banco').get('b')); if (!n) return; B = juntaNovo(n); zera(); topo(); if (TELA === 'estudar' && !E.virada && !dlg.open) estudar(true); } catch (e) { /* fica como está */ } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (tocador) tocador.pause(); return; } if (TELA === 'estudar' && !E.virada) { topo(); if (!E.id) estudar(); } });
 /* o que a tela de filme usa */
-window.EspApp = {get B() { return B; }, $, esc, ic, avisar, salvar, topo, zera, mostrar, guardaMidia, midia, usado, mega, plural, toca, LIMITE, temBanco: () => !!db, pedePersistir};
+window.EspApp = {aprendeSons, get B() { return B; }, $, esc, ic, avisar, salvar, topo, zera, mostrar, guardaMidia, midia, usado, mega, plural, toca, LIMITE, temBanco: () => !!db, pedePersistir};
 carregar().then(() => { mostrar('estudar'); buscarFotos(); });
 })();

@@ -185,5 +185,89 @@ F.preparar = function (x) {
   return {x: y, pico: pico, segundos: y.length / 16000};
 };
 
+// ---------- meus sons difíceis: o que mais erro e palavras para treinar ----------
+F.DIFICEIS = {
+  o: {nome: 'O que vira U', dica: 'O "o" continua O, até no fim: "perro", não "pérru".', ex: [['gato', 'gato'], ['libro', 'livro'], ['todo', 'tudo'], ['cinco', 'cinco'], ['vaso', 'copo']]},
+  e: {nome: 'E que vira I', dica: 'O "e" continua E, até no fim: "leche", não "létchi".', ex: [['leche', 'leite'], ['noche', 'noite'], ['grande', 'grande'], ['siete', 'sete'], ['verde', 'verde']]},
+  rr: {nome: 'R forte (rr)', dica: 'Vibre a ponta da língua atrás dos dentes de cima. Não sai da garganta.', ex: [['perro', 'cachorro'], ['carro', 'carro'], ['rosa', 'rosa'], ['río', 'rio'], ['correr', 'correr']]},
+  r: {nome: 'R fraco', dica: 'Um toque só da língua, como em "caro".', ex: [['pero', 'mas'], ['caro', 'caro'], ['para', 'para'], ['cara', 'rosto'], ['puerta', 'porta']]},
+  d: {nome: 'D sem chiado', dica: 'Antes de "i" e "e", o D não vira DJ.', ex: [['día', 'dia'], ['pedir', 'pedir'], ['tarde', 'tarde'], ['donde', 'onde'], ['medio', 'meio']]},
+  t: {nome: 'T sem chiado', dica: 'O "ti" é seco, sem TCH.', ex: [['tío', 'tio'], ['tienda', 'loja'], ['latino', 'latino'], ['noticia', 'notícia'], ['partido', 'partido']]},
+  s: {nome: 'S que vira Z', dica: 'Entre vogais o S continua S: "casa" é "cássa".', ex: [['casa', 'casa'], ['mesa', 'mesa'], ['cabeza', 'cabeça'], ['rosa', 'rosa'], ['música', 'música']]},
+  l: {nome: 'L no fim', dica: 'Termine com a ponta da língua no céu da boca: não vira U.', ex: [['sol', 'sol'], ['papel', 'papel'], ['azul', 'azul'], ['alto', 'alto'], ['abril', 'abril']]},
+  j: {nome: 'J e G (rr soprado)', dica: '"j", e "g" antes de e/i, soam como o nosso RR soprado.', ex: [['jamón', 'presunto'], ['gente', 'gente'], ['ojo', 'olho'], ['julio', 'julho'], ['mujer', 'mulher']]},
+  ll: {nome: 'LL e Y', dica: '"ll" e "y" soam como um I forte, não como LH.', ex: [['calle', 'rua'], ['llave', 'chave'], ['yo', 'eu'], ['pollo', 'frango'], ['ayer', 'ontem']]},
+  'ñ': {nome: 'Ñ', dica: 'Como o nosso NH, com a língua no céu da boca.', ex: [['niño', 'menino'], ['año', 'ano'], ['mañana', 'amanhã'], ['España', 'Espanha'], ['sueño', 'sono']]}
+};
+/** De qual som difícil é este erro? '' quando não é nenhum da lista. */
+F.tipo = function (e) {
+  var x = e.esperado, o = e.ouviu;
+  if (x === 'o' && /^(u|ʊ|ʉ)$/.test(o)) return 'o';
+  if (x === 'e' && /^(i|ɪ|ɨ)$/.test(o)) return 'e';
+  if (x === 'r') return 'rr';
+  if (x === 'ɾ') return 'r';
+  if ((x === 'd' || x === 'ð') && o === 'dʒ') return 'd';
+  if (x === 't' && o === 'tʃ') return 't';
+  if (x === 's' && o === 'z') return 's';
+  if (x === 'l' && /^(w|u|ʊ)$/.test(o)) return 'l';
+  if (x === 'x') return 'j';
+  if (x === 'ʝ') return 'll';
+  if (x === 'ɲ') return 'ñ';
+  return '';
+};
+/** A frase tem o som? (o lugar onde o brasileiro costuma errar) */
+F.tem = function (texto, chave) {
+  var d = F.sons(texto), l = d.sons;
+  return l.some(function (s, i) {
+    var a = l[i - 1], n = l[i + 1], fim = !n || n.w !== s.w;
+    if (chave === 'o' || chave === 'e') return s.p === chave && fim;
+    if (chave === 'rr') return s.p === 'r';
+    if (chave === 'r') return s.p === 'ɾ';
+    if (chave === 'd') return (s.p === 'd' || s.p === 'ð') && n && /^(i|e|j)$/.test(n.p);
+    if (chave === 't') return s.p === 't' && n && /^(i|j)$/.test(n.p);
+    if (chave === 's') return s.p === 's' && a && n && a.w === s.w && !fim && /^[aeiou]$/.test(a.p) && /^[aeiou]$/.test(n.p);
+    if (chave === 'l') return s.p === 'l' && (fim || !/^[aeioujw]$/.test(n.p));
+    return s.p === {j: 'x', ll: 'ʝ', 'ñ': 'ɲ'}[chave];
+  });
+};
+/** Guarda o resultado de uma análise: quantas vezes errei cada som e quantas seguidas acertei. */
+F.anotar = function (b, frase, r, agora) {
+  if (!r || r.reconhecidos < 0.35) return [];
+  var errou = {}; r.erros.forEach(function (e) { var k = F.tipo(e); if (k) errou[k] = 1; });
+  b.sons = b.sons || {};
+  Object.keys(F.DIFICEIS).forEach(function (k) {
+    var x = b.sons[k];
+    if (errou[k]) { x = b.sons[k] = x || {n: 0, seg: 0, t: 0}; x.n++; x.seg = 0; x.t = agora || Date.now(); }
+    else if (x && F.tem(frase, k)) { x.seg++; x.t = agora || Date.now(); }
+  });
+  return Object.keys(errou);
+};
+F.melhorou = function (x) { return !!x && x.seg >= 3; };
+/** Os que mais erro primeiro; os que já melhoraram por último. */
+F.meus = function (b) {
+  var s = b.sons || {};
+  return Object.keys(s).filter(function (k) { return F.DIFICEIS[k] && s[k].n; }).sort(function (x, y) { return F.melhorou(s[x]) - F.melhorou(s[y]) || s[y].n - s[x].n; });
+};
+/** Até n itens para treinar: primeiro do meu banco, depois exemplos prontos (que não entram no banco). */
+F.treino = function (b, chave, n) {
+  var l = [], visto = {};
+  function poe(es, pt, meu) { var k = String(es || '').toLowerCase().replace(/^(el|la|los|las|un|una) /, '').replace(/[¿?¡!.,]/g, '').trim(); if (l.length < n && k && !visto[k] && F.tem(es, chave)) { visto[k] = 1; l.push({es: es, pt: pt || '', meu: meu}); } }
+  var ps = Object.keys(b.palavras).map(function (i) { return b.palavras[i]; }).filter(function (p) { return !p.lg; }).sort(function (x, y) { return (y.em1 || 0) - (x.em1 || 0); });
+  var max = n; n = Math.max(1, max - 2);   // sobra lugar para alguma frase ou exemplo
+  ps.forEach(function (p) { if (!p.fz) poe(p.es, p.pt, true); });
+  n = max;
+  ps.forEach(function (p) { if (p.fz) poe(p.es, p.pt, true); (p.fr || []).forEach(function (f) { if (String(f.e).length <= 70) poe(f.e, f.pt, true); }); });
+  F.DIFICEIS[chave].ex.forEach(function (x) { poe(x[0], x[1], false); });
+  return l;
+};
+// Palavra solta o modelo entende mal (até de nativo): ela vai dentro de uma frase curta e só ela é cobrada.
+F.molde = function (texto) {
+  var t = String(texto || '').replace(/[¿?¡!.,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), n = F.sons(t).palavras.length;
+  return n && n <= 2 ? {dizer: 'Digo ' + t + ' otra vez.', n: n} : null;
+};
+F.recortar = function (r, n) {
+  var erros = r.erros.filter(function (e) { return e.w >= 1 && e.w <= n; }), palavras = r.palavras.slice(1, 1 + n);
+  return {nota: r.nota, reconhecidos: r.reconhecidos, palavras: palavras, erros: erros, ouvido: r.ouvido};
+};
 raiz.EspFonemas = F; if (typeof module !== 'undefined' && module.exports) module.exports = F;
 })(typeof self !== 'undefined' ? self : this);

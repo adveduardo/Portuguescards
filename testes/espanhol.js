@@ -104,6 +104,19 @@ ig(M.item({es: 'té', pt: 'chá', categoria: 'Comida › Bebidas'}).sub, 'bebida
   r = F.avaliar(...ouve(['p', 'e', 'r', 'u']), vocab, 'perro'); ig([r.erros.length, r.erros[0].ouviu, /saiu como U/.test(r.erros[0].dica), r.palavras[0].ok], [1, 'u', true && true, false], 'o que virou u é avisado');
   r = F.avaliar(...ouve(['p', 'e', 'o']), vocab, 'perro'); ig(r.erros.length, 0, 'um som engolido sozinho não acusa'); }
 
+// ---- meus sons difíceis ----
+{ const F = require('../espanhol-fonemas.js'), b = M.novo();
+  ig(['o', 'e', 'rr', 'r', 'd', 't', 's', 'l', 'j', 'll', 'ñ'].filter(k => F.DIFICEIS[k].ex.some(x => !F.tem(x[0], k))), [], 'todo exemplo pronto tem o som que diz treinar');
+  const erro = (esperado, ouviu) => ({reconhecidos: 1, erros: [{esperado, ouviu}]}), certo = {reconhecidos: 1, erros: []};
+  F.anotar(b, 'perro', erro('o', 'u'), 1); ig(F.meus(b), ['o'], 'o erro entra na minha lista');
+  F.anotar(b, 'perro', {reconhecidos: 0.1, erros: [{esperado: 'r', ouviu: 'x'}]}, 2); ig(F.meus(b), ['o'], 'frase não reconhecida não conta');
+  for (let i = 0; i < 3; i++) F.anotar(b, 'gato', certo, 3 + i); ig([F.melhorou(b.sons.o), b.sons.o.n], [true, 1], 'três certas seguidas: melhorou');
+  M.somar(b, [{es: 'el zorro', pt: 'a raposa'}, {es: 'la mesa', pt: 'a mesa'}], T0); const t = F.treino(b, 'rr', 8); ig([t[0].es, t[0].meu, t.length > 3, t.some(x => x.es === 'la mesa')], ['el zorro', true, true, false], 'treino: minhas palavras primeiro, depois exemplos');
+  ig(Object.keys(b.palavras).length, 2, 'exemplos não entram no banco');
+  ig([F.molde('el perro').dizer, F.molde('el perro').n, F.molde('Quiero un café.')], ['Digo el perro otra vez.', 2, null], 'palavra solta vai dentro de uma frase');
+  const rc = F.recortar({nota: 1, reconhecidos: 1, ouvido: '', palavras: ['digo', 'perro', 'otra', 'vez'].map(p => ({p})), erros: [{w: 0}, {w: 1}, {w: 3}]}, 1); ig([rc.palavras.map(x => x.p), rc.erros.length], [['perro'], 1], 'só a palavra treinada é cobrada');
+  const c = M.novo(); M.juntar(c, JSON.parse(JSON.stringify(b))); ig(c.sons.o.n, 1, 'a cópia leva os sons difíceis'); }
+
 // ---- conteúdo ----
 { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dados', 'es-cartoes.json'), 'utf8')); const b = M.novo(), r = M.somar(b, d.palavras, T0); ig([r.repetidas.length, r.ignoradas], [0, 0], 'cartões prontos sem repetição'); const ruins = d.palavras.filter(p => !p.pronuncia || !p.emoji || !p.dica || !(p.frases && p.frases.length === 2 && p.frases.every(f => f.es && f.pt)) || !M.lacunas(M.item(p)).length && !p.livre).map(p => p.es); ig(ruins, [], 'cartões prontos completos'); }
 console.log((falhas ? '❌ ' : '✅ ') + `Cartões de espanhol: ${falhas ? falhas + ' falha(s)' : 'banco sem repetição, conversas, leitura do ChatGPT, pronúncia, correção da fala, filme, revisão e pedido'}`); erros.slice(0, 25).forEach(e => console.log('     • ' + e)); if (falhas) process.exitCode = 1;
