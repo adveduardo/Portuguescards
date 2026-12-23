@@ -5,7 +5,7 @@ var PAUSAS = {curta: 0.8, media: 1.3, longa: 2};
 var st = {l: [], i: 0, tocando: false, passo: '', vez: 0}, audio = null, trava = null;
 function A() { return window.EspApp; }
 function $(s) { return document.querySelector(s); }
-function opc() { var a = A().B.aj; a.escuta = a.escuta || {}; var o = a.escuta; return {o: o.o || 'tudo', sentido: o.sentido || 'es', pausa: o.pausa || 'media', mistura: o.mistura === undefined ? 1 : o.mistura}; }
+function opc() { var a = A().B.aj; a.escuta = a.escuta || {}; var o = a.escuta; return {o: o.o || 'tudo', sentido: o.sentido || 'es', pausa: o.pausa || 'media', mistura: o.mistura === undefined ? 1 : o.mistura, vozpt: o.vozpt === undefined ? 1 : o.vozpt}; }
 function monta() {
   var o = opc(), l = window.EspMotor.listaEscuta(A().B, o.o);
   if (o.mistura) for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; }
@@ -36,7 +36,10 @@ function falaEs(it, vez) {
     return promessa(20000, function (fim) { audio = audio || new Audio(); audio.onended = audio.onerror = fim; audio.src = m.som; var p = audio.play(); if (p) p.catch(fim); });
   });
 }
-function falaPt(it) { return it.pt ? voz(it.pt, vozPt(), 'pt-BR', 1) : Promise.resolve(0); }
+function falaPt(it) {
+  if (!it.pt) return Promise.resolve(0);
+  return opc().vozpt ? voz(it.pt, vozPt(), 'pt-BR', 1) : pausa(1200 + it.pt.length * 40);   // voz desligada: só o tempo de ler na tela
+}
 function pausa(ms) { return promessa(ms, function () {}); }
 // ---- a sequência ----
 function toca() {
@@ -77,6 +80,7 @@ function abre() {
   a.abreDlg('<h2 style="margin-top:4px">Modo escuta</h2><div id="escuta"><div id="esc-meio"></div><div id="esc-botoes"></div><div class="esc-op">' +
     escolha('o', 'O que ouvir', o.o, [['tudo', 'Tudo do meu banco'], ['frases', 'Só frases'], ['erros', 'As que mais erro'], ['novas', 'As 20 mais novas']]) +
     escolha('sentido', 'Ordem', o.sentido, [['es', 'Espanhol, depois tradução'], ['pt', 'Português, eu digo em espanhol']]) +
+    escolha('vozpt', 'Voz em português', o.vozpt, [[1, 'Ligada'], [0, 'Desligada (só na tela)']]) +
     escolha('pausa', 'Tempo para eu falar', o.pausa, [['curta', 'Curto'], ['media', 'Médio'], ['longa', 'Longo']]) +
     escolha('mistura', 'Sequência', o.mistura, [[1, 'Misturada'], [0, 'Na ordem']]) +
     '</div><p class="sub" style="margin:8px 0 0">A tela fica acesa enquanto toca. Se o senhor bloquear o aparelho, o som pausa.</p></div>');
@@ -88,7 +92,7 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('change', function (e) {
   var k = e.target.dataset && e.target.dataset.esc; if (!k) return;
-  var a = A(); opc(); a.B.aj.escuta[k] = k === 'mistura' ? +e.target.value : e.target.value; a.salvar();
+  var a = A(); opc(); a.B.aj.escuta[k] = k === 'mistura' || k === 'vozpt' ? +e.target.value : e.target.value; a.salvar();
   var seguia = st.tocando; parar(); if (k === 'o' || k === 'mistura') monta(); desenha(); if (seguia) toca();
 });
 document.addEventListener('visibilitychange', function () { if (document.hidden && st.tocando) parar(); });

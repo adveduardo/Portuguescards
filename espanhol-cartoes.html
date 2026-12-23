@@ -103,7 +103,8 @@ label.campo{display:block;font-weight:600;font-size:.92rem;margin:0 0 10px}
 .ouviu.certo{color:var(--quetzal);font-weight:650}.ouviu.errado,.ouviu.quase{color:var(--flor);font-weight:600}
 .escutando{animation:pulsa 1s infinite alternate}
 @keyframes pulsa{to{background:var(--flor);color:#fff}}
-.vazio{height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:8px}
+.vazio .ini{text-align:left}.vazio .ini .caixa{width:100%;margin-bottom:8px}.vazio .ini .pedido{max-height:220px;overflow:auto}
+.vazio{min-height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:8px}
 .vazio .grande{font-size:3.6rem;line-height:1}
 .vazio h2{font-size:1.6rem;margin:0}
 
@@ -264,8 +265,8 @@ summary.ver{cursor:pointer;color:var(--mudo);font-size:.92rem;padding:10px 0 2px
 <div id="aviso" role="status" aria-live="polite"></div>
 <script src="espanhol-fonemas.js?v=3"></script>
 <script src="espanhol-sons.js?v=3"></script>
-<script src="espanhol-escuta.js?v=1"></script>
+<script src="espanhol-escuta.js?v=2"></script>
 <script src="espanhol-motor.js?v=6"></script>
-<script src="espanhol-cartoes.js?v=6"></script>
+<script src="espanhol-cartoes.js?v=7"></script>
 </body>
 </html>

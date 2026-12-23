@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitor de PDF para estudo</title>
+<link rel="stylesheet" href="libs/pdfjs/textlayer.css">
+<link rel="stylesheet" href="leitor-pdf.css?v=2">
+</head>
+<body>
+<header id="barra">
+  <a class="bt" href="index.html" aria-label="Voltar ao painel">←</a>
+  <span id="nome">Leitor de PDF</span>
+  <span class="esp"></span>
+  <span id="ondeBox" hidden><input id="ir" type="number" min="1" aria-label="Página"> <span id="total"></span></span>
+  <button class="bt" id="menos" aria-label="Diminuir" hidden>−</button>
+  <button class="bt" id="mais" aria-label="Aumentar" hidden>+</button>
+  <button class="bt" id="verMarcas" aria-label="Marcações" hidden><span class="longo">Marcações</span><span class="curtoR">★</span></button>
+  <label class="bt forte">Abrir<span class="longo"> PDF</span><input id="arq" type="file" accept="application/pdf,.pdf" hidden></label>
+</header>
+<main id="paginas">
+  <div id="inicio">
+    <h1>Leitor para estudo</h1>
+    <p>Abra um PDF, selecione um trecho e busque o artigo, a jurisprudência ou questões sobre ele.</p>
+    <label class="bt forte grande">Abrir PDF<input id="arq2" type="file" accept="application/pdf,.pdf" hidden></label>
+    <p class="miudo">O arquivo não sai do seu aparelho. Só o trecho selecionado vai para a busca que o senhor escolher.</p>
+  </div>
+</main>
+<div id="aviso" role="status" hidden></div>
+<div id="acoes" role="toolbar" aria-label="Ações do trecho" hidden>
+  <div id="linha1"><button class="bt" data-a="artigo">Artigo</button><button class="bt" data-a="juris">Jurisprudência</button><button class="bt" data-a="questoes">Questões</button><button class="bt" data-a="marcar">Marcar</button><button class="bt" data-a="fechar" aria-label="Fechar">✕</button></div>
+  <div id="linha2"></div>
+</div>
+<aside id="marcas" hidden aria-label="Marcações"></aside>
+<script type="module" src="leitor-pdf.js?v=1"></script>
+</body>
+</html>
