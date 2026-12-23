@@ -260,6 +260,19 @@ M.juntar = function (b, c) {
   Object.keys(c.conv || {}).forEach(function (i) { var x = c.conv[i], y = b.conv[i]; if (!x || !x.t || !Array.isArray(x.pal)) return; var pal = x.pal.map(function (k) { return ids[k]; }).filter(Boolean); if (y) { y.pal = unicos(y.pal.concat(pal)); y.m = unicos((y.m || []).concat(x.m || [])); } else { b.conv[i] = Object.assign({}, x, {pal: pal, apr: x.apr || [], cor: x.cor || [], m: x.m || []}); nc++; } });
   return {novas: novas, conversas: nc};
 };
+/** O que o modo escuta toca: a frase de cada palavra quando houver, senão a palavra. Sem repetir. */
+M.listaEscuta = function (b, filtro) {
+  var ids = filtro === 'erros' ? M.maisErradas(b, 40) : Object.keys(b.palavras);
+  if (filtro === 'novas') ids = ids.slice().sort(function (x, y) { return (b.palavras[y].em1 || 0) - (b.palavras[x].em1 || 0); }).slice(0, 20);
+  var l = [], visto = {};
+  function poe(es, pt, s, lg) { var k = M.solta(es || ''); if (k && !visto[k]) { visto[k] = 1; l.push({es: es, pt: pt || '', s: s || '', lg: lg || ''}); } }
+  ids.forEach(function (id) {
+    var p = b.palavras[id], f = (p.fr || []).filter(function (x) { return x.s; })[0] || (p.fr || [])[0];
+    if (filtro === 'frases') { if (p.fz) poe(p.es, p.pt, f && M.solta(f.e) === M.solta(p.es) ? f.s : '', p.lg); (p.fr || []).forEach(function (x) { poe(x.e, x.pt, x.s, p.lg); }); return; }
+    if (f) poe(f.e, f.pt || (M.solta(f.e) === M.solta(p.es) ? p.pt : ''), f.s, p.lg); else poe(p.es, p.pt, '', p.lg);
+  });
+  return l;
+};
 /** Palavras que mais erro: nos cartões, nos treinos e nas conversas com o ChatGPT. */
 M.nota = function (b, id) { var p = b.palavras[id], c = b.cartas[id] || {}; return (c.lap || 0) * 2 + (c.er || 0) + (p.falou || 0) * 2 + (p.tr || 0) - Math.min(2, (c.seg || 0) * 0.5); };
 M.maisErradas = function (b, n) {

@@ -244,7 +244,7 @@ const JOGOS = {mapa: ['Mapa mental', 'Tudo o que você já sabe, ligado por grup
 function associar() {
   const s = $('t-associar'); if (J) { ({mapa, casa, pares, lacuna, dialogo})[J.t](); poeMidia(s); return; }
   const n = Object.keys(B.palavras).length;
-  s.innerHTML = `<h2>Associar para não esquecer</h2><p class="sub">Cinco jeitos de prender a palavra em uma imagem, um lugar, uma frase ou uma conversa.</p><div class="jogos">${Object.keys(JOGOS).map((k) => `<button class="jogo" data-a="joga" data-v="${k}"><i style="background:${JOGOS[k][2]}">${ic(k)}</i><b>${JOGOS[k][0]}</b><small>${JOGOS[k][1]}</small></button>`).join('')}</div>${n < 4 ? '<p class="sub" style="margin-top:14px">Traga a primeira conversa em Adicionar: os mapas e os treinos nascem dela.</p>' : ''}`;
+  s.innerHTML = `<h2>Associar para não esquecer</h2><p class="sub">Cinco jeitos de prender a palavra em uma imagem, um lugar, uma frase ou uma conversa.</p><button class="bt cheio" data-a="escuta" style="margin-bottom:12px">${ic('som')} Modo escuta: ouvir e repetir</button><div class="jogos">${Object.keys(JOGOS).map((k) => `<button class="jogo" data-a="joga" data-v="${k}"><i style="background:${JOGOS[k][2]}">${ic(k)}</i><b>${JOGOS[k][0]}</b><small>${JOGOS[k][1]}</small></button>`).join('')}</div>${n < 4 ? '<p class="sub" style="margin-top:14px">Traga a primeira conversa em Adicionar: os mapas e os treinos nascem dela.</p>' : ''}`;
 }
 const opcoes = (l) => l.map((x) => `<option value="${esc(x[0])}" ${x[0] === J.g ? 'selected' : ''}>${esc(x[1])}</option>`).join('');
 function cabeca(titulo, min) { const c = conjuntos(min), cv = c.filter((x) => x[0][0] === '@'); if (!c.some((x) => x[0] === J.g)) J.g = c[0] ? c[0][0] : ''; return `<div class="cabt"><button class="redondo" data-a="sai" aria-label="Voltar">${ic('voltar')}</button><h2>${titulo}</h2>${c.length ? `<select data-m="grupo" aria-label="Escolher as palavras">${opcoes(c.filter((x) => x[0][0] !== '@'))}${cv.length ? `<optgroup label="Conversas">${opcoes(cv)}</optgroup>` : ''}</select>` : ''}</div>`; }
@@ -516,7 +516,7 @@ async function prSalva() {
   if (!id) return avisar('Não consegui guardar esse texto.'); zera(); salvar(); topo(); pedePersistir(); fecha(); PR = null; mostrar('adicionar'); avisar(falta ? 'Guardado. Falta a tradução: toque em "Completar cartões".' : 'Cartão guardado. Já entra no estudo.', 3600);
 }
 document.addEventListener('paste', (e) => { if (TELA !== 'adicionar' && !(PR && dlg.open)) return; const i = [...((e.clipboardData || {}).items || [])].filter((x) => x.type.indexOf('image/') === 0)[0]; if (!i) return; e.preventDefault(); comPrint(i.getAsFile()); });
-dlg.addEventListener('close', () => { if (grp) grp.stop(); if (window.SonsEsp) window.SonsEsp.largar(); });
+dlg.addEventListener('close', () => { if (grp) grp.stop(); if (window.SonsEsp) window.SonsEsp.largar(); if (window.EscutaEsp) window.EscutaEsp.parar(); });
 
 // ---------- cliques ----------
 const A = {
@@ -532,7 +532,7 @@ const A = {
   apagarC: (v) => { if (!confirm(`Apagar a conversa "${B.conv[v].t}"? As palavras continuam no banco.`)) return; delete B.conv[v]; if (B.dlgs) delete B.dlgs[v]; if (db) loja('conversas', 'readwrite').delete(v); if (PED.continua === v) PED.continua = ''; CV = ''; salvar(); palavras(); },
   grupoM: (v) => { J.g = v; J.p = ''; J.ab = {}; associar(); $('principal').scrollTop = 0; }, abreC: (v) => { J.ab['+' + v] = 1; mapa(); },
   dmostra: () => { J.vis[J.i] = 1; dialogo(); falar(J.l[J.i].e); }, dfala: (v, b) => { const i = J.i, j = J; ouvir(J.l[i].e, b, (r) => { if (J !== j) return; j.fl[i] = r; if (r.r !== 'nada' && !r.erro) j.vis[i] = 1; dialogo(); }); },
-  somD: (v) => treinaSom(v, 0), somI: (v) => treinaSom(TF.serie.k, +v), treino: (v) => treino(v), devagar: () => falar(TF.es, true), tgrava: grava, tminha: () => toca(TF.minha), tfala: (v, b) => { const x = TF; ouvir(x.es, b, (r) => { if (TF !== x || !dlg.open) return; x.r = r; pintaTreino(); }); },
+  escuta: () => window.EscutaEsp.abre(), somD: (v) => treinaSom(v, 0), somI: (v) => treinaSom(TF.serie.k, +v), treino: (v) => treino(v), devagar: () => falar(TF.es, true), tgrava: grava, tminha: () => toca(TF.minha), tfala: (v, b) => { const x = TF; ouvir(x.es, b, (r) => { if (TF !== x || !dlg.open) return; x.r = r; pintaTreino(); }); },
   joga: (v) => { J = {t: v, g: J ? J.g : '', c: J ? J.c : '', ab: {}}; associar(); }, sai: () => { J = null; associar(); }, mapaP: (v) => { fecha(); if (!P(v)) return; J = {t: 'mapa', g: (J && J.t === 'mapa' && J.g && J.g !== '!geral') ? J.g : P(v).cat, p: v, ab: {}, teste: false, pg: J && J.pg || 0}; if (TELA !== 'associar') mostrar('associar'); else associar(); $('principal').scrollTop = 0; falar(P(v).es); }, mapaG: () => { J.p = ''; associar(); }, destapa: (v) => { J.ab[v] = 1; falar(P(v).es); mapa(); }, pg: (v) => { J.pg = (J.pg || 0) + Number(v); mapa(); },
   prox: () => anda(1), fase2: () => { J.fase = 2; J.i = 0; J.v = J.r[0] !== undefined; casa(); }, mostra: () => { J.v = true; casa(); falar(P(J.l[J.i]).es); }, lembrei: (v) => { const ok = v === '1'; if (J.r[J.i] === undefined) errouTreino(J.l[J.i], ok); J.r[J.i] = ok; J.i++; J.v = J.r[J.i] !== undefined; casa(); },
   par, op: (v) => { if (J.q.r) return; const ok = v === J.q.certa; J.q.r = v; errouTreino(J.l[J.i], ok); lacuna(); falar(J.q.l.frase); }, proxl: () => anda(1), completar: () => { PED.modo = 'completar'; J = null; mostrar('adicionar'); },
@@ -558,6 +558,6 @@ document.addEventListener('keydown', (e) => {
 if (canal) canal.onmessage = async () => { if (!db || gravando) return; try { const n = await espera(loja('banco').get('b')); if (!n) return; B = juntaNovo(n); zera(); topo(); if (TELA === 'estudar' && !E.virada && !dlg.open) estudar(true); } catch (e) { /* fica como está */ } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (tocador) tocador.pause(); return; } if (TELA === 'estudar' && !E.virada) { topo(); if (!E.id) estudar(); } });
 /* o que a tela de filme usa */
-window.EspApp = {aprendeSons, get B() { return B; }, $, esc, ic, avisar, salvar, topo, zera, mostrar, guardaMidia, midia, usado, mega, plural, toca, LIMITE, temBanco: () => !!db, pedePersistir};
+window.EspApp = {aprendeSons, abreDlg, voz, get B() { return B; }, $, esc, ic, avisar, salvar, topo, zera, mostrar, guardaMidia, midia, usado, mega, plural, toca, LIMITE, temBanco: () => !!db, pedePersistir};
 carregar().then(() => { mostrar('estudar'); buscarFotos(); });
 })();

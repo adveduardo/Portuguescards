@@ -117,6 +117,12 @@ ig(M.item({es: 'té', pt: 'chá', categoria: 'Comida › Bebidas'}).sub, 'bebida
   const rc = F.recortar({nota: 1, reconhecidos: 1, ouvido: '', palavras: ['digo', 'perro', 'otra', 'vez'].map(p => ({p})), erros: [{w: 0}, {w: 1}, {w: 3}]}, 1); ig([rc.palavras.map(x => x.p), rc.erros.length], [['perro'], 1], 'só a palavra treinada é cobrada');
   const c = M.novo(); M.juntar(c, JSON.parse(JSON.stringify(b))); ig(c.sons.o.n, 1, 'a cópia leva os sons difíceis'); }
 
+// ---- modo escuta ----
+{ const b = M.novo(); M.somar(b, [{es: 'el perro', pt: 'o cachorro', fr: [{es: 'El perro corre.', pt: 'O cachorro corre.'}]}, {es: 'la mesa', pt: 'a mesa'}, {es: 'Tengo hambre.', pt: 'Estou com fome.', fz: 1}], T0);
+  const t = M.listaEscuta(b, 'tudo'); ig(t.map(x => x.es).sort(), ['El perro corre.', 'Tengo hambre', 'la mesa'], 'escuta: a frase da palavra, ou a palavra');
+  ig(M.listaEscuta(b, 'frases').map(x => x.es).sort(), ['El perro corre.', 'Tengo hambre'], 'escuta: só frases');
+  ig(M.listaEscuta(b, 'erros').length, 0, 'escuta: sem erros, lista vazia'); ig(M.listaEscuta(M.novo(), 'tudo'), [], 'banco vazio'); }
+
 // ---- conteúdo ----
 { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dados', 'es-cartoes.json'), 'utf8')); const b = M.novo(), r = M.somar(b, d.palavras, T0); ig([r.repetidas.length, r.ignoradas], [0, 0], 'cartões prontos sem repetição'); const ruins = d.palavras.filter(p => !p.pronuncia || !p.emoji || !p.dica || !(p.frases && p.frases.length === 2 && p.frases.every(f => f.es && f.pt)) || !M.lacunas(M.item(p)).length && !p.livre).map(p => p.es); ig(ruins, [], 'cartões prontos completos'); }
 console.log((falhas ? '❌ ' : '✅ ') + `Cartões de espanhol: ${falhas ? falhas + ' falha(s)' : 'banco sem repetição, conversas, leitura do ChatGPT, pronúncia, correção da fala, filme, revisão e pedido'}`); erros.slice(0, 25).forEach(e => console.log('     • ' + e)); if (falhas) process.exitCode = 1;
