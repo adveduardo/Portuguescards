@@ -69,3 +69,14 @@ python3 ferramentas/editor-video/retrato.py gravacao.mp4 plano.json palavras.jso
 
 Usa o mesmo plano do `painel.py`. Extras: `"titulo_linhas"`, `"rotulo_curto"` e `"sub"` (frase curta do
 cartão) em cada etapa. Leva cerca de 0,7 s por quadro (uns 17 min para 50 s de vídeo).
+
+## Música de fundo
+
+`musica.py` gera uma trilha lo-fi calma (sem direitos autorais, feita por código) e mistura baixinha,
+abaixando sozinha quando há voz.
+
+```bash
+python3 ferramentas/editor-video/musica.py celular.mp4 -o celular_musica.mp4 [--volume -16] [--semente 3]
+```
+
+`--volume` mais negativo deixa mais baixo; `--semente` troca a melodia; `--bpm` muda o andamento.
