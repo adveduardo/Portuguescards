@@ -55,3 +55,17 @@ python3 ferramentas/editor-video/painel.py gravacao.mp4 plano.json --formato 9x1
 No 9:16 o vídeo ocupa quase a tela toda, o cartão da etapa fica sobre a parte de baixo do vídeo e o rodapé
 fica livre para os botões do Reels/Stories/WhatsApp. As legendas tiram os "tá" e destacam as palavras de
 `"realce"`; `"correcoes"` conserta palavras que a transcrição errou. `"video": {"zoom", "foco_y"}` centraliza o rosto.
+
+## Modo retrato (celular, visual moderno)
+
+`retrato.py` faz o vídeo em tela cheia: corrige a luz, recorta a pessoa com IA e desfoca/escurece o fundo,
+título grande em cima, legenda com a palavra falada acesa e cartão de vidro com ilustração e progresso.
+
+```bash
+pip install "rembg[cpu]"
+python3 ferramentas/editor-video/transcrever.py gravacao.mp4 --palavras palavras.json
+python3 ferramentas/editor-video/retrato.py gravacao.mp4 plano.json palavras.json -o celular.mp4
+```
+
+Usa o mesmo plano do `painel.py`. Extras: `"titulo_linhas"`, `"rotulo_curto"` e `"sub"` (frase curta do
+cartão) em cada etapa. Leva cerca de 0,7 s por quadro (uns 17 min para 50 s de vídeo).
