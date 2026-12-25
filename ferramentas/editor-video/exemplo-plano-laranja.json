@@ -1,0 +1,30 @@
+{
+  "video": {"zoom": 1.35, "foco_y": 0.72},
+  "legendas": {"correcoes": {"apenar": "nomear", "esse": "desse"}, "remover": ["tá", "né"]},
+  "etapas": [
+    {"inicio": 0,    "item": "Apresentação", "titulo": "Apresentação"},
+    {"inicio": 8.3,  "item": "A pergunta", "titulo": "A pergunta"},
+    {"inicio": 15.6, "item": "Dá nome a tudo", "titulo": "Dá nome a tudo", "abertura": true, "titulo_abertura": "O *substantivo*"},
+    {"inicio": 31.0, "item": "Comum e próprio", "titulo": "Comum e próprio", "abertura": true, "titulo_abertura": "Comum e *próprio*"},
+    {"inicio": 39.6, "item": "Tudo que inventamos", "titulo": "Tudo que inventamos"}
+  ],
+  "impacto": [
+    {"inicio": 1.5,  "fim": 3.0,  "linha": "Olá! Aqui é o", "palavra": "EDUARDO"},
+    {"inicio": 12.1, "fim": 15.2, "linha": "Se tudo sumisse, o que", "palavra": "SOBRARIA?"},
+    {"inicio": 17.4, "fim": 19.1, "linha": "A resposta é:", "palavra": "SUBSTANTIVO"},
+    {"inicio": 19.3, "fim": 21.0, "linha": "Ele dá nome a", "palavra": "TUDO"},
+    {"inicio": 24.7, "fim": 26.7, "linha": "A maior classe de", "palavra": "PALAVRAS"},
+    {"inicio": 45.9, "fim": 47.7, "linha": "Isso é um", "palavra": "SUBSTANTIVO"}
+  ],
+  "telas": [
+    {"tipo": "comparar", "inicio": 32.3, "fim": 39.5,
+     "titulo": "Todo nome tem\ndois *tipos*",
+     "cartoes": [
+       {"icone": "a", "titulo": "Comum", "exemplos": ["cachorro", "gato", "cidade", "cantor"], "nota": "qualquer um do grupo"},
+       {"icone": "A", "titulo": "Próprio", "exemplos": ["Rex", "Mimi", "Pelotas", "Maria"], "nota": "um só, com letra maiúscula", "destacar_inicial": true}
+     ],
+     "resumo": ["*Comum:* geral", "*Próprio:* único"]},
+    {"tipo": "lista", "inicio": 40.3, "fim": 45.8, "passo": 0.9,
+     "titulo": "O substantivo dá *nome* a:", "itens": ["Pessoas", "Animais", "Lugares", "Objetos e ideias"]}
+  ]
+}

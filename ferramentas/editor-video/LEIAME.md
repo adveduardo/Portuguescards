@@ -81,3 +81,20 @@ python3 ferramentas/editor-video/musica.py celular.mp4 -o celular_musica.mp4 [--
 ```
 
 `--volume` mais negativo deixa mais baixo; `--semente` troca a melodia; `--bpm` muda o andamento.
+
+## Estilo preto + laranja (padrão atual para celular)
+
+`laranja.py`: fundo da gravação mantido, luz corrigida, selo do capítulo no canto, legenda com a palavra
+falada em laranja, frases de impacto (linha pequena + palavra GRANDE laranja), abertura de capítulo com
+número grande em serifa fina (Bodoni Moda, em `fontes/`), tela explicativa com você no cantinho e lista que
+vai se marcando. Cerca de 5 min para 50 s de vídeo.
+
+```bash
+python3 ferramentas/editor-video/transcrever.py gravacao.mp4 --palavras palavras.json
+python3 ferramentas/editor-video/laranja.py gravacao.mp4 plano.json palavras.json -o celular.mp4
+python3 ferramentas/editor-video/musica.py celular.mp4 -o final.mp4
+```
+
+Plano de exemplo completo: `exemplo-plano-laranja.json` (aula de substantivo). Em textos, `*palavra*` sai
+em laranja. Etapas com `"abertura": true` ganham a tela do número; `"impacto"` são as frases de destaque;
+`"telas"` aceitam `"comparar"` (cartões + você no cantinho) e `"lista"` (marca um item a cada `passo` s).
