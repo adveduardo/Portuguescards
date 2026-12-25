@@ -2,7 +2,7 @@
 """Vídeo para celular em tela cheia, com visual "modo retrato".
 
 - corrige a luz e a cor (balanço de branco suave, sombras mais claras);
-- recorta a pessoa com IA e desfoca/escurece o fundo;
+- fundo normal (padrão) ou, com --fundo desfocado, recorta a pessoa com IA e desfoca o fundo;
 - título grande em cima, legenda com a palavra falada acesa numa caixinha;
 - cartão de vidro (fundo desfocado por trás) com ilustração e barra de progresso;
 - rodapé livre para os botões do Reels/Stories/WhatsApp.
@@ -13,7 +13,7 @@ Uso:
 
 Usa o mesmo plano do painel.py (etapas, resumo, legendas, video.zoom/foco_y).
 Opcional no plano: "titulo_linhas": ["O que é", "substantivo?"].
-Precisa de: pip install "rembg[cpu]" (o modelo vem do GitHub na 1ª vez).
+Para --fundo desfocado: pip install "rembg[cpu]" (o modelo vem do GitHub na 1ª vez).
 """
 import argparse
 import json
@@ -158,6 +158,25 @@ def alpha(img, a):
     return Image.merge("RGBA", (r, g, b, al.point(lambda v: int(v * a))))
 
 
+def desfocar_fundo(img, claro, sessao, estado, desfoque):
+    """Modo retrato: recorta a pessoa com IA e desfoca/escurece o resto."""
+    pequena = img.resize((360, 640))
+    m = np.asarray(sessao.predict(pequena)[0].resize((W, H), Image.BILINEAR), np.float32) / 255
+    m = np.clip((m - 0.35) / 0.35, 0, 1)   # corta vazamentos fracos da máscara
+    ant = estado.get("mascara")
+    mascara = m if ant is None else 0.6 * m + 0.4 * ant   # suaviza no tempo para não tremer
+    estado["mascara"] = mascara
+    mk = np.asarray(Image.fromarray((mascara * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)),
+                    np.float32)[..., None] / 255
+    fundo = np.asarray(Image.fromarray((claro * 255).astype(np.uint8)).resize((W // 4, H // 4))
+                       .filter(ImageFilter.GaussianBlur(desfoque / 4)).resize((W, H), Image.BILINEAR),
+                       np.float32) / 255
+    cinza = fundo.mean(2, keepdims=True)
+    fundo = cinza + (fundo - cinza) * 0.55          # tira parte da cor do fundo
+    fundo = fundo * 0.6 + np.array([20, 24, 28], np.float32) / 255 * 0.4
+    return Image.fromarray(((claro * mk + fundo * (1 - mk)) * 255).astype(np.uint8))
+
+
 # ---------------------------------------------------------------- principal
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -165,11 +184,15 @@ def main():
     ap.add_argument("plano")
     ap.add_argument("palavras")
     ap.add_argument("-o", "--saida")
+    ap.add_argument("--fundo", choices=["normal", "desfocado"], default="normal",
+                    help="normal: mantém o fundo como foi gravado; desfocado: modo retrato com IA")
     ap.add_argument("--desfoque", type=float, default=40)
     a = ap.parse_args()
 
-    from rembg import new_session
-    sessao = new_session("u2net_human_seg")
+    sessao = None
+    if a.fundo == "desfocado":
+        from rembg import new_session
+        sessao = new_session("u2net_human_seg")
 
     plano = json.load(open(a.plano, encoding="utf-8"))
     blocos = preparar_palavras(json.load(open(a.palavras, encoding="utf-8")), plano)
@@ -196,8 +219,7 @@ def main():
                                  "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
                                  "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", tmp],
                                 stdin=subprocess.PIPE)
-    mascara_ant = None
-    escuro = np.array([20, 24, 28], np.float32) / 255
+    estado = {}
     n_quadros = int(total * FPS)
     q = 0
     while True:
@@ -208,23 +230,11 @@ def main():
         frame = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
         img = Image.fromarray(frame)
 
-        # máscara da pessoa (suavizada no tempo para não tremer)
-        pequena = img.resize((360, 640))
-        m = np.asarray(sessao.predict(pequena)[0].resize((W, H), Image.BILINEAR), np.float32) / 255
-        m = np.clip((m - 0.35) / 0.35, 0, 1)   # corta vazamentos fracos da máscara
-        mascara = m if mascara_ant is None else 0.6 * m + 0.4 * mascara_ant
-        mascara_ant = mascara
-        mk = np.asarray(Image.fromarray((mascara * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)),
-                        np.float32)[..., None] / 255
-
         claro = luz(frame.astype(np.float32) / 255)
-        fundo = np.asarray(Image.fromarray((claro * 255).astype(np.uint8)).resize((W // 4, H // 4))
-                           .filter(ImageFilter.GaussianBlur(a.desfoque / 4)).resize((W, H), Image.BILINEAR),
-                           np.float32) / 255
-        cinza = fundo.mean(2, keepdims=True)
-        fundo = cinza + (fundo - cinza) * 0.55          # tira parte da cor do fundo
-        fundo = fundo * 0.6 + escuro * 0.4
-        comp = Image.fromarray(((claro * mk + fundo * (1 - mk)) * 255).astype(np.uint8))
+        if sessao is None:                 # fundo normal: só a correção de luz
+            comp = Image.fromarray((claro * 255).astype(np.uint8))
+        else:
+            comp = desfocar_fundo(img, claro, sessao, estado, a.desfoque)
 
         # cartão da etapa atual, com entrada suave (sobe 30 px e aparece)
         k = max([i for i, s in enumerate(inicios) if s <= t], default=0)

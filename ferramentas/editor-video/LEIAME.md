@@ -58,17 +58,18 @@ fica livre para os botões do Reels/Stories/WhatsApp. As legendas tiram os "tá"
 
 ## Modo retrato (celular, visual moderno)
 
-`retrato.py` faz o vídeo em tela cheia: corrige a luz, recorta a pessoa com IA e desfoca/escurece o fundo,
+`retrato.py` faz o vídeo em tela cheia: corrige a luz, mantém o fundo normal (padrão) ou, com
+`--fundo desfocado`, recorta a pessoa com IA e desfoca/escurece o fundo,
 título grande em cima, legenda com a palavra falada acesa e cartão de vidro com ilustração e progresso.
 
 ```bash
-pip install "rembg[cpu]"
+pip install "rembg[cpu]"   # só para --fundo desfocado
 python3 ferramentas/editor-video/transcrever.py gravacao.mp4 --palavras palavras.json
 python3 ferramentas/editor-video/retrato.py gravacao.mp4 plano.json palavras.json -o celular.mp4
 ```
 
 Usa o mesmo plano do `painel.py`. Extras: `"titulo_linhas"`, `"rotulo_curto"` e `"sub"` (frase curta do
-cartão) em cada etapa. Leva cerca de 0,7 s por quadro (uns 17 min para 50 s de vídeo).
+cartão) em cada etapa. Com fundo normal leva uns 5 min para 50 s de vídeo; com `--fundo desfocado`, uns 17 min.
 
 ## Música de fundo
 
