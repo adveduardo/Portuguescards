@@ -7,7 +7,8 @@ Elementos (todos com tempos da gravação original):
   - frase de impacto: linha pequena branca + palavra GRANDE laranja ("impacto");
   - abertura de capítulo: tela preta com número grande em serifa fina ("abertura": true na etapa);
   - tela explicativa com você no cantinho ("telas", tipo "comparar");
-  - lista que vai se marcando sobre o vídeo ("telas", tipo "lista").
+  - lista que vai se marcando sobre o vídeo ("telas", tipo "lista");
+  - cartão "quem está falando" com nome e títulos ("telas", tipo "credenciais").
 
 Uso:
   python3 transcrever.py gravacao.mp4 --palavras palavras.json
@@ -38,7 +39,7 @@ LARANJA = (242, 107, 45)
 BRANCO = (244, 244, 245)
 CINZA = (150, 150, 158)
 M = 60
-LEG_Y = 1225
+LEG_Y = 1530                       # legenda na altura do peito (acima da faixa dos botões do app)
 BODONI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fontes", "BodoniModa.ttf")
 PIP = (W - M - 420, 1290, W - M, 1794)             # você no cantinho (x0, y0, x1, y1)
 PIP_RECORTE = (170, 420, 910, 1308)                # área do quadro usada no cantinho
@@ -185,8 +186,9 @@ def camada_lista(tela, marcados):
     ov = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(ov)
     itens = tela["itens"]
-    y0 = 1090
-    y1 = y0 + 130 + len(itens) * 78
+    alt = 130 + len(itens) * 78
+    y0 = int(tela.get("y", H - 60 - alt))        # colado embaixo, longe do rosto
+    y1 = y0 + alt
     d.rounded_rectangle([M, y0, W - M, y1], 32, outline=(255, 255, 255, 50), width=2)
     texto_misto(d, (110, y0 + 45), tela.get("titulo", ""), fonte("titulo", 50))
     for k, it in enumerate(itens):
@@ -197,6 +199,24 @@ def camada_lista(tela, marcados):
         else:
             d.rounded_rectangle([110, y, 160, y + 50], 12, outline=LARANJA, width=3)
         d.text((190, y + 2), it, font=fonte("titulo", 42), fill=BRANCO if k < marcados else CINZA)
+    return ov, (M, y0, W - M, y1)
+
+
+def camada_credenciais(tela, mostrados):
+    """Cartão "quem está falando": nome e títulos aparecendo um a um."""
+    ov = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(ov)
+    itens = tela["itens"]
+    alt = 160 + len(itens) * 52
+    y0 = int(tela.get("y", H - 60 - alt))        # colado embaixo, longe do rosto
+    y1 = y0 + alt
+    d.rounded_rectangle([M, y0, W - M, y1], 32, outline=(255, 255, 255, 50), width=2)
+    d.text((110, y0 + 36), tela.get("rotulo", "QUEM ESTÁ FALANDO").upper(), font=fonte("mono", 24), fill=LARANJA)
+    texto_misto(d, (110, y0 + 70), tela.get("nome", ""), fonte("negrito", 62))
+    for k, it in enumerate(itens[:mostrados]):
+        y = y0 + 158 + k * 52
+        d.rounded_rectangle([112, y + 14, 128, y + 30], 4, fill=LARANJA)
+        texto_misto(d, (150, y), it, fonte("titulo", 36))
     return ov, (M, y0, W - M, y1)
 
 
@@ -304,7 +324,7 @@ def main():
 
         # 2) frase de impacto ou legenda (não na tela explicativa)
         imp = [(op, img) for ini, fim, img in impactos if (op := entrada(t, ini, fim, 0.18)) > 0]
-        lista = tela_ativa and tela_ativa[1].get("tipo") == "lista"
+        lista = tela_ativa and tela_ativa[1].get("tipo") in ("lista", "credenciais")
         if not cheia:
             if imp:
                 op, img = imp[0]
@@ -329,7 +349,8 @@ def main():
             marc = min(len(tl["itens"]), int((t - tl["inicio"]) / passo) + 1)
             chave = ("lista", ti, marc)
             if chave not in cache:
-                cache[chave] = camada_lista(tl, marc)
+                fazer = camada_credenciais if tl.get("tipo") == "credenciais" else camada_lista
+                cache[chave] = fazer(tl, marc)
             camada, caixa = cache[chave]
             desl = int(30 * (1 - op_tela))
             caixa_d = (caixa[0], caixa[1] + desl, caixa[2], caixa[3] + desl)
