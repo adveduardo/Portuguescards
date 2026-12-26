@@ -245,6 +245,7 @@ def main():
     ap.add_argument("palavras")
     ap.add_argument("-o", "--saida")
     ap.add_argument("--fundo", choices=["normal", "desfocado"], default="normal")
+    ap.add_argument("--previas", help="só imagens, sem vídeo: tempos em segundos, ex. 1,7.5,20 (-o vira a pasta)")
     a = ap.parse_args()
 
     plano = json.load(open(a.plano, encoding="utf-8"))
@@ -285,13 +286,7 @@ def main():
                                  "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
                                  "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", tmp],
                                 stdin=subprocess.PIPE)
-    q = 0
-    while True:
-        raw = leitor.stdout.read(W * H * 3)
-        if len(raw) < W * H * 3:
-            break
-        t = q / FPS
-        frame = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
+    def compor(frame, t):
         claro = luz(frame.astype(np.float32) / 255)
         video = Image.fromarray((claro * 255).astype(np.uint8))
         if sessao is not None:
@@ -365,6 +360,32 @@ def main():
             op = entrada(t, inicios[k], inicios[k] + dur_ab, 0.2)
             if op > 0:
                 comp = Image.blend(comp, aberturas[k], op) if op < 1 else aberturas[k].copy()
+        return comp
+
+    if a.previas:
+        leitor.kill()
+        escritor.stdin.close()
+        escritor.wait()
+        os.remove(tmp) if os.path.exists(tmp) else None
+        pasta = a.saida or os.path.splitext(a.entrada)[0] + "_previas"
+        os.makedirs(pasta, exist_ok=True)
+        for t in [float(x) for x in a.previas.split(",")]:
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", a.entrada, "-vf", vf,
+                                  "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                 capture_output=True, check=True).stdout[:W * H * 3]
+            img = compor(np.frombuffer(raw, np.uint8).reshape(H, W, 3), t)
+            img.convert("RGB").save(os.path.join(pasta, f"previa_{t:05.1f}.png"))
+        print(f"Prévias em: {pasta}")
+        return
+
+    q = 0
+    while True:
+        raw = leitor.stdout.read(W * H * 3)
+        if len(raw) < W * H * 3:
+            break
+        t = q / FPS
+        frame = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
+        comp = compor(frame, t)
 
         escritor.stdin.write(comp.convert("RGB").tobytes())
         q += 1

@@ -95,6 +95,8 @@ python3 ferramentas/editor-video/laranja.py gravacao.mp4 plano.json palavras.jso
 python3 ferramentas/editor-video/musica.py celular.mp4 -o final.mp4
 ```
 
+Só imagens, sem vídeo (prévia em segundos): `laranja.py gravacao.mp4 plano.json palavras.json -o pasta --previas 1,2.2,7.5,20`.
+
 Plano de exemplo completo: `exemplo-plano-laranja.json` (aula de substantivo). Em textos, `*palavra*` sai
 em laranja. Etapas com `"abertura": true` ganham a tela do número; `"impacto"` são as frases de destaque;
 `"telas"` aceitam `"comparar"` (cartões + você no cantinho), `"lista"` (marca um item a cada `passo` s) e `"credenciais"` (nome e títulos de quem fala). Os cartões ficam colados embaixo, longe do rosto; a legenda fica na altura do peito.
