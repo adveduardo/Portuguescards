@@ -39,6 +39,7 @@ LARANJA = (242, 107, 45)
 BRANCO = (244, 244, 245)
 CINZA = (150, 150, 158)
 M = 60
+IMP_Y = 1440                       # frase de impacto (abaixo do queixo)
 LEG_Y = 1530                       # legenda na altura do peito (acima da faixa dos botões do app)
 BODONI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fontes", "BodoniModa.ttf")
 PIP = (W - M - 420, 1290, W - M, 1794)             # você no cantinho (x0, y0, x1, y1)
@@ -113,8 +114,8 @@ def camada_impacto(linha, palavra):
     while d.textlength(palavra, font=fonte("negrito", tam)) > W - 2 * M and tam > 80:
         tam -= 6
     if linha:
-        texto_misto(d, (W // 2, 1235), linha, fonte("titulo", 50), centro=True)
-    d.text((W // 2, 1300 + (190 - tam) // 2), palavra, font=fonte("negrito", tam), fill=LARANJA, anchor="ma")
+        texto_misto(d, (W // 2, IMP_Y), linha, fonte("titulo", 50), centro=True)
+    d.text((W // 2, IMP_Y + 65 + (190 - tam) // 2), palavra, font=fonte("negrito", tam), fill=LARANJA, anchor="ma")
     return com_sombra(ov)
 
 
